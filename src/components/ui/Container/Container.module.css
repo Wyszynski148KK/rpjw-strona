@@ -1,0 +1,9 @@
+.container {
+  max-width: var(--container-max);
+  margin: 0 auto;
+  padding: 0 var(--container-pad);
+}
+
+.narrow {
+  max-width: 860px;
+}

@@ -1,0 +1,26 @@
+.list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 0;
+  padding: 22px 0 0;
+  color: var(--tone-crumb-current);
+  font-size: var(--font-size-small);
+  list-style: none;
+}
+
+.item + .item::before {
+  content: '/';
+  margin-right: 6px;
+  color: var(--color-disabled);
+}
+
+.link {
+  color: var(--tone-crumb-link);
+  text-decoration: none;
+}
+
+.link:hover {
+  color: var(--tone-crumb-hover);
+  text-decoration: underline;
+}

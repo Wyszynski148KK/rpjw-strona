@@ -1,0 +1,30 @@
+.tag {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 32px;
+  padding: 5px 12px;
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: var(--tone-tag-bg);
+  color: var(--tone-tag-text);
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-decoration: none;
+  text-transform: uppercase;
+  transition:
+    background var(--dur-base),
+    color var(--dur-base);
+}
+
+.interactive {
+  cursor: pointer;
+}
+
+.tag[aria-pressed='true'],
+.tag[aria-current='page'] {
+  background: var(--tone-tag-active-bg);
+  color: var(--tone-tag-active-text);
+}

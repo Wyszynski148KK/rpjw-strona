@@ -1,0 +1,36 @@
+.wrapper {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.checkbox {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  color: var(--tone-muted);
+  font-size: 13.5px;
+  line-height: 1.5;
+  cursor: pointer;
+}
+
+.input {
+  flex: none;
+  width: 20px;
+  height: 20px;
+  margin: 2px 0 0;
+  accent-color: var(--color-gold-dark);
+  cursor: pointer;
+}
+
+.input[aria-invalid='true'] {
+  outline: 2px solid var(--color-error);
+  outline-offset: 2px;
+}
+
+.error {
+  margin: 0;
+  color: var(--color-error);
+  font-size: 13.5px;
+  font-weight: 600;
+}

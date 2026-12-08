@@ -1,0 +1,12 @@
+.notice {
+  display: grid;
+  gap: 4px;
+  margin-bottom: 8px;
+}
+
+.description,
+.empty {
+  margin: 0;
+  font-size: 14px;
+  color: var(--theme-elevation-500);
+}

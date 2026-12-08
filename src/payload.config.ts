@@ -1,0 +1,69 @@
+import path from 'path'
+import { fileURLToPath } from 'url'
+
+import { postgresAdapter } from '@payloadcms/db-postgres'
+import { lexicalEditor } from '@payloadcms/richtext-lexical'
+import { pl } from '@payloadcms/translations/languages/pl'
+import { buildConfig } from 'payload'
+import sharp from 'sharp'
+
+import { collections } from './payload/collections'
+import { mediaMaxFileSize } from './payload/collections/Media'
+import { Users } from './payload/collections/Users'
+import { generateSeoEndpoint } from './payload/endpoints/generateSeo'
+import { healthEndpoint } from './payload/endpoints/health'
+import { seedEndpoint } from './payload/endpoints/seed'
+import { globals } from './payload/globals'
+import { migrations } from './payload/migrations'
+import { plugins } from './payload/plugins'
+
+const filename = fileURLToPath(import.meta.url)
+const dirname = path.dirname(filename)
+
+const isProduction = process.env.NEXT_PUBLIC_SITE_ENV === 'production'
+const isTest = process.env.NODE_ENV === 'test'
+
+export default buildConfig({
+  admin: {
+    user: Users.slug,
+    importMap: {
+      baseDir: path.resolve(dirname),
+    },
+    meta: {
+      titleSuffix: ' – panel rpjw.pl',
+    },
+    dateFormat: 'dd.MM.yyyy, HH:mm',
+  },
+  collections,
+  globals,
+  plugins,
+  endpoints: [healthEndpoint, seedEndpoint, generateSeoEndpoint],
+  editor: lexicalEditor(),
+  i18n: {
+    supportedLanguages: { pl },
+    fallbackLanguage: 'pl',
+  },
+  upload: {
+    limits: {
+      fileSize: mediaMaxFileSize,
+    },
+  },
+  jobs: {
+    autoRun: [{ cron: '* * * * *', queue: 'default', limit: 10 }],
+    shouldAutoRun: () => !isTest,
+  },
+  secret: process.env.PAYLOAD_SECRET || '',
+  serverURL: process.env.NEXT_PUBLIC_SITE_URL || '',
+  typescript: {
+    outputFile: path.resolve(dirname, 'types/payload-types.ts'),
+  },
+  db: postgresAdapter({
+    pool: {
+      connectionString: process.env.DATABASE_URL || '',
+    },
+    push: !isProduction,
+    migrationDir: path.resolve(dirname, 'payload/migrations'),
+    prodMigrations: isProduction ? migrations : undefined,
+  }),
+  sharp,
+})
