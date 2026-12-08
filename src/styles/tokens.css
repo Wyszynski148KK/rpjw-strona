@@ -108,6 +108,9 @@
   --dur-menu-open: 0.7s;
   --dur-spin: 0.8s;
   --dur-skeleton: 1.3s;
+  --mobile-cta-height: 69px;
+  --header-height: 66px;
+  --z-dock: 45;
   --z-header: 50;
   --z-header-pinned: 56;
   --z-menu: 60;
@@ -195,6 +198,7 @@
   :root {
     --container-pad: 24px;
     --section-pad-y: 84px;
+    --header-height: 74px;
     --font-size-lead: 18px;
   }
 }

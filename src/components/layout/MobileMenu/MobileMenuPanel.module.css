@@ -1,0 +1,138 @@
+.panel {
+  position: fixed;
+  inset: 0;
+  z-index: var(--z-menu);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  background: var(--color-ink);
+  color: var(--color-white);
+  clip-path: circle(0 at var(--ox, 40px) var(--oy, 40px));
+  visibility: hidden;
+  transition:
+    clip-path var(--dur-menu-close) var(--ease-menu),
+    visibility 0s linear var(--dur-menu-close);
+}
+
+.open {
+  clip-path: circle(160% at var(--ox, 40px) var(--oy, 40px));
+  visibility: visible;
+  transition:
+    clip-path var(--dur-menu-open) var(--ease-menu),
+    visibility 0s;
+}
+
+.top {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 18px;
+  border-bottom: 1px solid rgb(255 255 255 / 8%);
+  background: var(--color-ink);
+}
+
+.logoLink {
+  display: inline-block;
+}
+
+.logo {
+  width: auto;
+  height: 26px;
+}
+
+.list {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 12px 24px 32px;
+}
+
+.item {
+  opacity: 0;
+  transform: translateY(18px);
+  transition:
+    opacity var(--dur-menu-item),
+    transform var(--dur-menu-item) var(--ease-out-soft);
+}
+
+.open .item {
+  opacity: 1;
+  transform: none;
+  transition-delay: calc(160ms + var(--i, 0) * 60ms);
+}
+
+.open .footItem {
+  transition-delay: 540ms;
+}
+
+.link {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  width: 100%;
+  min-height: 58px;
+  padding: 8px 0;
+  border: 0;
+  border-bottom: 1px solid rgb(255 255 255 / 10%);
+  background: none;
+  color: var(--color-white);
+  font:
+    600 26px var(--font-heading),
+    system-ui,
+    sans-serif;
+  text-align: left;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.link:hover,
+.link[aria-current='page'] {
+  color: var(--color-gold);
+}
+
+.link svg {
+  width: 22px;
+  height: 22px;
+  color: var(--color-gold);
+  transition: transform var(--dur-rotate);
+}
+
+.link[aria-expanded='true'] svg {
+  transform: rotate(180deg);
+}
+
+@media (width >= 1200px) {
+  .panel {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .panel,
+  .open {
+    clip-path: none;
+  }
+
+  .panel {
+    opacity: 0;
+    transition:
+      opacity var(--dur-base),
+      visibility 0s linear var(--dur-base) !important;
+  }
+
+  .open {
+    opacity: 1;
+    transition:
+      opacity var(--dur-base),
+      visibility 0s !important;
+  }
+
+  .item,
+  .open .item {
+    opacity: 1;
+    transform: none;
+  }
+}

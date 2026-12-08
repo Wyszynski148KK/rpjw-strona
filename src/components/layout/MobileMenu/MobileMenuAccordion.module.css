@@ -1,0 +1,50 @@
+.current {
+  color: var(--color-gold);
+}
+
+.sub {
+  display: grid;
+  grid-template-rows: 0fr;
+  transition: grid-template-rows var(--dur-submenu) ease;
+}
+
+.expanded {
+  grid-template-rows: 1fr;
+}
+
+.clip {
+  overflow: hidden;
+}
+
+.list {
+  margin: 0;
+  padding: 8px 0 12px;
+  list-style: none;
+}
+
+.link {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 48px;
+  padding: 2px 0;
+  color: var(--color-white);
+  font-size: 16px;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.link:hover {
+  color: var(--color-gold);
+}
+
+.link svg {
+  width: 18px;
+  height: 18px;
+  color: var(--color-gold);
+}
+
+.all {
+  color: var(--color-gold);
+  font-weight: 700;
+}

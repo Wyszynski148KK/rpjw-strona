@@ -1,0 +1,14 @@
+.dock {
+  position: fixed;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  z-index: var(--z-dock);
+  display: flex;
+  flex-direction: column;
+  pointer-events: none;
+}
+
+.dock > * {
+  pointer-events: auto;
+}
