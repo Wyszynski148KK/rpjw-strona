@@ -1,0 +1,94 @@
+.burger {
+  position: relative;
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  padding: 0 14px 0 10px;
+  border: 1.5px solid var(--color-on-dark-faint);
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--color-white);
+  font:
+    700 14px var(--font-body),
+    system-ui,
+    sans-serif;
+  cursor: pointer;
+  transition:
+    border-color var(--dur-base),
+    color var(--dur-base);
+}
+
+.burger:hover,
+.burger[aria-expanded='true'] {
+  border-color: var(--color-gold);
+  color: var(--color-gold);
+}
+
+.lines {
+  position: relative;
+  display: inline-block;
+  width: 20px;
+  height: 14px;
+}
+
+.line {
+  position: absolute;
+  left: 0;
+  width: 20px;
+  height: 2px;
+  border-radius: 2px;
+  background: currentColor;
+  transition:
+    transform var(--dur-burger) var(--ease-menu),
+    opacity var(--dur-toast);
+}
+
+.top {
+  top: 0;
+}
+
+.middle {
+  top: 6px;
+}
+
+.bottom {
+  top: 12px;
+}
+
+.close {
+  justify-content: center;
+  width: 44px;
+  padding: 0;
+}
+
+.close .top {
+  transform: translateY(6px) rotate(45deg);
+}
+
+.close .middle {
+  opacity: 0;
+}
+
+.close .bottom {
+  transform: translateY(-6px) rotate(-45deg);
+}
+
+.burger[aria-expanded='true'] .top {
+  transform: translateY(6px) rotate(45deg);
+}
+
+.burger[aria-expanded='true'] .middle {
+  opacity: 0;
+}
+
+.burger[aria-expanded='true'] .bottom {
+  transform: translateY(-6px) rotate(-45deg);
+}
+
+@media (width >= 1200px) {
+  .toggle {
+    display: none;
+  }
+}

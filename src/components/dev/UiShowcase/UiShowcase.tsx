@@ -12,7 +12,7 @@ import styles from './UiShowcase.module.css'
 
 export function UiShowcase() {
   return (
-    <main className={styles.page}>
+    <div className={styles.page}>
       <Container className={styles.intro}>
         <p className="eyebrow">Tylko środowisko deweloperskie</p>
         <Heading level={1}>Komponenty UI</Heading>
@@ -51,6 +51,6 @@ export function UiShowcase() {
       <ShowcaseGroup id="okna" title="Okna modalne">
         <OverlaysDemo />
       </ShowcaseGroup>
-    </main>
+    </div>
   )
 }

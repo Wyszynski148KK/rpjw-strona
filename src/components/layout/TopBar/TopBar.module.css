@@ -1,0 +1,26 @@
+.bar {
+  padding: 20px 18px 16px;
+  background: var(--color-ink);
+  text-align: center;
+}
+
+.link {
+  display: inline-block;
+}
+
+.logo {
+  display: inline-block;
+  width: auto;
+  max-width: 100%;
+  height: 36px;
+}
+
+@media (width >= 641px) {
+  .bar {
+    padding: 26px 24px 20px;
+  }
+
+  .logo {
+    height: 48px;
+  }
+}

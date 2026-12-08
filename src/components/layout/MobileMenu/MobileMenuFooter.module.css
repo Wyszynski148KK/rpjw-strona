@@ -1,0 +1,31 @@
+.foot {
+  display: grid;
+  gap: 12px;
+  padding-top: 24px;
+  color: rgb(255 255 255 / 75%);
+  font-size: 15px;
+}
+
+.link {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  color: var(--color-white);
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.link:hover {
+  color: var(--color-gold);
+}
+
+.address {
+  display: flex;
+  gap: 10px;
+  margin: 0;
+}
+
+.foot svg {
+  color: var(--color-gold);
+}
