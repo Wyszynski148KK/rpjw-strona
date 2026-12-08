@@ -6,7 +6,9 @@ export type BreadcrumbItem = {
 }
 
 export function toAbsoluteUrl(href: string, siteUrl: string): string {
-  return new URL(href, siteUrl.endsWith('/') ? siteUrl : `${siteUrl}/`).toString().replace(/\/$/, '')
+  return new URL(href, siteUrl.endsWith('/') ? siteUrl : `${siteUrl}/`)
+    .toString()
+    .replace(/\/$/, '')
 }
 
 export function buildBreadcrumbJsonLd(items: BreadcrumbItem[], siteUrl: string): JsonLdValue {

@@ -1,0 +1,11 @@
+.label {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 10px;
+}
+
+.count {
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--theme-elevation-500);
+}

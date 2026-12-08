@@ -1,0 +1,38 @@
+.field {
+  display: grid;
+  gap: 6px;
+  margin-bottom: 20px;
+}
+
+.inputRow {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.input {
+  flex: 1;
+  min-width: 0;
+  min-height: 40px;
+  padding: 8px 12px;
+  border: 1px solid var(--theme-elevation-150);
+  border-radius: 2px;
+  background: var(--theme-input-bg);
+  color: var(--theme-text);
+  font: inherit;
+}
+
+.input[readonly] {
+  color: var(--theme-elevation-500);
+}
+
+.input[aria-invalid='true'] {
+  border-color: var(--theme-error-500);
+}
+
+.preview {
+  margin: 0;
+  font-size: 13px;
+  color: var(--theme-elevation-500);
+  overflow-wrap: anywhere;
+}

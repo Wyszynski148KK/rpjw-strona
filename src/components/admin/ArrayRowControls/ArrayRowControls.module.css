@@ -1,0 +1,50 @@
+.row {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.number {
+  min-width: 22px;
+  font-weight: 700;
+  color: var(--theme-elevation-500);
+}
+
+.title {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.actions {
+  display: inline-flex;
+  gap: 4px;
+}
+
+.button {
+  min-width: 32px;
+  min-height: 32px;
+  border: 1px solid var(--theme-elevation-150);
+  border-radius: 2px;
+  background: var(--theme-elevation-50);
+  color: var(--theme-text);
+  font: inherit;
+  cursor: pointer;
+}
+
+.button:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.button:hover:not(:disabled) {
+  border-color: var(--theme-elevation-400);
+}
+
+.remove {
+  color: var(--theme-error-500);
+}

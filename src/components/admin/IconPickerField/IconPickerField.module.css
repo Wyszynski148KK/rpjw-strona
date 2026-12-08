@@ -1,0 +1,43 @@
+.field {
+  display: grid;
+  gap: 8px;
+  margin-bottom: 20px;
+}
+
+.grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.option {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  border: 1px solid var(--theme-elevation-150);
+  border-radius: 2px;
+  background: var(--theme-elevation-50);
+  color: var(--theme-text);
+  cursor: pointer;
+}
+
+.option:hover:not(:disabled) {
+  border-color: var(--theme-elevation-400);
+}
+
+.selected {
+  border-color: #cba36d;
+  box-shadow: 0 0 0 3px rgb(203 163 109 / 30%);
+  color: #cba36d;
+}
+
+.hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}

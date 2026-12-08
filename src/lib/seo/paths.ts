@@ -1,0 +1,36 @@
+export const homePageSlug = 'strona-glowna'
+
+export const routePrefixes = {
+  pages: '',
+  specializations: '/specjalizacje',
+  posts: '/blog',
+  categories: '/blog/kategoria',
+} as const
+
+export type RoutableCollection = keyof typeof routePrefixes
+
+export function isRoutableCollection(collection: string): collection is RoutableCollection {
+  return collection in routePrefixes
+}
+
+export function getDocumentPath(
+  collection: RoutableCollection,
+  slug: string | null | undefined,
+): string {
+  if (!slug) return collection === 'pages' ? '/' : routePrefixes[collection]
+  if (collection === 'pages') return slug === homePageSlug ? '/' : `/${slug}`
+  return `${routePrefixes[collection]}/${slug}`
+}
+
+export function getSiteUrl(): string {
+  return (process.env.NEXT_PUBLIC_SITE_URL || 'http://localhost:3000').replace(/\/+$/, '')
+}
+
+export function getAbsoluteUrl(path: string): string {
+  const siteUrl = getSiteUrl()
+  return path === '/' ? siteUrl : `${siteUrl}${path}`
+}
+
+export function getDisplayHost(): string {
+  return getSiteUrl().replace(/^https?:\/\//, '')
+}

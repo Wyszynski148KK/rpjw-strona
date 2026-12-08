@@ -1,0 +1,57 @@
+import { redirectsPlugin } from '@payloadcms/plugin-redirects'
+import { seoPlugin } from '@payloadcms/plugin-seo'
+
+import { isAdminOrEditor } from '@/payload/access'
+import { revalidateTagsAfterChange } from '@/payload/hooks/revalidatePage'
+
+import type { Field, Plugin } from 'payload'
+
+export const redirectsTag = 'redirects'
+
+export const plugins: Plugin[] = [
+  seoPlugin({ uploadsCollection: 'media' }),
+  redirectsPlugin({
+    collections: ['pages', 'specializations', 'posts', 'categories'],
+    redirectTypes: ['301'],
+    redirectTypeFieldOverride: {
+      label: 'Typ przekierowania',
+      defaultValue: '301',
+      admin: { description: '301 – adres zmienił się na stałe (zalecane dla SEO).' },
+    },
+    overrides: {
+      labels: { singular: 'Przekierowanie', plural: 'Przekierowania 301' },
+      admin: {
+        group: 'System',
+        useAsTitle: 'from',
+        description:
+          'Gdy stary adres ma prowadzić pod nowy. Przekierowania po zmianie sluga dodają się automatycznie. Stary adres zaczyna się od „/”, np. /kontakt.html.',
+      },
+      access: {
+        read: () => true,
+        create: isAdminOrEditor,
+        update: isAdminOrEditor,
+        delete: isAdminOrEditor,
+      },
+      hooks: {
+        afterChange: [revalidateTagsAfterChange([redirectsTag])],
+      },
+      fields: ({ defaultFields }) =>
+        defaultFields.map((field) =>
+          'name' in field && field.name === 'from'
+            ? ({
+                ...field,
+                label: 'Stary adres',
+                admin: {
+                  description:
+                    'Ścieżka zaczynająca się od „/”, bez domeny, np. /specjalizacje/antywindykacja.',
+                },
+                validate: (value: unknown) =>
+                  typeof value === 'string' && value.startsWith('/')
+                    ? true
+                    : 'Stary adres musi zaczynać się od „/”, np. /kontakt.html.',
+              } as Field)
+            : field,
+        ),
+    },
+  }),
+]

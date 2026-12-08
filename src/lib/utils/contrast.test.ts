@@ -12,7 +12,12 @@ describe('contrast', () => {
   })
 
   it('miesza kolor półprzezroczysty z tłem', () => {
-    expect(blend(parseColor('rgb(0 0 0 / 50%)'), parseColor('#ffffff'))).toEqual({ r: 128, g: 128, b: 128, a: 1 })
+    expect(blend(parseColor('rgb(0 0 0 / 50%)'), parseColor('#ffffff'))).toEqual({
+      r: 128,
+      g: 128,
+      b: 128,
+      a: 1,
+    })
   })
 
   it('liczy kontrast zgodnie z WCAG', () => {
