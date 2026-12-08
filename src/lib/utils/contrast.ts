@@ -26,7 +26,8 @@ export function parseColor(value: string): Rgba {
 }
 
 export function blend(foreground: Rgba, background: Rgba): Rgba {
-  const mix = (top: number, bottom: number) => Math.round(top * foreground.a + bottom * (1 - foreground.a))
+  const mix = (top: number, bottom: number) =>
+    Math.round(top * foreground.a + bottom * (1 - foreground.a))
   return {
     r: mix(foreground.r, background.r),
     g: mix(foreground.g, background.g),
@@ -48,7 +49,11 @@ export function relativeLuminance(color: Rgba): number {
   )
 }
 
-export function contrastRatio(foreground: string, background: string, backdrop = '#ffffff'): number {
+export function contrastRatio(
+  foreground: string,
+  background: string,
+  backdrop = '#ffffff',
+): number {
   const base = blend(parseColor(background), parseColor(backdrop))
   const top = blend(parseColor(foreground), base)
   const [lighter, darker] = [relativeLuminance(top), relativeLuminance(base)].sort((a, b) => b - a)

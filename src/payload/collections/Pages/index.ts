@@ -1,0 +1,222 @@
+import { settingsTokensHelp } from '@/lib/utils/settingsTokens'
+import { isAdminOrEditor, publishedOrAuthenticated } from '@/payload/access'
+import { pageBlocks } from '@/payload/blocks'
+import { simpleRichTextEditor } from '@/payload/blocks/shared/richTextEditor'
+import { aiReviewFields } from '@/payload/fields/aiReview'
+import { needsReviewField } from '@/payload/fields/needsReview'
+import { seoTab } from '@/payload/fields/seo'
+import { slugField } from '@/payload/fields/slug'
+import { createRedirectOnSlugChange } from '@/payload/hooks/createRedirectOnSlugChange'
+import { fillSeoDefaults } from '@/payload/hooks/fillSeoDefaults'
+import { populatePublishedAt } from '@/payload/hooks/populatePublishedAt'
+import { revalidatePage } from '@/payload/hooks/revalidatePage'
+
+import { livePreviewFor } from '../shared/livePreview'
+import { draftVersions } from '../shared/versions'
+
+import type { CollectionConfig } from 'payload'
+
+const isType =
+  (...types: string[]) =>
+  (data: { type?: string }) =>
+    types.includes(data?.type ?? 'standard')
+
+const revalidation = revalidatePage('pages')
+
+export const Pages: CollectionConfig = {
+  slug: 'pages',
+  labels: { singular: 'Strona', plural: 'Strony' },
+  admin: {
+    group: 'Treści',
+    useAsTitle: 'title',
+    defaultColumns: ['title', 'slug', 'type', '_status', 'updatedAt'],
+    description: 'Strona główna, Oferta, O mnie, Kontakt, dokumenty prawne i strony systemowe.',
+    livePreview: livePreviewFor('pages'),
+  },
+  access: {
+    read: publishedOrAuthenticated,
+    create: isAdminOrEditor,
+    update: isAdminOrEditor,
+    delete: isAdminOrEditor,
+    readVersions: isAdminOrEditor,
+  },
+  versions: draftVersions,
+  hooks: {
+    beforeChange: [populatePublishedAt, fillSeoDefaults('pages')],
+    afterChange: [...revalidation.afterChange, createRedirectOnSlugChange('pages')],
+    afterDelete: revalidation.afterDelete,
+  },
+  fields: [
+    {
+      name: 'title',
+      label: 'Tytuł strony',
+      type: 'text',
+      required: true,
+      admin: {
+        description: 'Nazwa strony w panelu i w okruszkach. Na podstronach jest też nagłówkiem H1.',
+      },
+    },
+    {
+      type: 'tabs',
+      tabs: [
+        {
+          label: 'Treść',
+          fields: [
+            {
+              name: 'pageHeader',
+              label: 'Nagłówek strony',
+              type: 'group',
+              admin: {
+                condition: isType('standard', 'legal', 'system'),
+                description:
+                  'Górna część podstrony: okruszki, nadtytuł, H1 (tytuł strony) i tekst wprowadzający.',
+              },
+              fields: [
+                {
+                  name: 'heading',
+                  label: 'Nagłówek H1 (opcjonalnie)',
+                  type: 'text',
+                  admin: { description: 'Zostaw puste, aby nagłówkiem był tytuł strony.' },
+                },
+                {
+                  name: 'eyebrow',
+                  label: 'Nadtytuł',
+                  type: 'text',
+                },
+                {
+                  name: 'lead',
+                  label: 'Tekst wprowadzający',
+                  type: 'richText',
+                  editor: simpleRichTextEditor,
+                },
+                {
+                  name: 'image',
+                  label: 'Zdjęcie obok nagłówka (opcjonalnie)',
+                  type: 'upload',
+                  relationTo: 'media',
+                },
+              ],
+            },
+            {
+              name: 'layout',
+              label: 'Sekcje strony',
+              labels: { singular: 'blok', plural: 'bloki' },
+              type: 'blocks',
+              blocks: pageBlocks,
+              admin: {
+                condition: isType('standard', 'system'),
+                description:
+                  'Dodawaj bloki przyciskiem „Dodaj blok”, zmieniaj kolejność przeciągając je lub strzałkami w menu bloku.',
+              },
+            },
+            {
+              type: 'collapsible',
+              label: 'Sekcje stałe',
+              admin: {
+                condition: isType('standard'),
+                description:
+                  'Sekcje, których treść pochodzi z innych miejsc panelu (Opinie Google, Ustawienia globalne).',
+              },
+              fields: [
+                {
+                  type: 'row',
+                  fields: [
+                    {
+                      name: 'showReviews',
+                      label: 'Pokaż sekcję „Opinie Google”',
+                      type: 'checkbox',
+                      defaultValue: false,
+                      admin: { width: '50%' },
+                    },
+                    {
+                      name: 'reviewsAfterBlock',
+                      label: 'Pokaż opinie po bloku nr',
+                      type: 'number',
+                      min: 0,
+                      admin: {
+                        width: '50%',
+                        condition: (_, siblingData) => Boolean(siblingData?.showReviews),
+                        description: 'Np. 5 = po piątym bloku. 0 = na samej górze.',
+                      },
+                    },
+                  ],
+                },
+                {
+                  name: 'showContactSection',
+                  label: 'Pokaż sekcję „Kontakt” z formularzem na końcu strony',
+                  type: 'checkbox',
+                  defaultValue: false,
+                },
+              ],
+            },
+            {
+              name: 'legal',
+              label: 'Dokument prawny',
+              type: 'group',
+              admin: { condition: isType('legal') },
+              fields: [
+                {
+                  name: 'lastUpdated',
+                  label: 'Data aktualizacji',
+                  type: 'date',
+                  admin: { date: { pickerAppearance: 'dayOnly', displayFormat: 'd MMMM yyyy' } },
+                },
+                {
+                  name: 'sections',
+                  label: 'Paragrafy',
+                  labels: { singular: 'paragraf', plural: 'paragrafy' },
+                  type: 'array',
+                  admin: {
+                    description: `Każdy paragraf to nagłówek i lista punktów. Numeracja (§) dodaje się sama. ${settingsTokensHelp}`,
+                    components: {
+                      RowLabel: '/components/admin/ArrayRowControls#ArrayRowControls',
+                    },
+                  },
+                  fields: [
+                    { name: 'heading', label: 'Nagłówek', type: 'text', required: true },
+                    {
+                      name: 'points',
+                      label: 'Punkty',
+                      labels: { singular: 'punkt', plural: 'punkty' },
+                      type: 'array',
+                      fields: [
+                        { name: 'text', label: 'Treść punktu', type: 'textarea', required: true },
+                      ],
+                    },
+                  ],
+                },
+              ],
+            },
+          ],
+        },
+        seoTab(),
+      ],
+    },
+    slugField({ sourceField: 'title', urlPrefix: '/' }),
+    {
+      name: 'type',
+      label: 'Typ strony',
+      type: 'select',
+      required: true,
+      defaultValue: 'standard',
+      options: [
+        { label: 'Zwykła strona', value: 'standard' },
+        { label: 'Dokument prawny', value: 'legal' },
+        { label: 'Strona systemowa', value: 'system' },
+      ],
+      admin: {
+        position: 'sidebar',
+        description:
+          'Dokument prawny ma paragrafy i spis treści. Strona systemowa to np. „Dziękuję za wiadomość”.',
+      },
+    },
+    {
+      name: 'publishedAt',
+      label: 'Data publikacji',
+      type: 'date',
+      admin: { position: 'sidebar', date: { pickerAppearance: 'dayAndTime' } },
+    },
+    needsReviewField(),
+    ...aiReviewFields(),
+  ],
+}

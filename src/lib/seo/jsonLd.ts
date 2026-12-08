@@ -1,4 +1,5 @@
-export type JsonLdValue = string | number | boolean | null | JsonLdValue[] | { [key: string]: JsonLdValue }
+export type JsonLdValue =
+  string | number | boolean | null | JsonLdValue[] | { [key: string]: JsonLdValue }
 
 const unsafeCharacters: Record<string, string> = {
   '<': '\\u003c',

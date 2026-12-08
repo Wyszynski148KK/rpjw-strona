@@ -45,7 +45,9 @@ test.describe('Strona deweloperska /dev/ui', () => {
 
   test('przełącznik zmienia aria-checked', async ({ page }) => {
     await page.goto('/dev/ui')
-    const toggle = page.getByRole('region', { name: 'Formularze' }).getByRole('switch', { name: 'Analityczne' })
+    const toggle = page
+      .getByRole('region', { name: 'Formularze' })
+      .getByRole('switch', { name: 'Analityczne' })
     await expect(toggle).toHaveAttribute('aria-checked', 'false')
     await toggle.click()
     await expect(toggle).toHaveAttribute('aria-checked', 'true')
@@ -54,6 +56,8 @@ test.describe('Strona deweloperska /dev/ui', () => {
   test('kopiowanie pokazuje komunikat', async ({ page }) => {
     await page.goto('/dev/ui')
     await page.getByRole('button', { name: 'Kopiuj adres e-mail' }).click()
-    await expect(page.getByRole('status').filter({ hasText: 'Skopiowano adres e-mail' })).toBeVisible()
+    await expect(
+      page.getByRole('status').filter({ hasText: 'Skopiowano adres e-mail' }),
+    ).toBeVisible()
   })
 })

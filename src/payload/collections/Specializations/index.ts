@@ -1,0 +1,206 @@
+import { isAdminOrEditor, publishedOrAuthenticated } from '@/payload/access'
+import { iconField } from '@/payload/blocks/shared/iconField'
+import { aiReviewFields } from '@/payload/fields/aiReview'
+import { needsReviewField } from '@/payload/fields/needsReview'
+import { seoTab } from '@/payload/fields/seo'
+import { slugField } from '@/payload/fields/slug'
+import { createRedirectOnSlugChange } from '@/payload/hooks/createRedirectOnSlugChange'
+import { fillSeoDefaults } from '@/payload/hooks/fillSeoDefaults'
+import { revalidatePage } from '@/payload/hooks/revalidatePage'
+
+import { countedArray } from '../shared/countedArray'
+import { livePreviewFor } from '../shared/livePreview'
+import { draftVersions } from '../shared/versions'
+import { maxRelatedSpecializations, validateRelated } from './hooks/validateRelated'
+
+import type { CollectionConfig } from 'payload'
+
+const revalidation = revalidatePage('specializations')
+
+const pointForms = ['pkt', 'pkt', 'pkt'] as const
+
+export const Specializations: CollectionConfig = {
+  slug: 'specializations',
+  labels: { singular: 'Specjalizacja', plural: 'Specjalizacje' },
+  orderable: true,
+  admin: {
+    group: 'Treści',
+    useAsTitle: 'name',
+    defaultColumns: ['name', 'slug', '_status', 'needsReview', 'updatedAt'],
+    description:
+      'Przeciągnij uchwyt na liście, aby zmienić kolejność w menu i na stronie. Kolejność zapisuje się od razu.',
+    livePreview: livePreviewFor('specializations'),
+  },
+  access: {
+    read: publishedOrAuthenticated,
+    create: isAdminOrEditor,
+    update: isAdminOrEditor,
+    delete: isAdminOrEditor,
+    readVersions: isAdminOrEditor,
+  },
+  versions: draftVersions,
+  hooks: {
+    beforeChange: [fillSeoDefaults('specializations')],
+    afterChange: [...revalidation.afterChange, createRedirectOnSlugChange('specializations')],
+    afterDelete: revalidation.afterDelete,
+  },
+  fields: [
+    {
+      type: 'tabs',
+      tabs: [
+        {
+          label: 'Treść',
+          fields: [
+            {
+              name: 'name',
+              label: 'Nazwa',
+              type: 'text',
+              required: true,
+              admin: { description: 'Nazwa w menu, na kafelku i jako nagłówek H1 podstrony.' },
+            },
+            iconField({
+              set: 'specializations',
+              required: true,
+              description: 'Kliknij ikonę widoczną na kafelku i w menu.',
+            }),
+            {
+              name: 'shortDescription',
+              label: 'Krótki opis (kafelek)',
+              type: 'textarea',
+              required: true,
+              admin: {
+                description: 'Tekst na kafelku na stronie głównej i na liście specjalizacji.',
+              },
+            },
+            {
+              name: 'lead',
+              label: 'Lead',
+              type: 'textarea',
+              required: true,
+              admin: {
+                description:
+                  'Pierwszy akapit pod nagłówkiem podstrony. Z niego powstaje opis dla Google (do 155 znaków).',
+              },
+            },
+            {
+              name: 'intro',
+              label: 'Wstęp',
+              type: 'textarea',
+              admin: { description: 'Dłuższy akapit otwierający treść podstrony.' },
+            },
+            {
+              type: 'collapsible',
+              label: 'Sekcje podstrony',
+              admin: { initCollapsed: false },
+              fields: [
+                countedArray({
+                  name: 'help',
+                  label: 'W czym pomagam',
+                  singular: 'punkt',
+                  plural: 'punkty',
+                  countForms: pointForms,
+                  fields: [
+                    {
+                      name: 'text',
+                      label: 'Punkt',
+                      type: 'text',
+                      required: true,
+                      admin: { placeholder: 'np. Analiza umowy kredytu' },
+                    },
+                  ],
+                }),
+                countedArray({
+                  name: 'steps',
+                  label: 'Jak wygląda sprawa',
+                  singular: 'krok',
+                  plural: 'kroki',
+                  countForms: ['krok', 'kroki', 'kroków'],
+                  fields: [
+                    {
+                      name: 'title',
+                      label: 'Nazwa kroku',
+                      type: 'text',
+                      required: true,
+                      admin: { placeholder: 'Nazwa kroku' },
+                    },
+                    {
+                      name: 'description',
+                      label: 'Opis kroku',
+                      type: 'textarea',
+                      admin: { placeholder: 'Krótki opis kroku' },
+                    },
+                  ],
+                }),
+                countedArray({
+                  name: 'documents',
+                  label: 'Jakie dokumenty przygotować',
+                  singular: 'dokument',
+                  plural: 'dokumenty',
+                  countForms: pointForms,
+                  fields: [
+                    {
+                      name: 'text',
+                      label: 'Dokument',
+                      type: 'text',
+                      required: true,
+                      admin: { placeholder: 'np. Umowa kredytu z aneksami' },
+                    },
+                  ],
+                }),
+                countedArray({
+                  name: 'faq',
+                  label: 'FAQ',
+                  singular: 'pytanie',
+                  plural: 'pytania',
+                  countForms: ['pytanie', 'pytania', 'pytań'],
+                  fields: [
+                    {
+                      name: 'question',
+                      label: 'Pytanie',
+                      type: 'text',
+                      required: true,
+                      admin: { placeholder: 'Pytanie' },
+                    },
+                    {
+                      name: 'answer',
+                      label: 'Odpowiedź',
+                      type: 'textarea',
+                      admin: { placeholder: 'Odpowiedź' },
+                    },
+                  ],
+                }),
+              ],
+            },
+            {
+              name: 'relatedSpecializations',
+              label: 'Powiązane specjalizacje',
+              type: 'relationship',
+              relationTo: 'specializations',
+              hasMany: true,
+              maxRows: maxRelatedSpecializations,
+              validate: validateRelated,
+              filterOptions: ({ id }) => (id ? { id: { not_equals: id } } : true),
+              admin: {
+                description:
+                  'Pokazywane na dole podstrony jako „Zobacz też”. Wybierz do 3 innych specjalizacji.',
+                components: {
+                  Label: {
+                    path: '/components/admin/SelectionCountLabel#SelectionCountLabel',
+                    clientProps: {
+                      label: 'Powiązane specjalizacje',
+                      max: maxRelatedSpecializations,
+                    },
+                  },
+                },
+              },
+            },
+          ],
+        },
+        seoTab(),
+      ],
+    },
+    slugField({ sourceField: 'name', urlPrefix: '/specjalizacje/' }),
+    needsReviewField(),
+    ...aiReviewFields(),
+  ],
+}
