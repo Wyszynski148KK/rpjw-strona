@@ -4,12 +4,14 @@ export const jost = Jost({
   subsets: ['latin', 'latin-ext'],
   weight: ['500', '600', '700'],
   display: 'swap',
-  variable: '--font-jost',
+  variable: '--font-heading',
+  fallback: ['system-ui', 'sans-serif'],
 })
 
 export const manrope = Manrope({
   subsets: ['latin', 'latin-ext'],
   weight: ['400', '500', '600', '700'],
   display: 'swap',
-  variable: '--font-manrope',
+  variable: '--font-body',
+  fallback: ['system-ui', 'sans-serif'],
 })

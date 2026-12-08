@@ -1,0 +1,52 @@
+.control {
+  width: 100%;
+  min-height: 50px;
+  padding: 13px 14px;
+  border: 1px solid var(--color-line-input);
+  border-radius: var(--radius-sm);
+  background: var(--color-white);
+  color: var(--color-ink);
+  font: 16px / 1.4 var(--font-body), system-ui, sans-serif;
+  transition:
+    border-color var(--dur-base),
+    box-shadow var(--dur-base);
+}
+
+.control:focus,
+.control:focus-visible {
+  border-color: var(--color-gold-dark);
+  outline: none;
+  box-shadow: var(--shadow-focus-input);
+}
+
+.control::placeholder {
+  color: var(--color-muted);
+}
+
+.control:disabled {
+  background: var(--color-paper);
+  cursor: not-allowed;
+}
+
+.invalid {
+  border-color: var(--color-error);
+  background: var(--color-error-bg);
+}
+
+.textarea {
+  min-height: 110px;
+  resize: vertical;
+}
+
+.select {
+  padding-right: 40px;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%237B5A26' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");
+  background-position: right 14px center;
+  background-repeat: no-repeat;
+  background-size: 18px;
+  appearance: none;
+}
+
+.select.invalid {
+  background-color: var(--color-error-bg);
+}

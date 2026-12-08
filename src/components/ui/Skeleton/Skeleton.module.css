@@ -1,0 +1,30 @@
+.skeleton {
+  display: block;
+  width: var(--skeleton-width, 100%);
+  height: var(--skeleton-height, 16px);
+  border-radius: var(--radius-skeleton);
+  background: linear-gradient(
+    90deg,
+    var(--color-skeleton) 25%,
+    var(--color-skeleton-shine) 50%,
+    var(--color-skeleton) 75%
+  );
+  background-size: 200% 100%;
+  animation: shimmer var(--dur-skeleton) infinite;
+}
+
+.text {
+  height: var(--skeleton-height, 1em);
+}
+
+.circle {
+  width: var(--skeleton-width, 46px);
+  height: var(--skeleton-width, 46px);
+  border-radius: var(--radius-round);
+}
+
+@keyframes shimmer {
+  to {
+    background-position: -200% 0;
+  }
+}

@@ -1,0 +1,94 @@
+.page {
+  padding-bottom: 120px;
+}
+
+.intro {
+  padding: 48px 0 32px;
+}
+
+.group {
+  padding: 40px 0;
+  border-top: 1px solid var(--tone-line);
+}
+
+.groupDark {
+  background: var(--color-ink);
+}
+
+.groupNavy {
+  background: var(--color-navy);
+}
+
+.groupTitle {
+  margin-bottom: 24px;
+}
+
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 14px;
+  margin-bottom: 18px;
+}
+
+.stack {
+  display: grid;
+  gap: 18px;
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--gap-grid);
+}
+
+.formGrid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--gap-form);
+  max-width: 760px;
+}
+
+.label {
+  display: block;
+  margin-bottom: 8px;
+  color: var(--tone-muted);
+  font-size: var(--font-size-note);
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.iconCell {
+  display: grid;
+  justify-items: center;
+  gap: 8px;
+  color: var(--tone-muted);
+  font-size: 11px;
+  text-align: center;
+}
+
+.iconGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(96px, 1fr));
+  gap: 18px;
+}
+
+.skeletonCard {
+  display: grid;
+  gap: 10px;
+  max-width: 360px;
+}
+
+@media (width >= 641px) {
+  .formGrid,
+  .grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (width >= 1021px) {
+  .grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
