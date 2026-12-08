@@ -1,0 +1,23 @@
+.list {
+  display: grid;
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.compact {
+  gap: 8px;
+  font-size: 15px;
+}
+
+.item {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+}
+
+.icon {
+  margin-top: 3px;
+  color: var(--tone-accent);
+}

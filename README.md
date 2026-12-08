@@ -1,6 +1,6 @@
 # rpjw.pl – strona Kancelarii Radcy Prawnego Jerzego Wyszyńskiego
 
-> Szkic – dokument będzie uzupełniany w kolejnych etapach.
+> Dokument będzie uzupełniany w kolejnych etapach.
 
 Strona internetowa kancelarii radcy prawnego w Katowicach z panelem administracyjnym. Główne cele strony: umówienie konsultacji (online lub w kancelarii) przez kalendarz Cal.com z płatnością przy rezerwacji oraz kontakt telefoniczny i mailowy.
 
@@ -13,70 +13,107 @@ Strona internetowa kancelarii radcy prawnego w Katowicach z panelem administracy
 
 ## Stack
 
-| Obszar | Technologia |
-|---|---|
-| Aplikacja | Next.js (App Router, TypeScript strict), React Server Components |
-| CMS | Payload CMS 3 (w tej samej aplikacji), edytor Lexical |
-| Baza danych | PostgreSQL (`@payloadcms/db-postgres`) |
-| Style | CSS Modules + globalne `src/styles/tokens.css` i `base.css`, fonty Jost i Manrope (`next/font`) |
-| Formularze i walidacja | react-hook-form, zod |
-| Rezerwacje i płatności | Cal.com (embed), Stripe przez Cal.com |
-| AI | Vercel AI SDK, dostawca wybierany zmiennymi środowiskowymi |
-| Testy | Vitest + Testing Library, Playwright + axe-core |
-| Hosting | VPS (Ubuntu 24.04), Docker, Caddy |
-| Menedżer pakietów | pnpm |
+| Obszar                 | Technologia                                                                                     |
+| ---------------------- | ----------------------------------------------------------------------------------------------- |
+| Aplikacja              | Next.js (App Router, TypeScript strict), React Server Components                                |
+| CMS                    | Payload CMS 3 (w tej samej aplikacji), edytor Lexical                                           |
+| Baza danych            | PostgreSQL (`@payloadcms/db-postgres`)                                                          |
+| Style                  | CSS Modules + globalne `src/styles/tokens.css` i `base.css`, fonty Jost i Manrope (`next/font`) |
+| Formularze i walidacja | react-hook-form, zod                                                                            |
+| Rezerwacje i płatności | Cal.com (embed), Stripe przez Cal.com                                                           |
+| AI                     | Vercel AI SDK, dostawca wybierany zmiennymi środowiskowymi                                      |
+| Testy                  | Vitest + Testing Library, Playwright + axe-core                                                 |
+| Hosting                | VPS (Ubuntu 24.04), Docker, Caddy                                                               |
+| Menedżer pakietów      | pnpm                                                                                            |
 
 ## Wymagania
 
-- Node.js 22 (wersja w `.nvmrc`)
-- pnpm (przez Corepack: `corepack enable`)
-- PostgreSQL 16+ (lokalnie lub w Dockerze)
-- Docker i Docker Compose (opcjonalnie, do bazy i środowiska zbliżonego do produkcji)
+- Node.js 22.12 lub nowszy (wersja docelowa w `.nvmrc`)
+- pnpm 12 (przez Corepack: `corepack enable`; wersja zapisana w `packageManager` w `package.json`)
+- Docker i Docker Compose – lokalna baza PostgreSQL 16 z `docker-compose.dev.yml`
+- Git
 
-## Uruchomienie lokalne (szkic)
+## Uruchomienie lokalne
 
 1. Sklonuj repozytorium i przejdź do katalogu projektu.
-2. Ustaw wersję Node: `nvm use` i włącz pnpm: `corepack enable`.
-3. Zainstaluj zależności: `pnpm install`.
-4. Skopiuj plik zmiennych środowiskowych: `cp .env.example .env` i uzupełnij wartości.
-5. Uruchom bazę danych, np.:
+2. Ustaw wersję Node i włącz pnpm:
    ```bash
-   docker run --name rpjw-db -e POSTGRES_PASSWORD=postgres -e POSTGRES_DB=rpjw -p 5432:5432 -d postgres:16
+   nvm use
+   corepack enable
    ```
-6. Zastosuj migracje: `pnpm payload migrate`.
-7. Wypełnij bazę danymi startowymi: `pnpm seed`.
-8. Uruchom serwer deweloperski: `pnpm dev`.
-9. Strona: http://localhost:3000, panel: http://localhost:3000/admin.
+3. Zainstaluj zależności:
+   ```bash
+   pnpm install
+   ```
+4. Skopiuj plik zmiennych środowiskowych i uzupełnij co najmniej `DATABASE_URL`, `PAYLOAD_SECRET`, `NEXT_PUBLIC_SITE_URL` i `NEXT_PUBLIC_SITE_ENV`:
+   ```bash
+   cp .env.example .env
+   ```
+   Wartości do pracy lokalnej:
+   ```dotenv
+   DATABASE_URL=postgres://postgres:postgres@localhost:5433/rpjw
+   PAYLOAD_SECRET=<losowy ciąg, np. wynik: node -e "console.log(require('crypto').randomBytes(32).toString('hex'))">
+   NEXT_PUBLIC_SITE_URL=http://localhost:3000
+   NEXT_PUBLIC_SITE_ENV=development
+   ```
+5. Uruchom bazę danych (PostgreSQL 16, dane w wolumenie `pgdata`, port **5433**, żeby nie kolidować z innym Postgresem na 5432):
+   ```bash
+   docker compose -f docker-compose.dev.yml up -d --wait
+   ```
+   Inny port: `POSTGRES_PORT=5434 docker compose -f docker-compose.dev.yml up -d` i ten sam port w `DATABASE_URL`.
+6. Uruchom serwer deweloperski:
+   ```bash
+   pnpm dev
+   ```
+   W trybie deweloperskim Payload sam synchronizuje schemat bazy. Migracje (`pnpm payload migrate:create`, `pnpm payload migrate`) będą potrzebne przed pierwszym wdrożeniem.
+7. Otwórz panel http://localhost:3000/admin i załóż pierwsze konto administratora.
+8. (Opcjonalnie) wczytaj dane startowe: `pnpm seed`.
+9. Sprawdź stan aplikacji: http://localhost:3000/api/health – odpowiedź `{"status":"ok","database":"connected"}`.
 
-### Zmienne środowiskowe (szkic)
+Zatrzymanie bazy: `docker compose -f docker-compose.dev.yml down` (dodaj `-v`, żeby usunąć dane).
 
-| Zmienna | Opis |
-|---|---|
-| `DATABASE_URI` | adres bazy PostgreSQL |
-| `PAYLOAD_SECRET` | sekret Payload (losowy, min. 32 znaki) |
-| `NEXT_PUBLIC_SITE_URL` | adres strony, np. `http://localhost:3000` |
-| `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASS`, `SMTP_FROM` | wysyłka e-maili (reset hasła, kopie zapytań) |
-| `CALCOM_API_KEY`, `CALCOM_WEBHOOK_SECRET` | zatwierdzanie spotkań i webhook rezerwacji |
-| `NEXT_PUBLIC_CALCOM_LINK` | link do kalendarza osadzanego na stronie |
-| `TURNSTILE_SECRET_KEY`, `NEXT_PUBLIC_TURNSTILE_SITE_KEY` | ochrona formularzy przed spamem |
-| `AI_PROVIDER`, `AI_MODEL`, `AI_API_KEY`, `AI_MONTHLY_BUDGET` | asystent AI w panelu |
-| `INDEXNOW_KEY` | powiadamianie wyszukiwarek o zmianach |
+### Testy
 
-Ostateczna lista powstanie razem z plikiem `.env.example`. Sekrety tylko w zmiennych środowiskowych, nigdy w kodzie ani po stronie klienta (poza `NEXT_PUBLIC_*`).
+- Jednostkowe: `pnpm test` (Vitest + Testing Library, pliki `*.test.ts(x)` obok kodu, setup w `tests/setup.ts`).
+- E2E: przy pierwszym uruchomieniu zainstaluj przeglądarki `pnpm exec playwright install chromium webkit`, potem `pnpm test:e2e`. Playwright sam uruchamia `pnpm dev` (lub używa działającego serwera) i testuje w 4 projektach: `mobile` (Pixel 7), `tablet` (iPad gen 7), `desktop-chrome`, `desktop-webkit`. Wymaga działającej bazy. Jeden projekt: `pnpm test:e2e --project=mobile`.
+
+### Zmienne środowiskowe
+
+Pełna lista w `.env.example`. Sekrety tylko w zmiennych środowiskowych, nigdy w kodzie ani po stronie klienta (poza `NEXT_PUBLIC_*`).
+
+| Zmienna                                                                         | Opis                                                    |
+| ------------------------------------------------------------------------------- | ------------------------------------------------------- |
+| `DATABASE_URL`                                                                  | adres bazy PostgreSQL                                   |
+| `PAYLOAD_SECRET`                                                                | sekret Payload (losowy, min. 32 znaki)                  |
+| `NEXT_PUBLIC_SITE_URL`                                                          | adres strony, np. `http://localhost:3000`               |
+| `NEXT_PUBLIC_SITE_ENV`                                                          | `development`, `staging` lub `production`               |
+| `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASS`                              | serwer poczty wychodzącej                               |
+| `MAIL_FROM`, `MAIL_TO`                                                          | nadawca wiadomości i adres, na który trafiają zapytania |
+| `NEXT_PUBLIC_TURNSTILE_SITE_KEY`, `TURNSTILE_SECRET_KEY`                        | ochrona formularzy przed spamem (Cloudflare Turnstile)  |
+| `NEXT_PUBLIC_CALCOM_USERNAME`                                                   | nazwa użytkownika Cal.com                               |
+| `NEXT_PUBLIC_CALCOM_EVENT_ONLINE`, `NEXT_PUBLIC_CALCOM_EVENT_OFFICE`            | typy wydarzeń: konsultacja online i w kancelarii        |
+| `CALCOM_WEBHOOK_SECRET`                                                         | weryfikacja webhooka rezerwacji                         |
+| `CALCOM_API_KEY`                                                                | API Cal.com (zatwierdzanie spotkań)                     |
+| `AI_ENABLED`, `AI_PROVIDER`, `AI_API_KEY`, `AI_MODEL`, `AI_MONTHLY_TOKEN_LIMIT` | asystent AI w panelu                                    |
+| `NEXT_PUBLIC_GA_ID`                                                             | Google Analytics 4 (po zgodzie cookies)                 |
+| `INDEXNOW_KEY`                                                                  | powiadamianie wyszukiwarek o zmianach                   |
 
 ## Komendy
 
-| Komenda | Opis |
-|---|---|
-| `pnpm dev` | serwer deweloperski |
-| `pnpm build` | build produkcyjny |
-| `pnpm lint` | ESLint |
-| `pnpm typecheck` | sprawdzenie typów TypeScript |
-| `pnpm test` | testy jednostkowe (Vitest) |
-| `pnpm test:e2e` | testy end-to-end (Playwright + axe-core) |
-| `pnpm seed` | dane startowe |
-| `pnpm generate:types` | generowanie typów Payload do `src/types/payload-types.ts` |
-| `pnpm payload migrate:create` | nowa migracja bazy |
+| Komenda                         | Opis                                                          |
+| ------------------------------- | ------------------------------------------------------------- |
+| `pnpm dev`                      | serwer deweloperski                                           |
+| `pnpm build`                    | build produkcyjny                                             |
+| `pnpm start`                    | uruchomienie buildu produkcyjnego                             |
+| `pnpm lint`                     | ESLint (next, TypeScript, jsx-a11y, import/order) i Stylelint |
+| `pnpm typecheck`                | sprawdzenie typów TypeScript                                  |
+| `pnpm test` / `pnpm test:watch` | testy jednostkowe (Vitest)                                    |
+| `pnpm test:e2e`                 | testy end-to-end (Playwright + axe-core)                      |
+| `pnpm format`                   | formatowanie Prettierem                                       |
+| `pnpm seed`                     | dane startowe                                                 |
+| `pnpm generate:types`           | generowanie typów Payload do `src/types/payload-types.ts`     |
+| `pnpm generate:importmap`       | odświeżenie mapy komponentów panelu                           |
+| `pnpm payload migrate:create`   | nowa migracja bazy (`src/payload/migrations/`)                |
 
 ## Struktura katalogów
 
@@ -89,6 +126,8 @@ src/
   lib/               logika bez UI: ai, seo, email, security, calcom, payload, validation, utils
   hooks/  config/  styles/  types/
 tests/e2e/           testy Playwright
+tests/setup.ts       konfiguracja Vitest
+tools/stylelint/     reguła Stylelint zakazująca komentarzy w CSS
 ```
 
 Szczegółowe zasady projektu (kod, SEO, treści, struktura komponentów) są opisane w pliku instrukcji projektu w katalogu głównym.
