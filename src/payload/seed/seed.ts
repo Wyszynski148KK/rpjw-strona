@@ -1,3 +1,4 @@
+import { getSiteSettingsBackfill } from './backfillSiteSettings'
 import { categoriesSeed } from './data/categories'
 import { footerSeed, navigationSeed } from './data/navigation'
 import { pagesSeed } from './data/pages'
@@ -71,7 +72,20 @@ async function seedSiteSettings(payload: Payload): Promise<SeedStepSummary> {
     depth: 0,
     overrideAccess: true,
   })
-  if (current.officeName) return { created: 0, skipped: 1 }
+  if (current.officeName) {
+    const backfill = getSiteSettingsBackfill(current)
+    if (Object.keys(backfill).length === 0) return { created: 0, skipped: 1 }
+    await payload.updateGlobal({
+      slug: 'site-settings',
+      data: backfill,
+      overrideAccess: true,
+      context,
+    })
+    payload.logger.info(
+      `Seed: uzupełniono puste pola ustawień: ${Object.keys(backfill).join(', ')}`,
+    )
+    return { created: 1, skipped: 0 }
+  }
   await payload.updateGlobal({
     slug: 'site-settings',
     data: siteSettingsSeed,

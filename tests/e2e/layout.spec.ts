@@ -1,6 +1,8 @@
 import AxeBuilder from '@axe-core/playwright'
 import { expect, test } from '@playwright/test'
 
+import { isPendingRoute } from './helpers/routes'
+
 import type { Page } from '@playwright/test'
 
 const layoutProjects = ['mobile', 'tablet', 'desktop-chrome']
@@ -14,7 +16,18 @@ const plannedRoutes = [
   /^\/blog\/kategoria\/[a-z0-9-]+$/,
 ]
 
-const implementedRoutes = ['/']
+const implementedRoutes = [
+  '/',
+  '/oferta',
+  '/o-mnie',
+  '/kontakt',
+  '/umow-spotkanie',
+  '/specjalizacje',
+  '/regulamin',
+  '/polityka-prywatnosci',
+  '/polityka-cookies',
+  '/rodo',
+]
 
 async function expectNoAxeViolations(page: Page) {
   const results = await new AxeBuilder({ page })
@@ -82,13 +95,14 @@ test.describe('Layout – wspólne elementy', () => {
     }
   })
 
-  test.fixme('każdy link z menu i stopki odpowiada statusem 200', async ({ page, request }) => {
+  test('każdy link z menu i stopki odpowiada statusem 200', async ({ page, request }) => {
+    const hrefs = await collectInternalHrefs(page)
+    const pending = hrefs.filter(isPendingRoute)
     test.info().annotations.push({
-      type: 'etap',
-      description:
-        'Podstrony (oferta, specjalizacje, blog, dokumenty) powstają w kolejnych etapach.',
+      type: 'trasy w kolejnych etapach',
+      description: pending.join(', ') || 'brak',
     })
-    for (const href of await collectInternalHrefs(page)) {
+    for (const href of hrefs.filter((path) => !isPendingRoute(path))) {
       expect((await request.get(href)).status(), href).toBe(200)
     }
   })

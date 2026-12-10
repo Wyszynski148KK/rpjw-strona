@@ -8,7 +8,7 @@ import type { SiteSetting } from '@/types/payload-types'
 export const getSiteSettings = unstable_cache(
   async (): Promise<SiteSetting> => {
     const payload = await getPayloadClient()
-    return payload.findGlobal({ slug: 'site-settings', depth: 0 })
+    return payload.findGlobal({ slug: 'site-settings', depth: 1 })
   },
   ['global', 'site-settings'],
   { tags: [globalTag('site-settings')] },

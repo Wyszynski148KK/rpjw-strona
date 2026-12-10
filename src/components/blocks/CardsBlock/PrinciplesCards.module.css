@@ -1,0 +1,64 @@
+.principles {
+  background: var(--color-navy);
+}
+
+.top {
+  padding: 44px 0 40px;
+  border-bottom: 3px solid var(--color-gold);
+  background: var(--color-ink);
+}
+
+.body {
+  padding: 56px 0 76px;
+}
+
+.grid {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--gap-grid);
+}
+
+.card {
+  flex: 0 1 100%;
+  padding: 30px 28px 28px;
+  border: 2px solid var(--color-gold);
+  background: var(--color-white);
+  color: var(--color-ink);
+}
+
+.card .icon {
+  margin-bottom: 18px;
+  color: var(--color-gold-dark);
+}
+
+.card .title {
+  margin-bottom: 10px;
+  color: var(--color-ink);
+  font-size: 21px;
+}
+
+.text {
+  margin: 0;
+  color: var(--color-body-soft);
+  font-size: 15.5px;
+}
+
+.note {
+  display: block;
+  margin-top: 8px;
+  color: var(--color-muted);
+  font-size: 14px;
+}
+
+@media (width >= 641px) {
+  .card {
+    flex-basis: calc((100% - var(--gap-grid)) / 2);
+  }
+}
+
+@media (width >= 1021px) {
+  .card {
+    flex-basis: calc((100% - 2 * var(--gap-grid)) / 3);
+  }
+}

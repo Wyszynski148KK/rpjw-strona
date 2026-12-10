@@ -1,3 +1,4 @@
+import { getPreviewUrl } from '@/lib/security/previewPath'
 import { getAbsoluteUrl, getDocumentPath } from '@/lib/seo/paths'
 
 import type { RoutableCollection } from '@/lib/seo/paths'
@@ -9,12 +10,15 @@ export const livePreviewBreakpoints: NonNullable<LivePreviewConfig['breakpoints'
   { name: 'desktop', label: 'Desktop', width: 1440, height: 900 },
 ]
 
+export function previewUrlFor(collection: RoutableCollection, slug: unknown): string {
+  return getAbsoluteUrl(
+    getPreviewUrl(getDocumentPath(collection, typeof slug === 'string' ? slug : null)),
+  )
+}
+
 export function livePreviewFor(collection: RoutableCollection): LivePreviewConfig {
   return {
-    url: ({ data }) =>
-      getAbsoluteUrl(
-        getDocumentPath(collection, typeof data?.slug === 'string' ? data.slug : null),
-      ),
+    url: ({ data }) => previewUrlFor(collection, data?.slug),
     breakpoints: livePreviewBreakpoints,
   }
 }

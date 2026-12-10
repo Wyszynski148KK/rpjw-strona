@@ -1,0 +1,69 @@
+.header {
+  padding: 0 0 56px;
+  background: var(--gradient-page-head), var(--color-ink);
+  color: var(--color-white);
+}
+
+.withPhoto {
+  padding-bottom: 88px;
+}
+
+.crumbs {
+  margin-bottom: 28px;
+}
+
+.text {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  max-width: 760px;
+}
+
+.textWithIcon {
+  flex: 1 1 520px;
+  max-width: 860px;
+}
+
+.eyebrow {
+  margin: 0;
+}
+
+.lead p {
+  margin: 0 0 1em;
+}
+
+.lead p:last-child {
+  margin: 0;
+}
+
+.lead a {
+  color: var(--color-gold);
+}
+
+.lead a:hover {
+  color: var(--color-white);
+}
+
+.iconRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 24px;
+}
+
+.split {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--gap-split);
+  align-items: start;
+}
+
+.photo {
+  max-width: 480px;
+}
+
+@media (width >= 1021px) {
+  .split {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  }
+}

@@ -1,0 +1,71 @@
+.grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--gap-grid);
+}
+
+.card {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 28px 26px 24px;
+  border: 1px solid var(--tone-card-line);
+  border-radius: var(--radius-sm);
+  background: var(--tone-card-bg);
+  color: var(--tone-text);
+}
+
+.text {
+  margin: 0;
+  color: var(--color-on-dark-soft);
+  font-size: 15px;
+}
+
+.offer {
+  gap: 16px;
+}
+
+.offerLine {
+  margin: 0;
+  font-size: 15px;
+}
+
+.offerLine :global(.muted) {
+  color: var(--color-on-dark-soft);
+}
+
+.offerLabel {
+  display: block;
+  margin-bottom: 8px;
+  font-size: 15px;
+}
+
+.offerList {
+  gap: 8px;
+  font-size: 15px;
+}
+
+.offerFooter {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  margin-top: auto;
+  padding-top: 16px;
+  border-top: 1px solid var(--color-line);
+}
+
+@media (width >= 768px) {
+  .grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (width >= 1021px) {
+  .offerGrid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .valuesGrid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}

@@ -1,0 +1,25 @@
+.cta {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding: 36px;
+  border-top: 2px solid var(--color-gold);
+  border-radius: var(--radius-sm);
+  background: var(--color-ink);
+  color: var(--color-white);
+}
+
+.eyebrow {
+  margin: 0;
+}
+
+.text {
+  margin: 0;
+  color: #c8c8c8;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}

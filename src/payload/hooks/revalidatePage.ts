@@ -19,6 +19,8 @@ type RoutableDoc = {
 
 export const sitemapTag = 'sitemap'
 
+const immediateExpiry = { expire: 0 }
+
 export function collectionTag(collection: string): string {
   return `collection:${collection}`
 }
@@ -56,14 +58,14 @@ function revalidateDocument(
   const slug = doc.slug
   safely(req, () => {
     revalidatePath(path)
-    revalidateTag(documentTag(collection, slug), 'max')
+    revalidateTag(documentTag(collection, slug), immediateExpiry)
   })
 }
 
 function revalidateListing(collection: RoutableCollection, req: PayloadRequest) {
   safely(req, () => {
-    revalidateTag(collectionTag(collection), 'max')
-    revalidateTag(sitemapTag, 'max')
+    revalidateTag(collectionTag(collection), immediateExpiry)
+    revalidateTag(sitemapTag, immediateExpiry)
   })
 }
 
@@ -108,7 +110,7 @@ export function revalidatePage(collection: RoutableCollection) {
 export function revalidateTagsAfterChange(tags: string[]): CollectionAfterChangeHook {
   return ({ doc, req, context }) => {
     if (shouldSkip(context)) return doc
-    safely(req, () => tags.forEach((tag) => revalidateTag(tag, 'max')))
+    safely(req, () => tags.forEach((tag) => revalidateTag(tag, immediateExpiry)))
     return doc
   }
 }
@@ -117,7 +119,7 @@ export function revalidateGlobal(slug: string): GlobalAfterChangeHook {
   return ({ doc, req, context }) => {
     if (shouldSkip(context)) return doc
     safely(req, () => {
-      revalidateTag(globalTag(slug), 'max')
+      revalidateTag(globalTag(slug), immediateExpiry)
       revalidatePath('/', 'layout')
     })
     return doc

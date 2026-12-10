@@ -1,11 +1,17 @@
+import { connection } from 'next/server'
+
 import { Dock } from '@/components/layout/Dock'
+import { DraftBanner } from '@/components/layout/DraftBanner'
 import { Footer } from '@/components/layout/Footer'
 import { Header } from '@/components/layout/Header'
+import { LivePreviewListener } from '@/components/layout/LivePreviewListener'
 import { MobileMenuPanel, MobileMenuProvider } from '@/components/layout/MobileMenu'
 import { SkipLink } from '@/components/layout/SkipLink'
 import { TopBar } from '@/components/layout/TopBar'
 import { jost, manrope } from '@/config/fonts'
+import { isDraftRequest } from '@/lib/payload/isDraftRequest'
 import { getLayoutData } from '@/lib/payload/queries'
+import { getSiteUrl } from '@/lib/seo/paths'
 import { cx } from '@/lib/utils/cx'
 
 import styles from './layout.module.css'
@@ -26,16 +32,16 @@ type RootLayoutProps = {
 }
 
 export default async function RootLayout({ children }: RootLayoutProps) {
-  const { contact, navItems, cta, megaMenu, specializations, footer } = await getLayoutData()
+  await connection()
+  const [{ contact, navItems, cta, megaMenu, specializations, footer }, isDraft] =
+    await Promise.all([getLayoutData(), isDraftRequest()])
 
   return (
-    <html
-      lang="pl"
-      className={cx(jost.variable, manrope.variable)}
-      data-scroll-behavior="smooth"
-    >
+    <html lang="pl" className={cx(jost.variable, manrope.variable)} data-scroll-behavior="smooth">
       <body>
         <SkipLink />
+        {isDraft && <DraftBanner />}
+        {isDraft && <LivePreviewListener serverURL={getSiteUrl()} />}
         <MobileMenuProvider>
           <TopBar />
           <Header

@@ -1,29 +1,14 @@
 import { cache } from 'react'
 
 import { resolveLink, resolveLinks } from '@/lib/payload/resolveLink'
+import { toOfficeContact } from '@/lib/payload/views/site'
 
 import { getFooter } from './getFooter'
 import { getMenuSpecializations } from './getMenuSpecializations'
 import { getNavigation } from './getNavigation'
 import { getSiteSettings } from './getSiteSettings'
 
-import type { LayoutData, NavItem, OfficeContact } from '@/types/layout'
-import type { SiteSetting } from '@/types/payload-types'
-
-function toOfficeContact(settings: SiteSetting): OfficeContact {
-  return {
-    officeName: settings.officeName ?? '',
-    phone: settings.phone ?? '',
-    email: settings.email ?? '',
-    street: settings.address?.street ?? '',
-    postalCode: settings.address?.postalCode ?? '',
-    city: settings.address?.city ?? '',
-    secretariatHours: settings.secretariatHours || null,
-    meetingHours: settings.meetingHours || null,
-    nip: settings.nip || null,
-    registryNumber: settings.registryNumber || null,
-  }
-}
+import type { LayoutData, NavItem } from '@/types/layout'
 
 export const getLayoutData = cache(async (): Promise<LayoutData> => {
   const [settings, navigation, footer, specializations] = await Promise.all([

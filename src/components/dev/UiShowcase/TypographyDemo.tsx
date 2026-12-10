@@ -1,3 +1,5 @@
+import Link from 'next/link'
+
 import { Eyebrow } from '@/components/ui/Eyebrow'
 import { Heading } from '@/components/ui/Heading'
 import { Section, SectionHead } from '@/components/ui/Section'
@@ -24,7 +26,7 @@ export function TypographyDemo() {
         <ul>
           <li>Element listy z markerem w kolorze złota</li>
           <li>
-            Drugi element z <a href="/dev/ui#typografia">linkiem w treści</a>
+            Drugi element z <Link href="/dev/ui#typografia">linkiem w treści</Link>
           </li>
         </ul>
         <blockquote>Cytat w treści wpisu, krojem nagłówkowym.</blockquote>
