@@ -2133,6 +2133,10 @@ export interface SiteSetting {
     latitude?: number | null;
     longitude?: number | null;
   };
+  /**
+   * Google Maps → wizytówka kancelarii → Udostępnij → Umieść mapę → skopiuj adres z src (zaczyna się od https://www.google.com/maps/embed). Możesz też wkleić cały kod mapy – adres wyciągnę z niego sam.
+   */
+  mapEmbedUrl?: string | null;
   logo?: (number | null) | Media;
   facebookUrl?: string | null;
   linkedinUrl?: string | null;
@@ -2402,6 +2406,7 @@ export interface SiteSettingsSelect<T extends boolean = true> {
         latitude?: T;
         longitude?: T;
       };
+  mapEmbedUrl?: T;
   logo?: T;
   facebookUrl?: T;
   linkedinUrl?: T;

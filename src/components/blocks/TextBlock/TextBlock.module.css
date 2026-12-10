@@ -1,0 +1,36 @@
+.withImage {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 48px;
+  align-items: center;
+}
+
+.plain {
+  max-width: 860px;
+}
+
+.photo {
+  margin-left: 18px;
+}
+
+.title {
+  margin-bottom: 22px;
+}
+
+.body p {
+  max-width: 620px;
+  margin: 0 0 16px;
+  color: var(--tone-body-soft);
+  font-size: 17px;
+}
+
+.button {
+  margin-top: 12px;
+}
+
+@media (width >= 1021px) {
+  .withImage {
+    grid-template-columns: 0.8fr 1.2fr;
+    gap: 72px;
+  }
+}

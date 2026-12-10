@@ -1,4 +1,5 @@
 import { anyone, isAdmin } from '@/payload/access'
+import { mapEmbedUrlField } from '@/payload/fields/mapEmbedUrl'
 import { revalidateGlobal } from '@/payload/hooks/revalidatePage'
 
 import type { GlobalConfig } from 'payload'
@@ -158,6 +159,7 @@ export const SiteSettings: GlobalConfig = {
                 },
               ],
             },
+            mapEmbedUrlField,
           ],
         },
         {

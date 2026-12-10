@@ -26,7 +26,9 @@
     "migrate": "cross-env NODE_OPTIONS=--no-deprecation payload migrate"
   },
   "dependencies": {
+    "@hookform/resolvers": "^7.0.12",
     "@payloadcms/db-postgres": "3.94.2",
+    "@payloadcms/live-preview-react": "3.94.2",
     "@payloadcms/next": "3.94.2",
     "@payloadcms/plugin-redirects": "3.94.2",
     "@payloadcms/plugin-seo": "3.94.2",
@@ -39,6 +41,7 @@
     "payload": "3.94.2",
     "react": "19.2.9",
     "react-dom": "19.2.9",
+    "react-hook-form": "^7.93.0",
     "sharp": "0.35.4",
     "zod": "^4.6.7"
   },

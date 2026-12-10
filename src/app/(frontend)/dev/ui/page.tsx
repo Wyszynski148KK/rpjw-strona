@@ -1,4 +1,5 @@
 import { notFound } from 'next/navigation'
+import { connection } from 'next/server'
 
 import { UiShowcase } from '@/components/dev/UiShowcase'
 import { isDevToolsEnabled } from '@/config/devTools'
@@ -12,7 +13,8 @@ export const metadata: Metadata = {
   alternates: { canonical: '/dev/ui' },
 }
 
-export default function DevUiPage() {
+export default async function DevUiPage() {
+  await connection()
   if (!isDevToolsEnabled()) notFound()
 
   return <UiShowcase />

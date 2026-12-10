@@ -1,10 +1,30 @@
-import styles from './page.module.css'
+import { notFound } from 'next/navigation'
+import { connection } from 'next/server'
 
-export default function HomePage() {
+import { PageView } from '@/components/sections/page/PageView'
+import { JsonLd } from '@/components/seo/JsonLd'
+import { loadPageView, pageMetadata } from '@/lib/payload/views'
+import { homePageSlug } from '@/lib/seo/paths'
+import { buildLegalServiceJsonLd } from '@/lib/seo/structuredData'
+
+import type { Metadata } from 'next'
+
+export async function generateMetadata(): Promise<Metadata> {
+  await connection()
+  const view = await loadPageView(homePageSlug)
+  if (!view) notFound()
+  return pageMetadata(view.page)
+}
+
+export default async function HomePage() {
+  await connection()
+  const view = await loadPageView(homePageSlug)
+  if (!view) notFound()
+
   return (
-    <div className={styles.page}>
-      <h1 className={styles.title}>Kancelaria Radcy Prawnego Jerzy Wyszyński</h1>
-      <p>[DO UZUPEŁNIENIA]</p>
-    </div>
+    <>
+      <PageView page={view.page} blockData={view.blockData} />
+      <JsonLd data={buildLegalServiceJsonLd(view.blockData.site, view.page.meta?.description)} />
+    </>
   )
 }

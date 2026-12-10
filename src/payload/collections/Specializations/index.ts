@@ -9,7 +9,7 @@ import { fillSeoDefaults } from '@/payload/hooks/fillSeoDefaults'
 import { revalidatePage } from '@/payload/hooks/revalidatePage'
 
 import { countedArray } from '../shared/countedArray'
-import { livePreviewFor } from '../shared/livePreview'
+import { livePreviewFor, previewUrlFor } from '../shared/livePreview'
 import { draftVersions } from '../shared/versions'
 import { maxRelatedSpecializations, validateRelated } from './hooks/validateRelated'
 
@@ -30,6 +30,7 @@ export const Specializations: CollectionConfig = {
     description:
       'Przeciągnij uchwyt na liście, aby zmienić kolejność w menu i na stronie. Kolejność zapisuje się od razu.',
     livePreview: livePreviewFor('specializations'),
+    preview: (doc) => previewUrlFor('specializations', doc?.slug),
   },
   access: {
     read: publishedOrAuthenticated,

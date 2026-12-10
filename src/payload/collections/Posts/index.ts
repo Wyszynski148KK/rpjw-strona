@@ -9,7 +9,7 @@ import { fillSeoDefaults } from '@/payload/hooks/fillSeoDefaults'
 import { populatePublishedAt } from '@/payload/hooks/populatePublishedAt'
 import { revalidatePage } from '@/payload/hooks/revalidatePage'
 
-import { livePreviewFor } from '../shared/livePreview'
+import { livePreviewFor, previewUrlFor } from '../shared/livePreview'
 import { draftVersions } from '../shared/versions'
 import { computeReadingStats } from './hooks/computeReadingStats'
 import { resolvePublicationStatus } from './hooks/resolvePublicationStatus'
@@ -29,6 +29,7 @@ export const Posts: CollectionConfig = {
     description:
       'Artykuły na blogu. Wpis możesz opublikować od razu albo zaplanować publikację na konkretny dzień.',
     livePreview: livePreviewFor('posts'),
+    preview: (doc) => previewUrlFor('posts', doc?.slug),
   },
   access: {
     read: publishedOrAuthenticated,

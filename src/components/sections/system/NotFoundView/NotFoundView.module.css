@@ -1,0 +1,38 @@
+.header {
+  padding: 72px 0 64px;
+  background: var(--gradient-page-head), var(--color-ink);
+  color: var(--color-white);
+}
+
+.inner {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 20px;
+  max-width: 820px;
+  text-align: center;
+}
+
+.code {
+  color: var(--color-gold);
+  font:
+    600 clamp(110px, 22vw, 200px) / 0.9 var(--font-heading),
+    system-ui,
+    sans-serif;
+}
+
+.lead {
+  max-width: 620px;
+}
+
+.links {
+  padding: 56px 0 72px;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 12px;
+  margin-top: 8px;
+}

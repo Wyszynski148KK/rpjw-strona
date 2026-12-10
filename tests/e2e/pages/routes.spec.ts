@@ -1,0 +1,43 @@
+import { expect, test } from '@playwright/test'
+
+import { expectNoAxeViolations } from '../helpers/axe'
+import { pageRoutes, skipOutsideDeviceProjects } from '../helpers/routes'
+
+test.beforeEach(({}, testInfo) => skipOutsideDeviceProjects(testInfo))
+
+for (const route of pageRoutes) {
+  test.describe(`Strona ${route}`, () => {
+    test('odpowiada 200, ma jeden H1, poprawną hierarchię nagłówków i opisy obrazów', async ({
+      page,
+    }) => {
+      const response = await page.goto(route, { waitUntil: 'networkidle' })
+      expect(response?.status()).toBe(200)
+      await expect(page.locator('h1')).toHaveCount(1)
+
+      const levels = await page
+        .locator('main h1, main h2, main h3, main h4')
+        .evaluateAll((headings) => headings.map((heading) => Number(heading.tagName.slice(1))))
+      levels.reduce((previous, level) => {
+        expect(level - previous, `skok z H${previous} na H${level}`).toBeLessThanOrEqual(1)
+        return level
+      }, 1)
+
+      const imagesWithoutAlt = await page.locator('main img:not([alt])').count()
+      expect(imagesWithoutAlt).toBe(0)
+    })
+
+    test('nie ma błędów dostępności (WCAG 2.1 AA)', async ({ page }) => {
+      await page.goto(route, { waitUntil: 'networkidle' })
+      await page.addStyleTag({ content: '*{animation:none!important;transition:none!important}' })
+      await expectNoAxeViolations(page)
+    })
+  })
+}
+
+test('nieistniejąca strona zwraca 404 z jednym H1', async ({ page }) => {
+  const response = await page.goto('/tej-strony-nie-ma')
+  expect(response?.status()).toBe(404)
+  await expect(
+    page.getByRole('heading', { level: 1, name: 'Tej strony nie ma w aktach' }),
+  ).toBeVisible()
+})

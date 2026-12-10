@@ -10,6 +10,9 @@ const dirname = path.dirname(__filename)
 
 const nextConfig: NextConfig = {
   devIndicators: false,
+  experimental: {
+    globalNotFound: true,
+  },
   images: {
     localPatterns: [
       {

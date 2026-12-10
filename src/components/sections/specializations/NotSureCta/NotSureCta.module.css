@@ -1,0 +1,32 @@
+.cta {
+  padding: 64px 0;
+  background: var(--color-ink);
+  color: var(--color-white);
+}
+
+.inner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+}
+
+.text {
+  max-width: 620px;
+}
+
+.title {
+  margin-bottom: 10px;
+}
+
+.lead {
+  margin: 0;
+  color: #c8c8c8;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}

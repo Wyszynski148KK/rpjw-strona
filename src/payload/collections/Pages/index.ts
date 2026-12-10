@@ -11,7 +11,7 @@ import { fillSeoDefaults } from '@/payload/hooks/fillSeoDefaults'
 import { populatePublishedAt } from '@/payload/hooks/populatePublishedAt'
 import { revalidatePage } from '@/payload/hooks/revalidatePage'
 
-import { livePreviewFor } from '../shared/livePreview'
+import { livePreviewFor, previewUrlFor } from '../shared/livePreview'
 import { draftVersions } from '../shared/versions'
 
 import type { CollectionConfig } from 'payload'
@@ -32,6 +32,7 @@ export const Pages: CollectionConfig = {
     defaultColumns: ['title', 'slug', 'type', '_status', 'updatedAt'],
     description: 'Strona główna, Oferta, O mnie, Kontakt, dokumenty prawne i strony systemowe.',
     livePreview: livePreviewFor('pages'),
+    preview: (doc) => previewUrlFor('pages', doc?.slug),
   },
   access: {
     read: publishedOrAuthenticated,

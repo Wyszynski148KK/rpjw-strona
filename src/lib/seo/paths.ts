@@ -1,5 +1,13 @@
 export const homePageSlug = 'strona-glowna'
 
+export const bookingPageSlug = 'umow-spotkanie'
+
+export const bookingPagePath = `/${bookingPageSlug}`
+
+export const specializationsListPath = '/specjalizacje'
+
+export const privacyPolicyPath = '/polityka-prywatnosci'
+
 export const routePrefixes = {
   pages: '',
   specializations: '/specjalizacje',
