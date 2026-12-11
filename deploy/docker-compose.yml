@@ -1,0 +1,96 @@
+name: rpjw
+
+x-logging: &default-logging
+  driver: json-file
+  options:
+    max-size: 10m
+    max-file: '3'
+
+x-app: &app
+  restart: unless-stopped
+  logging: *default-logging
+  depends_on:
+    postgres:
+      condition: service_healthy
+  networks:
+    - internal
+  stop_grace_period: 30s
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    logging: *default-logging
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Ustaw POSTGRES_PASSWORD w deploy/.env}
+      POSTGRES_DB: postgres
+      POSTGRES_PROD_PASSWORD: ${POSTGRES_PROD_PASSWORD:?Ustaw POSTGRES_PROD_PASSWORD w deploy/.env}
+      POSTGRES_STAGING_PASSWORD: ${POSTGRES_STAGING_PASSWORD:?Ustaw POSTGRES_STAGING_PASSWORD w deploy/.env}
+      TZ: Europe/Warsaw
+      PGTZ: Europe/Warsaw
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - ./postgres/init:/docker-entrypoint-initdb.d:ro
+    networks:
+      - internal
+    shm_size: 128mb
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U postgres -d postgres']
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 20s
+
+  app-prod:
+    <<: *app
+    image: ${IMAGE_REPO:?Ustaw IMAGE_REPO w deploy/.env}:${PROD_IMAGE_TAG:-prod}
+    env_file:
+      - path: .env.prod
+        required: true
+    environment:
+      TZ: Europe/Warsaw
+    volumes:
+      - media-prod:/app/media
+
+  app-staging:
+    <<: *app
+    image: ${IMAGE_REPO:?Ustaw IMAGE_REPO w deploy/.env}:${STAGING_IMAGE_TAG:-staging}
+    env_file:
+      - path: .env.staging
+        required: true
+    environment:
+      TZ: Europe/Warsaw
+    volumes:
+      - media-staging:/app/media
+
+  caddy:
+    image: caddy:2-alpine
+    restart: unless-stopped
+    logging: *default-logging
+    ports:
+      - '80:80'
+      - '443:443'
+      - '443:443/udp'
+    environment:
+      DOMAIN: ${DOMAIN:?Ustaw DOMAIN w deploy/.env}
+      ACME_EMAIL: ${ACME_EMAIL:?Ustaw ACME_EMAIL w deploy/.env}
+      STAGING_AUTH_USER: ${STAGING_AUTH_USER:?Ustaw STAGING_AUTH_USER w deploy/.env}
+      STAGING_AUTH_HASH: ${STAGING_AUTH_HASH:?Ustaw STAGING_AUTH_HASH w deploy/.env}
+      TZ: Europe/Warsaw
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy-data:/data
+      - caddy-config:/config
+    networks:
+      - internal
+
+networks:
+  internal:
+
+volumes:
+  pgdata:
+  media-prod:
+  media-staging:
+  caddy-data:
+  caddy-config:

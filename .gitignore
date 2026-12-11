@@ -30,3 +30,8 @@ pnpm-debug.log*
 
 .idea/
 .vercel
+
+deploy/.env
+deploy/.env.prod
+deploy/.env.staging
+!deploy/.env*.example

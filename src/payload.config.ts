@@ -63,7 +63,7 @@ export default buildConfig({
     },
     push: !isProduction,
     migrationDir: path.resolve(dirname, 'payload/migrations'),
-    prodMigrations: isProduction ? migrations : undefined,
+    prodMigrations: migrations,
   }),
   sharp,
 })
