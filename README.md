@@ -132,6 +132,6 @@ tools/stylelint/     reguła Stylelint zakazująca komentarzy w CSS
 
 Szczegółowe zasady projektu (kod, SEO, treści, struktura komponentów) są opisane w pliku instrukcji projektu w katalogu głównym.
 
-## Wdrożenie (szkic)
+## Wdrożenie
 
-Produkcja: VPS w Niemczech, Docker (aplikacja + PostgreSQL), Caddy jako reverse proxy z automatycznym HTTPS. Poczta i DNS domeny w lh.pl. Szczegóły zostaną opisane w etapie wdrożenia.
+Produkcja i staging: VPS Hostinger KVM 1 w Niemczech, Docker (aplikacja w obrazie Next.js standalone + PostgreSQL), Caddy jako reverse proxy z automatycznym HTTPS. Poczta i DNS domeny w lh.pl. Pliki serwera w `deploy/`, `Dockerfile` w katalogu głównym. Pełna instrukcja (konfiguracja serwera, DNS, wdrożenie, backup, odtwarzanie, rotacja sekretów): [docs/DEPLOY.md](docs/DEPLOY.md).
