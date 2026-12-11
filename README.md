@@ -76,6 +76,7 @@ Zatrzymanie bazy: `docker compose -f docker-compose.dev.yml down` (dodaj `-v`, �
 
 - Jednostkowe: `pnpm test` (Vitest + Testing Library, pliki `*.test.ts(x)` obok kodu, setup w `tests/setup.ts`).
 - E2E: przy pierwszym uruchomieniu zainstaluj przeglądarki `pnpm exec playwright install chromium webkit`, potem `pnpm test:e2e`. Playwright sam uruchamia `pnpm dev` (lub używa działającego serwera) i testuje w 4 projektach: `mobile` (Pixel 7), `tablet` (iPad gen 7), `desktop-chrome`, `desktop-webkit`. Wymaga działającej bazy. Jeden projekt: `pnpm test:e2e --project=mobile`. Z `E2E_SERVER=build` Playwright uruchamia zbudowaną aplikację (`pnpm start`) zamiast `pnpm dev` – tak działa CI (testy `/dev/ui` są wtedy pomijane). Porównania zrzutów ekranu działają tylko na Windows (wzorce `*-win32.png`).
+- E2E pierwszego seeda: `pnpm test:e2e:seed` – sprawdza, że strona główna zwraca 404 na pustej bazie, a po `pnpm seed` od razu 200 (bez restartu). Wymaga `pnpm build` i osobnej, pustej bazy po migracjach w `E2E_SEED_DATABASE_URL` (nigdy deweloperskiej `rpjw`); serwer startuje na porcie 3100, a test czyści `.next/cache/fetch-cache`.
 
 ### Zmienne środowiskowe
 
@@ -100,20 +101,21 @@ Pełna lista w `.env.example`. Sekrety tylko w zmiennych środowiskowych, nigdy 
 
 ## Komendy
 
-| Komenda                         | Opis                                                          |
-| ------------------------------- | ------------------------------------------------------------- |
-| `pnpm dev`                      | serwer deweloperski                                           |
-| `pnpm build`                    | build produkcyjny                                             |
-| `pnpm start`                    | uruchomienie buildu produkcyjnego                             |
-| `pnpm lint`                     | ESLint (next, TypeScript, jsx-a11y, import/order) i Stylelint |
-| `pnpm typecheck`                | sprawdzenie typów TypeScript                                  |
-| `pnpm test` / `pnpm test:watch` | testy jednostkowe (Vitest)                                    |
-| `pnpm test:e2e`                 | testy end-to-end (Playwright + axe-core)                      |
-| `pnpm format`                   | formatowanie Prettierem                                       |
-| `pnpm seed`                     | dane startowe                                                 |
-| `pnpm generate:types`           | generowanie typów Payload do `src/types/payload-types.ts`     |
-| `pnpm generate:importmap`       | odświeżenie mapy komponentów panelu                           |
-| `pnpm payload migrate:create`   | nowa migracja bazy (`src/payload/migrations/`)                |
+| Komenda                         | Opis                                                           |
+| ------------------------------- | -------------------------------------------------------------- |
+| `pnpm dev`                      | serwer deweloperski                                            |
+| `pnpm build`                    | build produkcyjny                                              |
+| `pnpm start`                    | uruchomienie buildu produkcyjnego                              |
+| `pnpm lint`                     | ESLint (next, TypeScript, jsx-a11y, import/order) i Stylelint  |
+| `pnpm typecheck`                | sprawdzenie typów TypeScript                                   |
+| `pnpm test` / `pnpm test:watch` | testy jednostkowe (Vitest)                                     |
+| `pnpm test:e2e`                 | testy end-to-end (Playwright + axe-core)                       |
+| `pnpm test:e2e:seed`            | e2e pierwszego seeda na pustej bazie (`E2E_SEED_DATABASE_URL`) |
+| `pnpm format`                   | formatowanie Prettierem                                        |
+| `pnpm seed`                     | dane startowe                                                  |
+| `pnpm generate:types`           | generowanie typów Payload do `src/types/payload-types.ts`      |
+| `pnpm generate:importmap`       | odświeżenie mapy komponentów panelu                            |
+| `pnpm payload migrate:create`   | nowa migracja bazy (`src/payload/migrations/`)                 |
 
 ## Struktura katalogów
 

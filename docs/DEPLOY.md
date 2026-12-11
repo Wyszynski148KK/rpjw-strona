@@ -21,6 +21,7 @@ deploy/.env.prod.example         zmienne aplikacji produkcyjnej
 deploy/.env.staging.example      zmienne aplikacji stagingowej
 deploy/scripts/server-setup.sh   pierwsza konfiguracja serwera (jako root)
 deploy/scripts/deploy.sh         wdrożenie z kontrolą /api/health i automatycznym wycofaniem
+deploy/scripts/sync-files.sh     instalacja plików deploy/ na serwerze (wywoływana przez GitHub Actions)
 deploy/scripts/backup.sh         nocny backup baz i mediów, rotacja, kopia zewnętrzna (rclone)
 deploy/scripts/restore.sh        odtwarzanie z kopii
 ```
@@ -101,6 +102,8 @@ Uwaga: porty opublikowane przez Docker (tu tylko 80 i 443 Caddy) omijają ufw. P
 
 ### 2.3. Pliki aplikacji na serwerze
 
+Ręczne kopiowanie jest potrzebne tylko raz, przy pierwszej konfiguracji serwera. Później każde wdrożenie z GitHub Actions samo synchronizuje `scripts/`, `docker-compose.yml`, `Caddyfile` i `postgres/` (punkt 10.2) – ręczne `scp` plików `deploy/` nie jest potrzebne.
+
 PowerShell (z katalogu repozytorium):
 
 ```powershell
@@ -151,6 +154,14 @@ Wynik wpisz jako `STAGING_AUTH_HASH='$2a$14$...'` – pojedyncze cudzysłowy są
 `/opt/rpjw/.env.prod` i `/opt/rpjw/.env.staging`: `DATABASE_URL` z hasłem z `.env`, osobny losowy `PAYLOAD_SECRET` dla każdego środowiska, `SEED_ADMIN_PASSWORD` (hasło pierwszego logowania do panelu – po zalogowaniu zmień je w panelu i usuń z pliku), `SEED_SECRET` (losowy, tylko staging). Kolejne zmienne (SMTP, Turnstile, Cal.com, Anthropic) dochodzą w kolejnych etapach – pełna lista w `.env.example` w katalogu głównym repozytorium.
 
 Hasła używane w `DATABASE_URL` generuj przez `openssl rand -hex 32` (bez znaków wymagających kodowania w adresie URL).
+
+**Końce linii LF.** Pliki `.env`, `.env.prod` i `.env.staging` muszą mieć uniksowe końce linii (LF). Edytuj je na serwerze (`nano /opt/rpjw/.env`) albo w edytorze ustawionym na LF (VS Code: kliknij „CRLF” na pasku stanu i wybierz „LF”). Wbudowany edytor WinSCP może zapisać plik z końcami Windows (CRLF) – plik taki dokleja do każdej wartości niewidoczny znak `\r` – Docker zgłasza wtedy np. `invalid reference format`. Po każdej edycji z Windows na wszelki wypadek uruchom na serwerze:
+
+```bash
+sed -i 's/\r$//' /opt/rpjw/.env*
+```
+
+`deploy.sh` przed wdrożeniem sprawdza wszystkie trzy pliki: przy znakach CRLF, brakującym pliku albo pustej wymaganej zmiennej (`.env`: `DOMAIN`, `ACME_EMAIL`, `IMAGE_REPO`, hasła baz, `STAGING_AUTH_USER`, `STAGING_AUTH_HASH`; `.env.prod`/`.env.staging`: `DATABASE_URL`, `PAYLOAD_SECRET`) kończy się czytelnym błędem i niczego nie zmienia.
 
 ### 2.5. Logowanie do GHCR na serwerze
 
@@ -208,18 +219,19 @@ Dane startowe i konto administratora – staging (przez API, za basic auth):
 
 ```bash
 curl -u <STAGING_AUTH_USER> -X POST -H "x-seed-secret: <SEED_SECRET z .env.staging>" https://test.rpjw.pl/api/seed
-docker compose up -d --force-recreate app-staging
 ```
 
 Produkcja (endpoint seed jest tam wyłączony – używamy obrazu `tools`):
 
 ```bash
 ./scripts/deploy.sh prod
-docker run --rm --network rpjw_internal --env-file .env.prod ghcr.io/wyszynski148kk/rpjw-strona:tools
-docker compose up -d --force-recreate app-prod
+docker run --rm --network rpjw_internal --env-file .env.prod -e APP_INTERNAL_URL=http://app-prod:3000 ghcr.io/wyszynski148kk/rpjw-strona:tools
 ```
 
-Seed jest idempotentny (pomija istniejące dane). Odtworzenie kontenera po seedzie czyści pamięć podręczną stron, w której mogła zostać zapisana pusta odpowiedź sprzed seeda.
+Seed jest idempotentny (pomija istniejące dane). Po zakończeniu seeda pamięć podręczna danych aplikacji jest unieważniana, więc strona główna działa od razu, bez restartu kontenera (wcześniej mogła zostać zapamiętana odpowiedź 404 sprzed seeda):
+
+- `POST /api/seed` unieważnia ją sam, w tym samym procesie,
+- `pnpm seed` i obraz `tools` działają w osobnym procesie, więc po seedzie wywołują `POST <APP_INTERNAL_URL>/api/revalidate` (domyślnie `NEXT_PUBLIC_SITE_URL`) z tokenem wyliczonym z `PAYLOAD_SECRET` – dlatego w poleceniu powyżej jest `-e APP_INTERNAL_URL=http://app-prod:3000` (adres kontenera w sieci `rpjw_internal`, z pominięciem Caddy). Jeśli odświeżenie się nie uda, seed kończy się sukcesem i wypisuje ostrzeżenie – wtedy `docker compose up -d --force-recreate app-prod`.
 
 Sprawdzenie:
 
@@ -265,7 +277,9 @@ ls /var/backups/rpjw/pre-deploy
 ./scripts/restore.sh prod /var/backups/rpjw/pre-deploy/<data>-prod.dump
 ```
 
-Aktualizacja plików konfiguracyjnych (`docker-compose.yml`, `Caddyfile`, skrypty): skopiuj je ponownie przez `scp` jak w punkcie 2.3, potem `docker compose up -d` (Caddy po zmianie Caddyfile: `docker compose restart caddy`). GitHub Actions **nie kopiuje** tych plików – serwer jest wspólny dla stagingu i produkcji, więc zmiana konfiguracji z gałęzi `develop` nie może trafić na produkcję automatycznie. Rób to ręcznie po scaleniu zmian do `main`.
+Aktualizacja plików konfiguracyjnych (`docker-compose.yml`, `Caddyfile`, `postgres/`, skrypty): robi ją GitHub Actions przy każdym wdrożeniu (punkt 10.2), ręczne `scp` nie jest potrzebne. Uwaga: serwer jest wspólny dla stagingu i produkcji, więc zmiana `Caddyfile` lub `docker-compose.yml` scalona do `develop` trafia na serwer już przy wdrożeniu stagingu i dotyczy też produkcji (Caddy przeładowuje się od razu, kontener produkcyjny przyjmie zmiany przy najbliższym odtworzeniu). Takie zmiany sprawdzaj szczególnie uważnie przed scaleniem.
+
+Ręczne wdrożenie na serwerze bez GitHub Actions używa skryptów, które już są w `/opt/rpjw/scripts` (wersja: `./scripts/deploy.sh --version`).
 
 ## 6. Backup
 
@@ -377,15 +391,22 @@ etap/XX ──PR──▶ develop ──(CI ✔)──▶ automatyczne wdrożeni
 
 ### 10.2. Workflowy
 
-| Plik                                      | Kiedy                                                           | Co robi                                                                                                                                                                                                                                    |
-| ----------------------------------------- | --------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `.github/workflows/ci.yml`                | każdy PR do `develop`/`main`, push na `develop`/`main`          | lint, typy, testy jednostkowe i integracyjne; build, migracje i seed na pustej bazie, e2e Playwright na zbudowanej aplikacji (4 urządzenia), audyt SEO (`scripts/seo-audit.ts`, od etapu 12); przy błędzie raport Playwright jako artefakt |
-| `.github/workflows/deploy-staging.yml`    | po udanym CI dla pusha na `develop` (także ręcznie z `develop`) | build obrazu `staging-<sha>`, wysłanie do GHCR, SSH na serwer, `deploy.sh staging`                                                                                                                                                         |
-| `.github/workflows/deploy-production.yml` | tylko ręcznie (Run workflow) z gałęzi `main`                    | kontrola gałęzi, potwierdzenia „wdrazam” i udanego CI dla commita; build `prod-<sha>`, GHCR, SSH, `deploy.sh prod`; jedno wdrożenie naraz                                                                                                  |
-| `.github/workflows/build-and-deploy.yml`  | wywoływany przez oba powyższe                                   | wspólne kroki builda i wdrożenia                                                                                                                                                                                                           |
-| `.github/dependabot.yml`                  | co tydzień (npm), co miesiąc (GitHub Actions)                   | zgrupowane PR z aktualizacjami do `develop`                                                                                                                                                                                                |
+| Plik                                      | Kiedy                                                           | Co robi                                                                                                                                                                                                                                                                                |
+| ----------------------------------------- | --------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `.github/workflows/ci.yml`                | każdy PR do `develop`/`main`, push na `develop`/`main`          | lint, typy, testy jednostkowe i integracyjne; build, migracje, e2e pierwszego seeda na pustej bazie (`pnpm test:e2e:seed`), seed, e2e Playwright na zbudowanej aplikacji (4 urządzenia), audyt SEO (`scripts/seo-audit.ts`, od etapu 12); przy błędzie raport Playwright jako artefakt |
+| `.github/workflows/deploy-staging.yml`    | po udanym CI dla pusha na `develop` (także ręcznie z `develop`) | build obrazu `staging-<sha>`, wysłanie do GHCR, SSH na serwer, synchronizacja plików `deploy/`, `deploy.sh staging`                                                                                                                                                                    |
+| `.github/workflows/deploy-production.yml` | tylko ręcznie (Run workflow) z gałęzi `main`                    | kontrola gałęzi, potwierdzenia „wdrazam” i udanego CI dla commita; build `prod-<sha>`, GHCR, SSH, synchronizacja plików `deploy/`, `deploy.sh prod`; jedno wdrożenie naraz                                                                                                             |
+| `.github/workflows/build-and-deploy.yml`  | wywoływany przez oba powyższe                                   | wspólne kroki builda i wdrożenia                                                                                                                                                                                                                                                       |
+| `.github/dependabot.yml`                  | raz w miesiącu (npm i GitHub Actions)                           | zgrupowane PR z aktualizacjami minor/patch do `develop`                                                                                                                                                                                                                                |
 
 Push na `main` uruchamia tylko CI – produkcja nie wdraża się sama.
+
+Każde wdrożenie (staging i produkcja), tuż przed `deploy.sh`:
+
+1. pakuje z repozytorium `deploy/scripts/`, `deploy/docker-compose.yml`, `deploy/Caddyfile` i `deploy/postgres/` (bez plików `.env*`) i przez SSH rozpakowuje je na serwerze do katalogu tymczasowego,
+2. `sync-files.sh` instaluje je w `/opt/rpjw` (skrypty i katalogi `postgres/` z prawami 755); pliki `.env`, `.env.staging`, `.env.prod` nie są nigdy nadpisywane ani usuwane,
+3. jeśli `Caddyfile` się zmienił, przeładowuje konfigurację Caddy (`caddy reload`, bez restartu kontenera); błędny `Caddyfile` przerywa wdrożenie, a Caddy działa dalej na poprzedniej konfiguracji,
+4. wywołuje `deploy.sh` z oczekiwaną wersją skryptu (`SCRIPT_VERSION` z repozytorium); przy niezgodności wdrożenie kończy się błędem „Na serwerze jest stara wersja deploy.sh”. Po zmianie działania `deploy.sh` zwiększ `SCRIPT_VERSION`.
 
 Staging wdraża się dopiero po **udanym** CI dla danego commita na `develop`; nieudane CI zatrzymuje wdrożenie. Repozytorium jest prywatne na planie GitHub Free, więc GitHub nie zablokuje przycisku „Merge” przy czerwonym CI (brak branch protection) – **nie scalaj PR, dopóki CI nie jest zielone**.
 
@@ -400,7 +421,6 @@ GitHub → repozytorium → Settings → Secrets and variables → Actions → z
 | Sekret            | Wartość                                                                                                                            |
 | ----------------- | ---------------------------------------------------------------------------------------------------------------------------------- |
 | `SSH_HOST`        | adres IPv4 serwera VPS                                                                                                             |
-| `SSH_USER`        | `deploy`                                                                                                                           |
 | `SSH_KEY`         | **klucz prywatny** przeznaczony tylko dla GitHub Actions (cała zawartość pliku, razem z liniami `-----BEGIN/END ...-----`)         |
 | `SSH_KNOWN_HOSTS` | (zalecany) klucz serwera – wynik `ssh-keyscan <IP>`; bez niego workflow pobiera klucz przy każdym wdrożeniu i wypisuje ostrzeżenie |
 
@@ -415,6 +435,8 @@ ssh-keyscan <IP>
 
 Klucz publiczny (`.pub`) dopisz na serwerze do `/home/deploy/.ssh/authorized_keys`, zawartość klucza prywatnego wklej jako `SSH_KEY`, wynik `ssh-keyscan` jako `SSH_KNOWN_HOSTS`. Potem usuń klucz prywatny z komputera (jest potrzebny tylko w GitHub).
 
+`SSH_USER` jest **zmienną** (punkt 10.4), nie sekretem – jako sekret GitHub maskowałby słowo „deploy” we wszystkich logach. Jeśli został dodany jako sekret, usuń go z zakładki Secrets i dodaj w Variables.
+
 Logowanie do GHCR używa wbudowanego `GITHUB_TOKEN` – nie dodawaj osobnego tokenu. GitHub Environments nie są używane (niedostępne dla repozytoriów prywatnych na planie Free).
 
 Sekrety aplikacji (`DATABASE_URL`, `PAYLOAD_SECRET`, SMTP, Turnstile, Cal.com, Anthropic itd.) **nie trafiają do GitHub** – są wyłącznie w plikach `.env*` na serwerze (punkt 2.4).
@@ -425,6 +447,7 @@ Ta sama strona, zakładka **Variables** → New repository variable. Zmienne `NE
 
 | Zmienna                                   | Staging / produkcja                          |
 | ----------------------------------------- | -------------------------------------------- |
+| `SSH_USER`                                | `deploy` (wspólna dla obu środowisk)         |
 | `STAGING_NEXT_PUBLIC_SITE_URL`            | `https://test.rpjw.pl`                       |
 | `STAGING_NEXT_PUBLIC_SITE_ENV`            | `staging`                                    |
 | `STAGING_NEXT_PUBLIC_CALCOM_EVENT_ONLINE` | (pusta do etapu Cal.com – można nie dodawać) |
@@ -438,7 +461,7 @@ Workflow przerywa build, jeśli adres nie ma postaci `https://domena` albo `*_SI
 
 ### 10.5. Pierwsze uruchomienie
 
-1. Na serwerze zaktualizuj skrypty (nowa opcja `--image` i `--registry-user` w `deploy.sh`) – `scp` jak w punkcie 2.3, potem `chmod +x /opt/rpjw/scripts/*.sh`.
+1. Skryptów na serwerze nie trzeba aktualizować ręcznie – workflow synchronizuje je przed każdym wdrożeniem. Sprawdź tylko, czy pliki `.env*` mają końce linii LF (punkt 2.4).
 2. Dodaj sekrety (10.3) i zmienne (10.4).
 3. Settings → Actions → General → Workflow permissions: zostaw „Read repository contents and packages permissions” (workflowy same proszą o `packages: write`).
 4. Jeśli pakiet `rpjw-strona` w GHCR już istnieje (obraz wysłany wcześniej ręcznie): GitHub → profil → Packages → `rpjw-strona` → Package settings → Manage Actions access → Add repository → `rpjw-strona`, rola **Write**. Nowy pakiet utworzony przez workflow jest połączony z repozytorium automatycznie.
@@ -455,4 +478,4 @@ Wycofanie: na serwerze `./scripts/deploy.sh prod --rollback` (poprzedni obraz) a
 
 ### 10.7. Dependabot
 
-PR z aktualizacjami trafiają do `develop`: npm co tydzień (poniedziałek), GitHub Actions co miesiąc. Zależności są zgrupowane (Payload, Next/React, testy, lint, pozostałe minor/patch), więc zwykle przychodzi kilka PR, a nie kilkadziesiąt. Scalaj po zielonym CI; aktualizacje major czytaj w changelogu przed scaleniem.
+PR z aktualizacjami trafiają do `develop` raz w miesiącu (npm i GitHub Actions), najwyżej 3 otwarte naraz dla każdego z nich. Zależności są zgrupowane (Payload, Next/React, testy, lint, pozostałe minor/patch). Aktualizacje major są pomijane – robimy je świadomie, ręcznie, po lekturze changelogu; `@types/node` zostaje na 22.x (zgodnie z Node 22 w obrazie). Scalaj po zielonym CI.

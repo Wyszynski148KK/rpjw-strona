@@ -14,9 +14,79 @@ fail() {
   exit 1
 }
 
+ENV_FILES=(.env .env.staging .env.prod)
+COMPOSE_REQUIRED_VARS=(DOMAIN ACME_EMAIL IMAGE_REPO POSTGRES_PASSWORD POSTGRES_PROD_PASSWORD POSTGRES_STAGING_PASSWORD STAGING_AUTH_USER STAGING_AUTH_HASH)
+APP_REQUIRED_VARS=(DATABASE_URL PAYLOAD_SECRET)
+
+env_file_value() {
+  local file="$1"
+  local name="$2"
+  local line value
+  line="$(grep -E "^[[:space:]]*(export[[:space:]]+)?${name}=" "$file" | tail -n 1 || true)"
+  [[ -n "$line" ]] || return 0
+  value="${line#*=}"
+  value="${value#\"}"
+  value="${value%\"}"
+  value="${value#\'}"
+  value="${value%\'}"
+  printf '%s' "$value"
+}
+
+missing_vars() {
+  local file="$1"
+  shift
+  local name
+  for name in "$@"; do
+    [[ -n "$(env_file_value "$file" "$name")" ]] || printf '%s\n' "$name"
+  done
+}
+
+check_env_files() {
+  local environment="${1:-}"
+  local name file missing
+  local crlf_files=()
+  local problems=()
+
+  for name in "${ENV_FILES[@]}"; do
+    file="$DEPLOY_DIR/$name"
+    if [[ ! -f "$file" ]]; then
+      problems+=("brak pliku $file (wzór: $name.example)")
+    elif grep -q $'\r' "$file"; then
+      crlf_files+=("$file")
+    fi
+  done
+
+  if ((${#crlf_files[@]} > 0)); then
+    log "BŁĄD: pliki mają końce linii Windows (CRLF): ${crlf_files[*]}" >&2
+    log "Popraw je na serwerze poleceniem: sed -i 's/\r\$//' $DEPLOY_DIR/.env*" >&2
+    fail "Pliki .env muszą mieć końce linii LF"
+  fi
+
+  file="$DEPLOY_DIR/.env"
+  if [[ -f "$file" ]]; then
+    missing="$(missing_vars "$file" "${COMPOSE_REQUIRED_VARS[@]}" | paste -sd ' ' -)"
+    [[ -z "$missing" ]] || problems+=("w $file brakuje wartości: $missing")
+  fi
+
+  if [[ -n "$environment" ]]; then
+    file="$DEPLOY_DIR/.env.$environment"
+    if [[ -f "$file" ]]; then
+      missing="$(missing_vars "$file" "${APP_REQUIRED_VARS[@]}" | paste -sd ' ' -)"
+      [[ -z "$missing" ]] || problems+=("w $file brakuje wartości: $missing")
+    fi
+  fi
+
+  if ((${#problems[@]} > 0)); then
+    for name in "${problems[@]}"; do
+      log "BŁĄD: $name" >&2
+    done
+    fail "Uzupełnij pliki .env na serwerze (opis zmiennych: docs/DEPLOY.md, punkt 2.4)"
+  fi
+}
+
 load_env() {
   local env_file="$DEPLOY_DIR/.env"
-  [[ -f "$env_file" ]] || fail "Brak pliku $env_file (wzór: .env.example)"
+  check_env_files "${1:-}"
   set -a
   # shellcheck source=/dev/null
   . "$env_file"
