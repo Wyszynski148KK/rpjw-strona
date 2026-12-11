@@ -27,9 +27,13 @@ deploy/scripts/restore.sh        odtwarzanie z kopii
 
 Na serwerze katalog `deploy/` z repozytorium odpowiada katalogowi `/opt/rpjw`.
 
+Wdrożenia nowych wersji wykonuje GitHub Actions – przepływ gałęzi, sekrety i zmienne repozytorium opisuje punkt 10. Punkty 1 i 5 opisują ręczną drogę (awaryjną).
+
 ## 1. Obrazy aplikacji
 
 Zmienne `NEXT_PUBLIC_*` są wkompilowywane w obraz w trakcie builda, dlatego produkcja i staging mają **osobne obrazy** (tagi `prod` i `staging`) budowane z różnymi argumentami. Obrazy trafiają do GitHub Container Registry (`ghcr.io/wyszynski148kk/rpjw-strona`, nazwa małymi literami).
+
+GitHub Actions buduje obrazy automatycznie i oznacza je dwoma tagami: niezmiennym `staging-<sha>` / `prod-<sha>` (konkretny commit) i ruchomym `staging` / `prod` (ostatnie wdrożenie). Ręczny build jest potrzebny tylko awaryjnie albo dla obrazu `tools`.
 
 Build i wysłanie ręcznie (PowerShell, z katalogu repozytorium; token GitHub z uprawnieniem `write:packages`):
 
@@ -150,7 +154,9 @@ Hasła używane w `DATABASE_URL` generuj przez `openssl rand -hex 32` (bez znak�
 
 ### 2.5. Logowanie do GHCR na serwerze
 
-Jeśli pakiet w GHCR jest prywatny, utwórz token GitHub (classic) z uprawnieniem tylko `read:packages`:
+Wdrożenia z GitHub Actions logują się do GHCR same (tymczasowo, tokenem przebiegu workflow – `deploy.sh --registry-user`), więc stałe logowanie na serwerze nie jest do nich potrzebne.
+
+Do ręcznych operacji na prywatnym pakiecie (`deploy.sh` bez `--image`, obraz `tools`) utwórz token GitHub (classic) z uprawnieniem tylko `read:packages`:
 
 ```bash
 docker login ghcr.io -u <login-github>
@@ -227,6 +233,8 @@ curl -sI https://test.rpjw.pl | grep -iE "^(HTTP|www-authenticate)"
 
 ## 5. Wdrożenie nowej wersji
 
+Zwykła droga: GitHub Actions (punkt 10). Ręcznie (awaryjnie):
+
 1. Zbuduj i wyślij obraz (`:staging` lub `:prod`), patrz punkt 1.
 2. Na serwerze:
 
@@ -234,12 +242,15 @@ curl -sI https://test.rpjw.pl | grep -iE "^(HTTP|www-authenticate)"
 cd /opt/rpjw
 ./scripts/deploy.sh staging
 ./scripts/deploy.sh prod
+./scripts/deploy.sh prod --image prod-<sha>
 ```
+
+Opcja `--image <tag>` wdraża konkretny obraz z GHCR (np. wcześniejszą wersję `prod-<sha>` – lista tagów: GitHub → Packages → `rpjw-strona`).
 
 `deploy.sh`:
 
 1. zapamiętuje bieżący obraz jako `<IMAGE_REPO>:<środowisko>-previous`,
-2. pobiera nowy obraz (`docker compose pull`),
+2. pobiera nowy obraz (`docker compose pull` albo `docker pull <IMAGE_REPO>:<tag>` przy `--image`, oznaczając go lokalnie jako `<IMAGE_REPO>:staging`/`:prod`),
 3. robi zrzut bazy środowiska do `/var/backups/rpjw/pre-deploy` (5 ostatnich),
 4. uruchamia nowy kontener (migracje wykonują się przy starcie),
 5. czeka do 5 minut na stan `healthy` (`/api/health`),
@@ -254,7 +265,7 @@ ls /var/backups/rpjw/pre-deploy
 ./scripts/restore.sh prod /var/backups/rpjw/pre-deploy/<data>-prod.dump
 ```
 
-Aktualizacja plików konfiguracyjnych (`docker-compose.yml`, `Caddyfile`, skrypty): skopiuj je ponownie przez `scp` jak w punkcie 2.3, potem `docker compose up -d` (Caddy po zmianie Caddyfile: `docker compose restart caddy`).
+Aktualizacja plików konfiguracyjnych (`docker-compose.yml`, `Caddyfile`, skrypty): skopiuj je ponownie przez `scp` jak w punkcie 2.3, potem `docker compose up -d` (Caddy po zmianie Caddyfile: `docker compose restart caddy`). GitHub Actions **nie kopiuje** tych plików – serwer jest wspólny dla stagingu i produkcji, więc zmiana konfiguracji z gałęzi `develop` nie może trafić na produkcję automatycznie. Rób to ręcznie po scaleniu zmian do `main`.
 
 ## 6. Backup
 
@@ -347,3 +358,101 @@ Shellcheck skryptów:
 ```powershell
 docker run --rm -v "${PWD}/deploy:/mnt:ro" -w /mnt/scripts koalaman/shellcheck:stable -x lib.sh deploy.sh backup.sh restore.sh server-setup.sh ../postgres/init/01-create-databases.sh
 ```
+
+## 10. GitHub Actions – gałęzie i wdrożenia
+
+### 10.1. Gałęzie
+
+| Gałąź           | Rola                                                                                      |
+| --------------- | ----------------------------------------------------------------------------------------- |
+| `etap/XX-nazwa` | praca nad jednym etapem; PR zawsze do `develop`                                           |
+| `develop`       | gałąź domyślna = staging (`test.rpjw.pl`), wdrażany automatycznie po scaleniu PR          |
+| `main`          | produkcja (`rpjw.pl`); trafia tam wyłącznie PR wydania `develop → main`, wdrożenie ręczne |
+
+```
+etap/XX ──PR──▶ develop ──(CI ✔)──▶ automatyczne wdrożenie stagingu
+                   │
+                   └──PR wydania──▶ main ──(CI ✔)──▶ Actions → Deploy production → „wdrazam”
+```
+
+### 10.2. Workflowy
+
+| Plik                                      | Kiedy                                                           | Co robi                                                                                                                                                                                                                                    |
+| ----------------------------------------- | --------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `.github/workflows/ci.yml`                | każdy PR do `develop`/`main`, push na `develop`/`main`          | lint, typy, testy jednostkowe i integracyjne; build, migracje i seed na pustej bazie, e2e Playwright na zbudowanej aplikacji (4 urządzenia), audyt SEO (`scripts/seo-audit.ts`, od etapu 12); przy błędzie raport Playwright jako artefakt |
+| `.github/workflows/deploy-staging.yml`    | po udanym CI dla pusha na `develop` (także ręcznie z `develop`) | build obrazu `staging-<sha>`, wysłanie do GHCR, SSH na serwer, `deploy.sh staging`                                                                                                                                                         |
+| `.github/workflows/deploy-production.yml` | tylko ręcznie (Run workflow) z gałęzi `main`                    | kontrola gałęzi, potwierdzenia „wdrazam” i udanego CI dla commita; build `prod-<sha>`, GHCR, SSH, `deploy.sh prod`; jedno wdrożenie naraz                                                                                                  |
+| `.github/workflows/build-and-deploy.yml`  | wywoływany przez oba powyższe                                   | wspólne kroki builda i wdrożenia                                                                                                                                                                                                           |
+| `.github/dependabot.yml`                  | co tydzień (npm), co miesiąc (GitHub Actions)                   | zgrupowane PR z aktualizacjami do `develop`                                                                                                                                                                                                |
+
+Push na `main` uruchamia tylko CI – produkcja nie wdraża się sama.
+
+Staging wdraża się dopiero po **udanym** CI dla danego commita na `develop`; nieudane CI zatrzymuje wdrożenie. Repozytorium jest prywatne na planie GitHub Free, więc GitHub nie zablokuje przycisku „Merge” przy czerwonym CI (brak branch protection) – **nie scalaj PR, dopóki CI nie jest zielone**.
+
+Na stagingu (`NEXT_PUBLIC_SITE_ENV=staging`) aplikacja zwraca `robots.txt` z `Disallow: /`, każda strona ma `<meta name="robots" content="noindex, nofollow">`, a w prawym górnym rogu widać wstążkę „Wersja testowa”. Dodatkowo Caddy wysyła nagłówek `X-Robots-Tag` i wymaga basic auth.
+
+Limit planu Free: 2000 minut Actions miesięcznie dla repozytoriów prywatnych. Jeden przebieg CI to ok. 15–25 minut (głównie e2e na 4 urządzeniach), wdrożenie ok. 10 minut. Zużycie: Settings → Billing and plans.
+
+### 10.3. Sekrety repozytorium
+
+GitHub → repozytorium → Settings → Secrets and variables → Actions → zakładka **Secrets** → New repository secret:
+
+| Sekret            | Wartość                                                                                                                            |
+| ----------------- | ---------------------------------------------------------------------------------------------------------------------------------- |
+| `SSH_HOST`        | adres IPv4 serwera VPS                                                                                                             |
+| `SSH_USER`        | `deploy`                                                                                                                           |
+| `SSH_KEY`         | **klucz prywatny** przeznaczony tylko dla GitHub Actions (cała zawartość pliku, razem z liniami `-----BEGIN/END ...-----`)         |
+| `SSH_KNOWN_HOSTS` | (zalecany) klucz serwera – wynik `ssh-keyscan <IP>`; bez niego workflow pobiera klucz przy każdym wdrożeniu i wypisuje ostrzeżenie |
+
+Klucz dla GitHub Actions (PowerShell; przy pytaniu o hasło dwa razy Enter – klucz bez hasła):
+
+```powershell
+ssh-keygen -t ed25519 -C "github-actions-rpjw" -f $HOME\.ssh\rpjw_github_actions
+Get-Content $HOME\.ssh\rpjw_github_actions.pub
+Get-Content $HOME\.ssh\rpjw_github_actions
+ssh-keyscan <IP>
+```
+
+Klucz publiczny (`.pub`) dopisz na serwerze do `/home/deploy/.ssh/authorized_keys`, zawartość klucza prywatnego wklej jako `SSH_KEY`, wynik `ssh-keyscan` jako `SSH_KNOWN_HOSTS`. Potem usuń klucz prywatny z komputera (jest potrzebny tylko w GitHub).
+
+Logowanie do GHCR używa wbudowanego `GITHUB_TOKEN` – nie dodawaj osobnego tokenu. GitHub Environments nie są używane (niedostępne dla repozytoriów prywatnych na planie Free).
+
+Sekrety aplikacji (`DATABASE_URL`, `PAYLOAD_SECRET`, SMTP, Turnstile, Cal.com, Anthropic itd.) **nie trafiają do GitHub** – są wyłącznie w plikach `.env*` na serwerze (punkt 2.4).
+
+### 10.4. Zmienne repozytorium
+
+Ta sama strona, zakładka **Variables** → New repository variable. Zmienne `NEXT_PUBLIC_*` są jawne (trafiają do kodu w przeglądarce) i wkompilowywane w obraz – każde środowisko ma osobny build, więc mają prefiks środowiska; workflow przekazuje je do builda bez prefiksu.
+
+| Zmienna                                   | Staging / produkcja                          |
+| ----------------------------------------- | -------------------------------------------- |
+| `STAGING_NEXT_PUBLIC_SITE_URL`            | `https://test.rpjw.pl`                       |
+| `STAGING_NEXT_PUBLIC_SITE_ENV`            | `staging`                                    |
+| `STAGING_NEXT_PUBLIC_CALCOM_EVENT_ONLINE` | (pusta do etapu Cal.com – można nie dodawać) |
+| `STAGING_NEXT_PUBLIC_CALCOM_EVENT_OFFICE` | (pusta do etapu Cal.com – można nie dodawać) |
+| `PROD_NEXT_PUBLIC_SITE_URL`               | `https://rpjw.pl`                            |
+| `PROD_NEXT_PUBLIC_SITE_ENV`               | `production`                                 |
+| `PROD_NEXT_PUBLIC_CALCOM_EVENT_ONLINE`    | (pusta do etapu Cal.com – można nie dodawać) |
+| `PROD_NEXT_PUBLIC_CALCOM_EVENT_OFFICE`    | (pusta do etapu Cal.com – można nie dodawać) |
+
+Workflow przerywa build, jeśli adres nie ma postaci `https://domena` albo `*_SITE_ENV` nie odpowiada środowisku (zabezpieczenie przed produkcją z `noindex`). Nowa zmienna `NEXT_PUBLIC_*` w kolejnych etapach: dodaj ją w obu wersjach (`STAGING_`, `PROD_`), jako `ARG`/`ENV` w `Dockerfile` i w `build-args` w `build-and-deploy.yml`.
+
+### 10.5. Pierwsze uruchomienie
+
+1. Na serwerze zaktualizuj skrypty (nowa opcja `--image` i `--registry-user` w `deploy.sh`) – `scp` jak w punkcie 2.3, potem `chmod +x /opt/rpjw/scripts/*.sh`.
+2. Dodaj sekrety (10.3) i zmienne (10.4).
+3. Settings → Actions → General → Workflow permissions: zostaw „Read repository contents and packages permissions” (workflowy same proszą o `packages: write`).
+4. Jeśli pakiet `rpjw-strona` w GHCR już istnieje (obraz wysłany wcześniej ręcznie): GitHub → profil → Packages → `rpjw-strona` → Package settings → Manage Actions access → Add repository → `rpjw-strona`, rola **Write**. Nowy pakiet utworzony przez workflow jest połączony z repozytorium automatycznie.
+5. Scal PR tego etapu do `develop` – po zielonym CI uruchomi się „Deploy staging”. Postęp: zakładka Actions.
+
+### 10.6. Wydanie na produkcję
+
+1. Pull requests → New pull request → base: `main` ← compare: `develop` → Create pull request.
+2. Poczekaj na zielone CI w PR, potem Merge pull request (zwykły merge commit) → Confirm merge. Push na `main` uruchomi CI jeszcze raz – poczekaj, aż będzie zielone.
+3. Actions → **Deploy production** → Run workflow → Branch: **main** → w polu wpisz `wdrazam` → Run workflow.
+4. Workflow kończy się błędem, jeśli wybrano inną gałąź, wpisano inne słowo albo CI dla tego commita na `main` nie zakończyło się sukcesem.
+
+Wycofanie: na serwerze `./scripts/deploy.sh prod --rollback` (poprzedni obraz) albo `./scripts/deploy.sh prod --image prod-<starszy-sha>`.
+
+### 10.7. Dependabot
+
+PR z aktualizacjami trafiają do `develop`: npm co tydzień (poniedziałek), GitHub Actions co miesiąc. Zależności są zgrupowane (Payload, Next/React, testy, lint, pozostałe minor/patch), więc zwykle przychodzi kilka PR, a nie kilkadziesiąt. Scalaj po zielonym CI; aktualizacje major czytaj w changelogu przed scaleniem.

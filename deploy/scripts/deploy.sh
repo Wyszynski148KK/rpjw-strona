@@ -6,15 +6,38 @@ set -Eeuo pipefail
 
 usage() {
   cat <<'EOF'
-Użycie: deploy.sh <prod|staging> [--rollback]
+Użycie: deploy.sh <prod|staging> [--rollback | --image <tag>] [--registry-user <login>]
 
-  deploy.sh staging           pobiera nowy obraz, uruchamia go i sprawdza /api/health;
-                              przy błędzie wraca do poprzedniego obrazu
-  deploy.sh prod --rollback   ręczny powrót do obrazu sprzed ostatniego wdrożenia
+  deploy.sh staging                        pobiera nowy obraz, uruchamia go i sprawdza /api/health;
+                                           przy błędzie wraca do poprzedniego obrazu
+  deploy.sh staging --image staging-<sha>  wdraża konkretny obraz (używane przez GitHub Actions)
+  deploy.sh prod --rollback                ręczny powrót do obrazu sprzed ostatniego wdrożenia
+
+  --registry-user <login>   logowanie do rejestru obrazów tokenem podanym na wejściu standardowym,
+                            w tymczasowej konfiguracji Dockera usuwanej po zakończeniu
 EOF
 }
 
 HEALTH_TIMEOUT_SECONDS="${HEALTH_TIMEOUT_SECONDS:-300}"
+TEMP_DOCKER_CONFIG=""
+
+cleanup_registry_login() {
+  [[ -n "$TEMP_DOCKER_CONFIG" ]] && rm -rf "$TEMP_DOCKER_CONFIG"
+  return 0
+}
+
+registry_login() {
+  local user="$1"
+  local token=""
+  IFS= read -r token || true
+  [[ -n "$token" ]] || fail "Brak tokenu rejestru na wejściu standardowym"
+
+  TEMP_DOCKER_CONFIG="$(mktemp -d)"
+  trap cleanup_registry_login EXIT
+  export DOCKER_CONFIG="$TEMP_DOCKER_CONFIG"
+  printf '%s' "$token" | docker login "${IMAGE_REPO%%/*}" -u "$user" --password-stdin >/dev/null
+  log "Zalogowano do rejestru ${IMAGE_REPO%%/*} jako $user (konfiguracja tymczasowa)"
+}
 
 restart_service() {
   local service="$1"
@@ -54,8 +77,30 @@ backup_before_deploy() {
     | sort -rn | tail -n +6 | cut -d' ' -f2- | xargs -r rm -f
 }
 
+pull_image() {
+  local environment="$1"
+  local requested_tag="$2"
+  local service image source
+  service="$(app_service "$environment")"
+  image="$(image_ref "$environment")"
+
+  if [[ -z "$requested_tag" ]]; then
+    log "Pobieram $image"
+    compose pull "$service"
+    return 0
+  fi
+
+  [[ "$requested_tag" =~ ^[A-Za-z0-9_][A-Za-z0-9_.-]{0,127}$ ]] || fail "Nieprawidłowy tag obrazu: $requested_tag"
+  source="$IMAGE_REPO:$requested_tag"
+  log "Pobieram $source"
+  docker pull "$source"
+  docker tag "$source" "$image"
+  log "Obraz $source oznaczony jako $image"
+}
+
 deploy() {
   local environment="$1"
+  local requested_tag="${2:-}"
   local service image previous current
   service="$(app_service "$environment")"
   image="$(image_ref "$environment")"
@@ -67,8 +112,7 @@ deploy() {
     log "Bieżący obraz zapamiętany jako $previous"
   fi
 
-  log "Pobieram $image"
-  compose pull "$service"
+  pull_image "$environment" "$requested_tag"
 
   compose up -d postgres caddy
   wait_for_healthy postgres 120 || fail "Baza danych nie działa"
@@ -97,15 +141,43 @@ main() {
     exit 0
   fi
   require_environment "${1:-}"
-  load_env
+  local environment="$1"
+  shift
 
-  case "${2:-}" in
-    "") deploy "$1" ;;
-    --rollback) rollback_to_previous "$1" ;;
-    *)
-      usage
-      exit 1
-      ;;
+  local mode="deploy"
+  local image_tag=""
+  local registry_user=""
+  while (($# > 0)); do
+    case "$1" in
+      --rollback)
+        mode="rollback"
+        shift
+        ;;
+      --image)
+        [[ -n "${2:-}" ]] || fail "Podaj tag obrazu po --image"
+        image_tag="$2"
+        shift 2
+        ;;
+      --registry-user)
+        [[ -n "${2:-}" ]] || fail "Podaj login po --registry-user"
+        registry_user="$2"
+        shift 2
+        ;;
+      *)
+        usage
+        exit 1
+        ;;
+    esac
+  done
+
+  [[ "$mode" == "deploy" || -z "$image_tag" ]] || fail "--image nie łączy się z --rollback"
+
+  load_env
+  [[ -z "$registry_user" ]] || registry_login "$registry_user"
+
+  case "$mode" in
+    deploy) deploy "$environment" "$image_tag" ;;
+    rollback) rollback_to_previous "$environment" ;;
   esac
 }
 

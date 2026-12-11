@@ -1,5 +1,7 @@
 import { expect, test } from '@playwright/test'
 
+import { isBuildServer, isStagingSite } from './helpers/environment'
+
 const siteUrl = (process.env.NEXT_PUBLIC_SITE_URL || 'http://localhost:3000').replace(/\/$/, '')
 
 const indexedRoutes = [
@@ -13,6 +15,7 @@ const indexedRoutes = [
 
 test.describe('SEO', () => {
   test('/dev/ui jest wyłączone z indeksowania', async ({ page }) => {
+    test.skip(isBuildServer, '/dev/ui istnieje tylko w trybie deweloperskim')
     await page.goto('/dev/ui')
 
     await expect(page.locator('meta[name="robots"]')).toHaveAttribute(
@@ -25,6 +28,7 @@ test.describe('SEO', () => {
     test(`${route} ma tytuł, opis, canonical bez końcowego slasha i jest indeksowana`, async ({
       page,
     }) => {
+      test.skip(isStagingSite, 'Staging nie jest indeksowany')
       await page.goto(route)
       await expect(page).toHaveTitle(/\S/)
       await expect(page.locator('meta[name="description"]')).toHaveAttribute('content', /\S{10,}/)
@@ -45,7 +49,8 @@ test.describe('SEO', () => {
 
   test('strona 404 ma noindex', async ({ page }) => {
     await page.goto('/tej-strony-nie-ma')
-    await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', /noindex/)
+    await expect(page.locator('meta[name="robots"]').first()).toHaveAttribute('content', /noindex/)
+    await expect(page.locator('meta[name="robots"]:not([content*="noindex"])')).toHaveCount(0)
   })
 
   test('sitemap zawiera opublikowane strony i specjalizacje, bez tras technicznych', async ({
@@ -63,5 +68,53 @@ test.describe('SEO', () => {
       expect(xml).toContain(`<loc>${siteUrl}${route}</loc>`)
     }
     expect(xml).not.toMatch(/\/(dev|admin|api|next|strona-glowna)[/<]/)
+  })
+
+  test('/dev/ui nie istnieje w zbudowanej aplikacji', async ({ request }) => {
+    test.skip(!isBuildServer, 'Dotyczy tylko zbudowanej aplikacji')
+    const response = await request.get('/dev/ui')
+    expect(response.status()).toBe(404)
+  })
+})
+
+test.describe('SEO – robots', () => {
+  test('robots.txt pozwala indeksować stronę i wskazuje sitemapę', async ({ request }) => {
+    test.skip(isStagingSite, 'Dotyczy środowisk innych niż staging')
+    const response = await request.get('/robots.txt')
+    expect(response.status()).toBe(200)
+    const body = await response.text()
+
+    expect(body).toMatch(/^Allow: \/$/m)
+    expect(body).toMatch(/^Allow: \/api\/media\/$/m)
+    expect(body).toMatch(/^Disallow: \/admin$/m)
+    expect(body).not.toMatch(/^Disallow: \/$/m)
+    expect(body).toContain(`Sitemap: ${siteUrl}/sitemap.xml`)
+  })
+
+  test('poza stagingiem nie ma wstążki „Wersja testowa”', async ({ page }) => {
+    test.skip(isStagingSite, 'Dotyczy środowisk innych niż staging')
+    await page.goto('/')
+    await expect(page.getByText('Wersja testowa')).toHaveCount(0)
+  })
+
+  test('staging: robots.txt blokuje całą stronę', async ({ request }) => {
+    test.skip(!isStagingSite, 'Dotyczy tylko stagingu')
+    const body = await (await request.get('/robots.txt')).text()
+
+    expect(body).toMatch(/^Disallow: \/$/m)
+    expect(body).not.toMatch(/^Allow:/m)
+    expect(body).not.toContain('Sitemap:')
+  })
+
+  test('staging: strony mają noindex, nofollow i wstążkę „Wersja testowa”', async ({ page }) => {
+    test.skip(!isStagingSite, 'Dotyczy tylko stagingu')
+    for (const route of indexedRoutes) {
+      await page.goto(route)
+      await expect(page.locator('meta[name="robots"]')).toHaveAttribute(
+        'content',
+        'noindex, nofollow',
+      )
+    }
+    await expect(page.getByRole('note')).toHaveText('Wersja testowa')
   })
 })

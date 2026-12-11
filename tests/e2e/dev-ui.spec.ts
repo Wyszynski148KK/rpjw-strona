@@ -1,7 +1,11 @@
 import AxeBuilder from '@axe-core/playwright'
 import { expect, test } from '@playwright/test'
 
+import { isBuildServer } from './helpers/environment'
+
 test.describe('Strona deweloperska /dev/ui', () => {
+  test.skip(isBuildServer, '/dev/ui istnieje tylko w trybie deweloperskim')
+
   test('ładuje się z jednym H1 i bez błędów dostępności', async ({ page }) => {
     const response = await page.goto('/dev/ui')
 

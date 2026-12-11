@@ -1,0 +1,61 @@
+name: Deploy staging
+
+on:
+  workflow_run:
+    workflows: [CI]
+    types: [completed]
+    branches: [develop]
+  workflow_dispatch:
+
+concurrency:
+  group: deploy-staging
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  guard:
+    name: Kontrola gałęzi i wyniku CI
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    if: >-
+      github.event_name == 'workflow_dispatch' ||
+      (github.event.workflow_run.event == 'push' && github.event.workflow_run.conclusion == 'success')
+    outputs:
+      ref: ${{ steps.ref.outputs.ref }}
+    steps:
+      - name: Wybór commita
+        id: ref
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          RUN_SHA: ${{ github.event.workflow_run.head_sha }}
+          RUN_BRANCH: ${{ github.event.workflow_run.head_branch }}
+        run: |
+          if [[ "$EVENT_NAME" == "workflow_dispatch" ]]; then
+            if [[ "$GITHUB_REF" != "refs/heads/develop" ]]; then
+              echo "::error::Staging wdrażamy tylko z gałęzi develop (wybrano: $GITHUB_REF_NAME)"
+              exit 1
+            fi
+            echo "ref=$GITHUB_SHA" >> "$GITHUB_OUTPUT"
+          else
+            if [[ "$RUN_BRANCH" != "develop" ]]; then
+              echo "::error::CI dotyczy gałęzi $RUN_BRANCH, nie develop"
+              exit 1
+            fi
+            echo "ref=$RUN_SHA" >> "$GITHUB_OUTPUT"
+          fi
+
+  deploy:
+    name: Staging
+    needs: guard
+    permissions:
+      contents: read
+      packages: write
+    uses: ./.github/workflows/build-and-deploy.yml
+    with:
+      environment: staging
+      var_prefix: STAGING
+      site_env: staging
+      ref: ${{ needs.guard.outputs.ref }}
+    secrets: inherit

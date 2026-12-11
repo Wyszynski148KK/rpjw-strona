@@ -7,11 +7,14 @@ import { Header } from '@/components/layout/Header'
 import { LivePreviewListener } from '@/components/layout/LivePreviewListener'
 import { MobileMenuPanel, MobileMenuProvider } from '@/components/layout/MobileMenu'
 import { SkipLink } from '@/components/layout/SkipLink'
+import { StagingRibbon } from '@/components/layout/StagingRibbon'
 import { TopBar } from '@/components/layout/TopBar'
 import { jost, manrope } from '@/config/fonts'
+import { isStagingSite } from '@/config/siteEnv'
 import { isDraftRequest } from '@/lib/payload/isDraftRequest'
 import { getLayoutData } from '@/lib/payload/queries'
 import { getSiteUrl } from '@/lib/seo/paths'
+import { resolveRobotsMeta } from '@/lib/seo/robots'
 import { cx } from '@/lib/utils/cx'
 
 import styles from './layout.module.css'
@@ -25,6 +28,7 @@ export const metadata: Metadata = {
   metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL || 'http://localhost:3000'),
   title: 'Kancelaria Radcy Prawnego Jerzy Wyszyński',
   description: '[DO UZUPEŁNIENIA]',
+  robots: resolveRobotsMeta(false),
 }
 
 type RootLayoutProps = {
@@ -64,6 +68,7 @@ export default async function RootLayout({ children }: RootLayoutProps) {
         </main>
         <Footer contact={contact} cta={cta} specializations={specializations} footer={footer} />
         <Dock phone={contact.phone} cta={cta} />
+        {isStagingSite() && <StagingRibbon />}
       </body>
     </html>
   )
