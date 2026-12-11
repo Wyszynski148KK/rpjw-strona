@@ -1,0 +1,152 @@
+name: CI
+
+on:
+  pull_request:
+    branches: [develop, main]
+  push:
+    branches: [develop, main]
+  workflow_dispatch:
+
+concurrency:
+  group: ci-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+env:
+  CI: true
+  NEXT_TELEMETRY_DISABLED: 1
+
+jobs:
+  quality:
+    name: Lint, typy, testy jednostkowe i integracyjne
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: postgres
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 20
+    env:
+      TEST_DATABASE_URL: postgres://postgres:postgres@localhost:5432/rpjw_test
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: pnpm/action-setup@v4
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+
+      - name: Instalacja zależności
+        run: pnpm install --frozen-lockfile
+
+      - name: Lint
+        run: pnpm lint
+
+      - name: Typy
+        run: pnpm typecheck
+
+      - name: Testy jednostkowe
+        run: pnpm test
+
+      - name: Testy integracyjne
+        run: pnpm test:integration
+
+  e2e:
+    name: Build, e2e i audyt SEO
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: rpjw_ci
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 20
+    env:
+      DATABASE_URL: postgres://postgres:postgres@localhost:5432/rpjw_ci
+      PAYLOAD_SECRET: sekret-tylko-dla-ci-nieuzywany-nigdzie-indziej
+      NEXT_PUBLIC_SITE_URL: http://localhost:3000
+      NEXT_PUBLIC_SITE_ENV: production
+      E2E_SERVER: build
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: pnpm/action-setup@v4
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+
+      - name: Instalacja zależności
+        run: pnpm install --frozen-lockfile
+
+      - name: Build
+        run: pnpm build
+
+      - name: Migracje bazy
+        run: pnpm migrate
+
+      - name: Dane startowe (seed)
+        run: pnpm seed
+
+      - name: Wersja Playwright
+        id: playwright
+        run: echo "version=$(node -p "require('@playwright/test/package.json').version")" >> "$GITHUB_OUTPUT"
+
+      - name: Cache przeglądarek Playwright
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-${{ runner.os }}-${{ steps.playwright.outputs.version }}
+
+      - name: Instalacja przeglądarek Playwright
+        run: pnpm exec playwright install --with-deps chromium webkit
+
+      - name: Testy e2e
+        run: pnpm test:e2e
+
+      - name: Audyt SEO zbudowanej aplikacji
+        if: ${{ !cancelled() && hashFiles('scripts/seo-audit.ts') != '' }}
+        env:
+          SEO_AUDIT_BASE_URL: http://localhost:3000
+        run: |
+          pnpm start > seo-audit-server.log 2>&1 &
+          for _ in $(seq 1 60); do
+            curl -fsS http://localhost:3000/api/health > /dev/null && break
+            sleep 2
+          done
+          curl -fsS http://localhost:3000/api/health > /dev/null || { cat seo-audit-server.log; exit 1; }
+          pnpm exec tsx scripts/seo-audit.ts
+
+      - name: Raport Playwright
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-report-${{ github.run_id }}-${{ github.run_attempt }}
+          path: |
+            playwright-report/
+            test-results/
+            seo-audit-server.log
+          if-no-files-found: ignore
+          retention-days: 14

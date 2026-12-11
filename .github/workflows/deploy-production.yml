@@ -1,0 +1,65 @@
+name: Deploy production
+
+on:
+  workflow_dispatch:
+    inputs:
+      confirmation:
+        description: 'Wpisz „wdrazam”, aby wdrożyć bieżący stan gałęzi main na produkcję'
+        required: true
+        type: string
+
+concurrency:
+  group: deploy-production
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  guard:
+    name: Kontrola gałęzi, potwierdzenia i wyniku CI
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      actions: read
+    steps:
+      - name: Gałąź main
+        run: |
+          if [[ "$GITHUB_REF" != "refs/heads/main" ]]; then
+            echo "::error::Produkcję wdrażamy wyłącznie z gałęzi main (wybrano: $GITHUB_REF_NAME). W oknie Run workflow wybierz Branch: main."
+            exit 1
+          fi
+
+      - name: Potwierdzenie
+        env:
+          CONFIRMATION: ${{ inputs.confirmation }}
+        run: |
+          if [[ "$CONFIRMATION" != "wdrazam" ]]; then
+            echo "::error::Brak potwierdzenia – w polu trzeba wpisać dokładnie: wdrazam"
+            exit 1
+          fi
+
+      - name: CI zakończone sukcesem dla tego commita
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          count="$(gh run list --repo "$GITHUB_REPOSITORY" --workflow ci.yml --commit "$GITHUB_SHA" --status success --json databaseId --jq 'length')"
+          if [[ "$count" == "0" ]]; then
+            echo "::error::Brak udanego przebiegu CI dla commita $GITHUB_SHA na main. Poczekaj na CI albo uruchom je ponownie."
+            exit 1
+          fi
+
+  deploy:
+    name: Produkcja
+    needs: guard
+    permissions:
+      contents: read
+      packages: write
+    uses: ./.github/workflows/build-and-deploy.yml
+    with:
+      environment: prod
+      var_prefix: PROD
+      site_env: production
+      ref: ${{ github.sha }}
+    secrets: inherit

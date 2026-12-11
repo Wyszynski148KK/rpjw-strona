@@ -75,7 +75,7 @@ Zatrzymanie bazy: `docker compose -f docker-compose.dev.yml down` (dodaj `-v`, �
 ### Testy
 
 - Jednostkowe: `pnpm test` (Vitest + Testing Library, pliki `*.test.ts(x)` obok kodu, setup w `tests/setup.ts`).
-- E2E: przy pierwszym uruchomieniu zainstaluj przeglądarki `pnpm exec playwright install chromium webkit`, potem `pnpm test:e2e`. Playwright sam uruchamia `pnpm dev` (lub używa działającego serwera) i testuje w 4 projektach: `mobile` (Pixel 7), `tablet` (iPad gen 7), `desktop-chrome`, `desktop-webkit`. Wymaga działającej bazy. Jeden projekt: `pnpm test:e2e --project=mobile`.
+- E2E: przy pierwszym uruchomieniu zainstaluj przeglądarki `pnpm exec playwright install chromium webkit`, potem `pnpm test:e2e`. Playwright sam uruchamia `pnpm dev` (lub używa działającego serwera) i testuje w 4 projektach: `mobile` (Pixel 7), `tablet` (iPad gen 7), `desktop-chrome`, `desktop-webkit`. Wymaga działającej bazy. Jeden projekt: `pnpm test:e2e --project=mobile`. Z `E2E_SERVER=build` Playwright uruchamia zbudowaną aplikację (`pnpm start`) zamiast `pnpm dev` – tak działa CI (testy `/dev/ui` są wtedy pomijane). Porównania zrzutów ekranu działają tylko na Windows (wzorce `*-win32.png`).
 
 ### Zmienne środowiskowe
 

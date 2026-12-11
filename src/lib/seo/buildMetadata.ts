@@ -2,6 +2,7 @@ import { getImage } from '@/lib/payload/media'
 import { applyTitleTemplate } from '@/payload/plugins/seoGenerators'
 
 import { getAbsoluteUrl } from './paths'
+import { resolveRobotsMeta } from './robots'
 
 import type { Media, SiteSetting } from '@/types/payload-types'
 import type { Metadata } from 'next'
@@ -64,6 +65,6 @@ export function buildMetadata({
         ? [{ url: image.src, width: image.width, height: image.height, alt: image.alt }]
         : undefined,
     },
-    robots: isNoindex ? { index: false, follow: true } : undefined,
+    robots: resolveRobotsMeta(isNoindex),
   }
 }

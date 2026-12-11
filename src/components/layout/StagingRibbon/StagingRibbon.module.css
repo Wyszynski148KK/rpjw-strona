@@ -1,0 +1,26 @@
+.ribbon {
+  position: fixed;
+  top: 34px;
+  right: -44px;
+  z-index: var(--z-toast);
+  width: 180px;
+  margin: 0;
+  padding: 5px 0;
+  background: var(--color-gold);
+  box-shadow: 0 2px 8px rgb(0 0 0 / 25%);
+  color: var(--color-ink);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  line-height: 1.4;
+  text-align: center;
+  text-transform: uppercase;
+  transform: rotate(45deg);
+  pointer-events: none;
+}
+
+@media print {
+  .ribbon {
+    display: none;
+  }
+}
