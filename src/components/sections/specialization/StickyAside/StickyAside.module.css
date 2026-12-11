@@ -1,11 +1,11 @@
 .aside {
-  margin-top: 48px;
+  margin-top: var(--space-9);
 }
 
 .card {
   display: flex;
   flex-direction: column;
-  gap: 14px;
+  gap: var(--space-3-5);
   padding: 26px;
   border: 1px solid var(--color-line);
   border-top: 2px solid var(--color-gold);
@@ -21,7 +21,7 @@
 
 .details {
   display: grid;
-  gap: 6px;
+  gap: var(--space-1-5);
   padding-top: 14px;
   border-top: 1px solid var(--color-line);
   font-size: 14.5px;

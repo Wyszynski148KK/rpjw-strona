@@ -25,7 +25,7 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 20px;
+  gap: var(--space-5);
   min-height: 56px;
   padding: 22px 4px;
   font-size: 17px;
@@ -91,7 +91,7 @@
 }
 
 .answer p {
-  margin: 0 0 14px;
+  margin: 0 0 var(--space-3-5);
 }
 
 .answer p:last-child {
@@ -99,7 +99,7 @@
 }
 
 .groupTitle {
-  margin: 40px 0 8px;
+  margin: var(--space-8) 0 var(--space-2);
   color: var(--tone-accent);
   font: 700 12px / 1 var(--font-body), system-ui, sans-serif;
   letter-spacing: var(--letter-spacing-caps);

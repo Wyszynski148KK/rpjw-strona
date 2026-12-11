@@ -1,16 +1,16 @@
 .grid {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  gap: 48px;
+  gap: var(--space-9);
 }
 
 .helper {
-  margin: 14px 0 0;
+  margin: var(--space-3-5) 0 0;
 }
 
 @media (width >= 1021px) {
   .grid {
     grid-template-columns: 0.8fr 1.2fr;
-    gap: 64px;
+    gap: var(--space-11);
   }
 }

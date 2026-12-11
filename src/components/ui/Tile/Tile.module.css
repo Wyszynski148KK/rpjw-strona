@@ -23,24 +23,24 @@
 }
 
 .icon {
-  margin-bottom: 18px;
+  margin-bottom: var(--space-4-5);
 }
 
 .title {
-  margin-bottom: 10px;
+  margin-bottom: var(--space-2-5);
   font-size: 21px;
 }
 
 .tile .tag {
   align-self: flex-start;
-  margin-bottom: 12px;
+  margin-bottom: var(--space-3);
   background: transparent;
   color: var(--color-gold-dark);
 }
 
 .description {
   display: -webkit-box;
-  margin: 0 0 20px;
+  margin: 0 0 var(--space-5);
   overflow: hidden;
   color: var(--color-body-soft);
   font-size: 15px;
@@ -52,7 +52,7 @@
 .more {
   display: inline-flex;
   align-items: center;
-  gap: 8px;
+  gap: var(--space-2);
   margin-top: auto;
   color: var(--color-gold-dark);
   font-size: 14.5px;

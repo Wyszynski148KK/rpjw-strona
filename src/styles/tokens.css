@@ -62,11 +62,17 @@
   --gap-form: 18px;
   --gap-split: 48px;
   --space-1: 4px;
+  --space-1-5: 6px;
   --space-2: 8px;
+  --space-2-5: 10px;
   --space-3: 12px;
+  --space-3-5: 14px;
   --space-4: 16px;
+  --space-4-5: 18px;
   --space-5: 20px;
+  --space-5-5: 22px;
   --space-6: 24px;
+  --space-6-5: 28px;
   --space-7: 32px;
   --space-8: 40px;
   --space-9: 48px;
@@ -75,6 +81,10 @@
   --space-12: 72px;
   --space-13: 80px;
   --space-14: 84px;
+  --space-heading-content: 26px;
+  --space-cta-gap: 34px;
+  --space-legal-gap: 36px;
+  --space-steps-bottom: 46px;
   --radius-sm: 2px;
   --radius-skeleton: 4px;
   --radius-dot: 6px;

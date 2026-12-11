@@ -9,13 +9,13 @@
 }
 
 .crumbs {
-  margin-bottom: 28px;
+  --breadcrumbs-gap: var(--space-6-5);
 }
 
 .text {
   display: flex;
   flex-direction: column;
-  gap: 18px;
+  gap: var(--space-4-5);
   max-width: 760px;
 }
 
@@ -48,7 +48,7 @@
   display: flex;
   flex-wrap: wrap;
   align-items: flex-start;
-  gap: 24px;
+  gap: var(--space-6);
 }
 
 .split {

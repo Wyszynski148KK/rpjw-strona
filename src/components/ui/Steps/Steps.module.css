@@ -1,7 +1,7 @@
 .steps {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  gap: 20px;
+  gap: var(--space-5);
   margin: 0;
   padding: 0;
   list-style: none;
@@ -16,13 +16,13 @@
 
 .number {
   display: block;
-  margin-bottom: 12px;
+  margin-bottom: var(--space-3);
   color: var(--tone-accent);
   font: 600 34px / 1 var(--font-heading), system-ui, sans-serif;
 }
 
 .title {
-  margin: 0 0 8px;
+  margin: 0 0 var(--space-2);
   color: var(--tone-heading);
   font-family: var(--font-heading), system-ui, sans-serif;
   font-size: 18px;

@@ -28,12 +28,12 @@
 }
 
 .card .icon {
-  margin-bottom: 18px;
+  margin-bottom: var(--space-4-5);
   color: var(--color-gold-dark);
 }
 
 .card .title {
-  margin-bottom: 10px;
+  margin-bottom: var(--space-2-5);
   color: var(--color-ink);
   font-size: 21px;
 }
@@ -46,7 +46,7 @@
 
 .note {
   display: block;
-  margin-top: 8px;
+  margin-top: var(--space-2);
   color: var(--color-muted);
   font-size: 14px;
 }

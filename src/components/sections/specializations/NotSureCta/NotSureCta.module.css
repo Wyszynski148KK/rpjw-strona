@@ -9,7 +9,7 @@
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: 24px;
+  gap: var(--space-6);
 }
 
 .text {
@@ -17,7 +17,7 @@
 }
 
 .title {
-  margin-bottom: 10px;
+  margin-bottom: var(--space-2-5);
 }
 
 .lead {
@@ -28,5 +28,5 @@
 .actions {
   display: flex;
   flex-wrap: wrap;
-  gap: 12px;
+  gap: var(--space-3);
 }

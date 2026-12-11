@@ -1,12 +1,12 @@
 .grid {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  gap: 48px;
+  gap: var(--space-9);
   align-items: start;
 }
 
 .title {
-  margin-bottom: 26px;
+  margin-bottom: var(--space-heading-content);
 }
 
 .details {
@@ -15,8 +15,8 @@
 
 .row {
   display: flex;
-  gap: 14px;
-  margin: 0 0 16px;
+  gap: var(--space-3-5);
+  margin: 0 0 var(--space-4);
   color: rgb(255 255 255 / 86%);
 }
 
@@ -46,6 +46,6 @@
 @media (width >= 1021px) {
   .grid {
     grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-    gap: 64px;
+    gap: var(--space-11);
   }
 }
