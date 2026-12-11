@@ -12,12 +12,12 @@
 }
 
 .box .title {
-  margin-bottom: 6px;
+  margin-bottom: var(--space-1-5);
   font-size: 24px;
 }
 
 .subtitle {
-  margin: 0 0 26px;
+  margin: 0 0 var(--space-heading-content);
   color: var(--color-muted);
 }
 
@@ -30,7 +30,7 @@
 .item {
   display: flex;
   align-items: flex-start;
-  gap: 14px;
+  gap: var(--space-3-5);
   padding: 4px 0;
   color: var(--color-ink);
   text-decoration: none;
@@ -60,8 +60,8 @@
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: 16px;
-  margin: 28px 0 0;
+  gap: var(--space-4);
+  margin: var(--space-6-5) 0 0;
   padding-top: 20px;
   border-top: 1px solid var(--color-line);
 }
@@ -82,7 +82,7 @@
 
 .note {
   position: relative;
-  margin: 22px 0 0;
+  margin: var(--space-5-5) 0 0;
   padding: 28px 24px;
   background: var(--color-navy);
   color: var(--color-white);

@@ -1,8 +1,8 @@
 .list {
   display: flex;
   flex-wrap: wrap;
-  gap: 6px;
-  margin: 0;
+  gap: var(--space-1-5);
+  margin: 0 0 var(--breadcrumbs-gap, 0);
   padding: 22px 0 0;
   color: var(--tone-crumb-current);
   font-size: var(--font-size-small);
@@ -11,7 +11,7 @@
 
 .item + .item::before {
   content: '/';
-  margin-right: 6px;
+  margin-right: var(--space-1-5);
   color: var(--color-disabled);
 }
 

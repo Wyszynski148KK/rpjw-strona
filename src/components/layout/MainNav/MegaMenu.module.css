@@ -65,7 +65,7 @@
 .grid {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 4px;
+  gap: var(--space-1);
   margin: 0;
   padding: 0;
   list-style: none;
@@ -74,7 +74,7 @@
 .link {
   display: flex;
   align-items: center;
-  gap: 12px;
+  gap: var(--space-3);
   padding: 9px 12px;
   border-radius: var(--radius-sm);
   color: var(--color-white);
@@ -99,8 +99,8 @@
   display: flex;
   justify-content: space-between;
   align-items: center;
-  gap: 16px;
-  margin-top: 14px;
+  gap: var(--space-4);
+  margin-top: var(--space-3-5);
   padding-top: 14px;
   border-top: 1px solid rgb(255 255 255 / 12%);
   font-size: 14px;

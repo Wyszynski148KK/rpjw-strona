@@ -1,6 +1,6 @@
 .map {
   position: relative;
-  margin-top: 28px;
+  margin-top: var(--space-6-5);
   aspect-ratio: 4 / 3;
   overflow: hidden;
   border: 1px solid var(--color-line-dark);
@@ -20,7 +20,7 @@
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 16px;
+  gap: var(--space-4);
   height: 100%;
   padding: 24px 24px 72px;
   color: var(--color-on-dark-faint);

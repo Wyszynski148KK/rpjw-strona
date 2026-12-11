@@ -1,2 +1,2 @@
-@import url('./tokens.css');
-@import url('./base.css');
+@import url('./tokens.css') layer(base);
+@import url('./base.css') layer(base);

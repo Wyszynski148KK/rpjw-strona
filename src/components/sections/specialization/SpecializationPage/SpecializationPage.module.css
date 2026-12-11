@@ -1,13 +1,13 @@
 .withAside {
-  padding-top: 64px;
-  padding-bottom: 80px;
+  --container-pad-top: var(--space-11);
+  --container-pad-bottom: var(--space-13);
 }
 
 @media (width >= 1200px) {
   .withAside {
     display: grid;
     grid-template-columns: minmax(0, 1fr) 340px;
-    gap: 64px;
+    gap: var(--space-11);
     align-items: start;
   }
 }

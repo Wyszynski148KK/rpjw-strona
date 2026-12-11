@@ -1,7 +1,7 @@
 .withImage {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  gap: 48px;
+  gap: var(--space-9);
   align-items: center;
 }
 
@@ -10,27 +10,27 @@
 }
 
 .photo {
-  margin-left: 18px;
+  margin-left: var(--space-4-5);
 }
 
 .title {
-  margin-bottom: 22px;
+  margin-bottom: var(--space-5-5);
 }
 
 .body p {
   max-width: 620px;
-  margin: 0 0 16px;
+  margin: 0 0 var(--space-4);
   color: var(--tone-body-soft);
   font-size: 17px;
 }
 
 .button {
-  margin-top: 12px;
+  margin-top: var(--space-3);
 }
 
 @media (width >= 1021px) {
   .withImage {
     grid-template-columns: 0.8fr 1.2fr;
-    gap: 72px;
+    gap: var(--space-12);
   }
 }

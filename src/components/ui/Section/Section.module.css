@@ -1,5 +1,5 @@
 .section {
-  padding: var(--section-pad-y) 0;
+  padding: var(--section-pad, var(--section-pad-y) 0);
 }
 
 .white {
@@ -20,11 +20,11 @@
 
 .head {
   max-width: 760px;
-  margin-bottom: var(--section-head-mb);
+  margin-bottom: var(--section-head-gap, var(--section-head-mb));
 }
 
 .headDescription {
-  margin: 14px 0 0;
+  margin: var(--space-3-5) 0 0;
   color: var(--tone-muted);
   font-size: 18px;
 }

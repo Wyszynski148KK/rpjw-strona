@@ -13,7 +13,7 @@
 }
 
 .more {
-  margin-top: 34px;
+  margin-top: var(--space-cta-gap);
 }
 
 @media (width >= 641px) {

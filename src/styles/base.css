@@ -102,7 +102,7 @@ h4 {
 
 .eyebrow {
   display: inline-block;
-  margin: 0 0 14px;
+  margin: 0 0 var(--space-3-5);
   color: var(--tone-accent);
   font-size: var(--font-size-eyebrow);
   font-weight: 700;
@@ -115,7 +115,7 @@ h4 {
   display: block;
   width: 44px;
   height: 2px;
-  margin-top: 10px;
+  margin-top: var(--space-2-5);
   background: var(--gradient-gold);
 }
 
@@ -131,7 +131,7 @@ h4 {
 }
 
 .prose h2 {
-  margin: 48px 0 14px;
+  margin: var(--space-9) 0 var(--space-3-5);
   font-family: var(--font-heading), system-ui, sans-serif;
   font-size: 28px;
   font-weight: 600;
@@ -139,7 +139,7 @@ h4 {
 }
 
 .prose h3 {
-  margin: 32px 0 10px;
+  margin: var(--space-7) 0 var(--space-2-5);
   font-family: var(--font-heading), system-ui, sans-serif;
   font-size: 21px;
   font-weight: 600;
@@ -152,7 +152,7 @@ h4 {
 }
 
 .prose li {
-  margin-bottom: 6px;
+  margin-bottom: var(--space-1-5);
 }
 
 .prose li::marker {
@@ -160,7 +160,7 @@ h4 {
 }
 
 .prose blockquote {
-  margin: 28px 0;
+  margin: var(--space-6-5) 0;
   padding: 6px 0 6px 24px;
   border-left: 2px solid var(--color-gold);
   color: var(--tone-heading);

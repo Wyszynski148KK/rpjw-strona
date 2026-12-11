@@ -1,6 +1,6 @@
 .foot {
   display: grid;
-  gap: 12px;
+  gap: var(--space-3);
   padding-top: 24px;
   color: rgb(255 255 255 / 75%);
   font-size: 15px;
@@ -9,7 +9,7 @@
 .link {
   display: inline-flex;
   align-items: center;
-  gap: 10px;
+  gap: var(--space-2-5);
   min-height: 44px;
   color: var(--color-white);
   font-weight: 700;
@@ -22,7 +22,7 @@
 
 .address {
   display: flex;
-  gap: 10px;
+  gap: var(--space-2-5);
   margin: 0;
 }
 

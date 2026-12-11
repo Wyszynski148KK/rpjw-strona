@@ -28,6 +28,7 @@ export function CustomCards({ block, data, headingId, format }: CardsVariantProp
           heading={block.heading}
           subtitle={block.subtitle}
           headingId={headingId}
+          className={isOffer ? undefined : styles.valuesHead}
         />
         <div className={cx(styles.grid, isOffer ? styles.offerGrid : styles.valuesGrid)}>
           {items.map((item) =>

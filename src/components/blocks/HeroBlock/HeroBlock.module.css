@@ -7,19 +7,19 @@
 .grid {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  gap: 48px;
+  gap: var(--space-9);
   align-items: center;
 }
 
 .hero .title {
-  margin-bottom: 24px;
+  margin-bottom: var(--space-6);
   color: var(--color-white);
   font-size: 34px;
 }
 
 .hero .lead {
   max-width: 660px;
-  margin: 0 0 34px;
+  margin: 0 0 var(--space-cta-gap);
   color: var(--color-on-dark);
   font-size: 17px;
   line-height: 1.7;
@@ -29,7 +29,7 @@
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 10px;
+  gap: var(--space-2-5);
 }
 
 .hero .action {
@@ -82,7 +82,7 @@
 @media (width >= 1021px) {
   .grid {
     grid-template-columns: 1.45fr 0.55fr;
-    gap: 56px;
+    gap: var(--space-10);
   }
 
   .hero .title {
