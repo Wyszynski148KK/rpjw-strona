@@ -107,9 +107,6 @@ jobs:
       - name: Migracje bazy
         run: pnpm migrate
 
-      - name: Dane startowe (seed)
-        run: pnpm seed
-
       - name: Wersja Playwright
         id: playwright
         run: echo "version=$(node -p "require('@playwright/test/package.json').version")" >> "$GITHUB_OUTPUT"
@@ -122,6 +119,14 @@ jobs:
 
       - name: Instalacja przeglądarek Playwright
         run: pnpm exec playwright install --with-deps chromium webkit
+
+      - name: E2E pierwszego seeda (pusta baza → 404, seed, 200 bez restartu)
+        env:
+          E2E_SEED_DATABASE_URL: postgres://postgres:postgres@localhost:5432/rpjw_ci
+        run: pnpm test:e2e:seed
+
+      - name: Dane startowe (seed)
+        run: pnpm seed
 
       - name: Testy e2e
         run: pnpm test:e2e
@@ -146,6 +151,7 @@ jobs:
           name: playwright-report-${{ github.run_id }}-${{ github.run_attempt }}
           path: |
             playwright-report/
+            playwright-report-seed/
             test-results/
             seo-audit-server.log
           if-no-files-found: ignore

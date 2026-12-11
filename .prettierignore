@@ -3,6 +3,7 @@ _design/
 node_modules/
 coverage/
 playwright-report/
+playwright-report-seed/
 test-results/
 pnpm-lock.yaml
 src/types/payload-types.ts

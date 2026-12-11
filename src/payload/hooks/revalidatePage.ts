@@ -19,6 +19,8 @@ type RoutableDoc = {
 
 export const sitemapTag = 'sitemap'
 
+export const contentTag = 'content'
+
 const immediateExpiry = { expire: 0 }
 
 export function collectionTag(collection: string): string {
@@ -113,6 +115,11 @@ export function revalidateTagsAfterChange(tags: string[]): CollectionAfterChange
     safely(req, () => tags.forEach((tag) => revalidateTag(tag, immediateExpiry)))
     return doc
   }
+}
+
+export function revalidateAllContent(): void {
+  revalidateTag(contentTag, immediateExpiry)
+  revalidatePath('/', 'layout')
 }
 
 export function revalidateGlobal(slug: string): GlobalAfterChangeHook {

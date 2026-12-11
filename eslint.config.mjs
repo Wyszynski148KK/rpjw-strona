@@ -11,6 +11,7 @@ const eslintConfig = [
       '_design/',
       'coverage/',
       'playwright-report/',
+      'playwright-report-seed/',
       'test-results/',
       'next-env.d.ts',
       'src/types/payload-types.ts',

@@ -4,9 +4,12 @@ set -Eeuo pipefail
 # shellcheck source=lib.sh
 . "$(dirname "${BASH_SOURCE[0]}")/lib.sh"
 
+SCRIPT_VERSION=2
+
 usage() {
   cat <<'EOF'
-Użycie: deploy.sh <prod|staging> [--rollback | --image <tag>] [--registry-user <login>]
+Użycie: deploy.sh <prod|staging> [--rollback | --image <tag>] [--registry-user <login>] [--expect-version <n>]
+       deploy.sh --version
 
   deploy.sh staging                        pobiera nowy obraz, uruchamia go i sprawdza /api/health;
                                            przy błędzie wraca do poprzedniego obrazu
@@ -15,6 +18,7 @@ Użycie: deploy.sh <prod|staging> [--rollback | --image <tag>] [--registry-user 
 
   --registry-user <login>   logowanie do rejestru obrazów tokenem podanym na wejściu standardowym,
                             w tymczasowej konfiguracji Dockera usuwanej po zakończeniu
+  --expect-version <n>      przerywa wdrożenie, jeśli wersja skryptu jest inna niż n (GitHub Actions)
 EOF
 }
 
@@ -136,10 +140,16 @@ deploy() {
 }
 
 main() {
-  if [[ "${1:-}" == "-h" || "${1:-}" == "--help" ]]; then
-    usage
-    exit 0
-  fi
+  case "${1:-}" in
+    -h | --help)
+      usage
+      exit 0
+      ;;
+    --version)
+      printf '%s\n' "$SCRIPT_VERSION"
+      exit 0
+      ;;
+  esac
   require_environment "${1:-}"
   local environment="$1"
   shift
@@ -147,6 +157,7 @@ main() {
   local mode="deploy"
   local image_tag=""
   local registry_user=""
+  local expected_version=""
   while (($# > 0)); do
     case "$1" in
       --rollback)
@@ -163,6 +174,11 @@ main() {
         registry_user="$2"
         shift 2
         ;;
+      --expect-version)
+        [[ -n "${2:-}" ]] || fail "Podaj numer wersji po --expect-version"
+        expected_version="$2"
+        shift 2
+        ;;
       *)
         usage
         exit 1
@@ -170,9 +186,13 @@ main() {
     esac
   done
 
+  if [[ -n "$expected_version" && "$expected_version" != "$SCRIPT_VERSION" ]]; then
+    fail "Na serwerze jest stara wersja deploy.sh (wersja $SCRIPT_VERSION, oczekiwana $expected_version). Pliki z deploy/ nie zostały zsynchronizowane – sprawdź krok synchronizacji w GitHub Actions."
+  fi
+
   [[ "$mode" == "deploy" || -z "$image_tag" ]] || fail "--image nie łączy się z --rollback"
 
-  load_env
+  load_env "$environment"
   [[ -z "$registry_user" ]] || registry_login "$registry_user"
 
   case "$mode" in

@@ -2,7 +2,7 @@ import { unstable_cache } from 'next/cache'
 
 import { getPayloadClient } from '@/lib/payload/getPayloadClient'
 import { getDocumentPath } from '@/lib/seo/paths'
-import { collectionTag } from '@/payload/hooks/revalidatePage'
+import { collectionTag, contentTag } from '@/payload/hooks/revalidatePage'
 
 import type { SpecializationLink } from '@/types/layout'
 
@@ -25,5 +25,5 @@ export const getMenuSpecializations = unstable_cache(
     }))
   },
   ['collection', 'specializations', 'menu'],
-  { tags: [collectionTag('specializations')] },
+  { tags: [collectionTag('specializations'), contentTag] },
 )

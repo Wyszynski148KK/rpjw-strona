@@ -22,8 +22,6 @@ on:
     secrets:
       SSH_HOST:
         required: true
-      SSH_USER:
-        required: true
       SSH_KEY:
         required: true
       SSH_KNOWN_HOSTS:
@@ -45,6 +43,8 @@ jobs:
       SITE_ENV: ${{ vars[format('{0}_NEXT_PUBLIC_SITE_ENV', inputs.var_prefix)] }}
       CALCOM_EVENT_ONLINE: ${{ vars[format('{0}_NEXT_PUBLIC_CALCOM_EVENT_ONLINE', inputs.var_prefix)] }}
       CALCOM_EVENT_OFFICE: ${{ vars[format('{0}_NEXT_PUBLIC_CALCOM_EVENT_OFFICE', inputs.var_prefix)] }}
+      SSH_USER: ${{ vars.SSH_USER }}
+      SERVER_DIR: /opt/rpjw
     steps:
       - name: Kontrola środowiska i zmiennych repozytorium
         run: |
@@ -58,6 +58,10 @@ jobs:
           fi
           if [[ "$SITE_ENV" != "$EXPECTED_SITE_ENV" ]]; then
             echo "::error::Zmienna ${VAR_PREFIX}_NEXT_PUBLIC_SITE_ENV musi mieć wartość '${EXPECTED_SITE_ENV}', obecnie: '${SITE_ENV}'"
+            exit 1
+          fi
+          if [[ ! "$SSH_USER" =~ ^[a-z_][a-z0-9_-]*$ ]]; then
+            echo "::error::Brak zmiennej repozytorium SSH_USER (Settings → Secrets and variables → Actions → zakładka Variables), obecnie: '${SSH_USER}'"
             exit 1
           fi
 
@@ -123,17 +127,44 @@ jobs:
           fi
           chmod 600 ~/.ssh/known_hosts
 
+      - name: Wersja deploy.sh
+        id: script
+        run: |
+          version="$(sed -n 's/^SCRIPT_VERSION=\([0-9][0-9]*\)$/\1/p' deploy/scripts/deploy.sh)"
+          if [[ -z "$version" ]]; then
+            echo "::error::Brak stałej SCRIPT_VERSION w deploy/scripts/deploy.sh"
+            exit 1
+          fi
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+
+      - name: Synchronizacja plików deploy/ na serwerze
+        env:
+          SSH_HOST: ${{ secrets.SSH_HOST }}
+        run: |
+          remote_command="$(cat <<EOF
+          set -eu
+          bundle="\$(mktemp -d)"
+          status=0
+          tar -xzf - -C "\$bundle" --no-same-owner && bash "\$bundle/scripts/sync-files.sh" "$SERVER_DIR" || status=\$?
+          rm -rf "\$bundle"
+          exit "\$status"
+          EOF
+          )"
+          tar -C deploy --exclude='.env*' -czf - scripts docker-compose.yml Caddyfile postgres \
+            | ssh -i ~/.ssh/deploy_key -o BatchMode=yes -o StrictHostKeyChecking=yes -o ServerAliveInterval=30 \
+              "$SSH_USER@$SSH_HOST" "$remote_command"
+
       - name: Wdrożenie na serwerze (deploy.sh ${{ inputs.environment }})
         env:
           SSH_HOST: ${{ secrets.SSH_HOST }}
-          SSH_USER: ${{ secrets.SSH_USER }}
           REGISTRY_USER: ${{ github.actor }}
           REGISTRY_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           IMAGE_TAG: ${{ steps.image.outputs.tag }}
+          SCRIPT_VERSION: ${{ steps.script.outputs.version }}
         run: |
           printf '%s\n' "$REGISTRY_TOKEN" | ssh -i ~/.ssh/deploy_key -o BatchMode=yes -o StrictHostKeyChecking=yes -o ServerAliveInterval=30 \
             "$SSH_USER@$SSH_HOST" \
-            "/opt/rpjw/scripts/deploy.sh $DEPLOY_ENV --image $IMAGE_TAG --registry-user $REGISTRY_USER"
+            "$SERVER_DIR/scripts/deploy.sh $DEPLOY_ENV --expect-version $SCRIPT_VERSION --image $IMAGE_TAG --registry-user $REGISTRY_USER"
 
       - name: Podsumowanie
         if: success()

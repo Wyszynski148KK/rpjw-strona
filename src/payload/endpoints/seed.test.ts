@@ -1,9 +1,15 @@
+import { revalidateAllContent } from '@/payload/hooks/revalidatePage'
+
 import { isSeedAuthorized, isSeedDisabled, seedEndpoint, seedSecretHeader } from './seed'
 
 import type { PayloadRequest } from 'payload'
 
 vi.mock('@/payload/seed/seed', () => ({
   seed: vi.fn(async () => ({ pages: { created: 0, skipped: 9 } })),
+}))
+
+vi.mock('@/payload/hooks/revalidatePage', () => ({
+  revalidateAllContent: vi.fn(),
 }))
 
 function request(headers: Record<string, string> = {}, user: unknown = null) {
@@ -56,5 +62,6 @@ describe('endpoint /api/seed', () => {
       status: 'ok',
       summary: { pages: { created: 0, skipped: 9 } },
     })
+    expect(revalidateAllContent).toHaveBeenCalledTimes(1)
   })
 })

@@ -1,6 +1,6 @@
-import { timingSafeEqual } from 'node:crypto'
-
+import { secretsMatch } from '@/lib/security/secretsMatch'
 import { hasFullAccess } from '@/payload/access'
+import { revalidateAllContent } from '@/payload/hooks/revalidatePage'
 import { seed } from '@/payload/seed/seed'
 
 import type { User } from '@/types/payload-types'
@@ -12,16 +12,6 @@ const noStoreHeaders = { 'Cache-Control': 'no-store' }
 
 export function isSeedDisabled(): boolean {
   return process.env.NEXT_PUBLIC_SITE_ENV === 'production'
-}
-
-function secretsMatch(provided: string | null, expected: string | undefined): boolean {
-  if (!provided || !expected) return false
-  const providedBuffer = Buffer.from(provided)
-  const expectedBuffer = Buffer.from(expected)
-  return (
-    providedBuffer.length === expectedBuffer.length &&
-    timingSafeEqual(providedBuffer, expectedBuffer)
-  )
 }
 
 export function isSeedAuthorized(req: Pick<PayloadRequest, 'headers' | 'user'>): boolean {
@@ -41,6 +31,7 @@ export const seedEndpoint: Endpoint = {
     }
     try {
       const summary = await seed(req.payload)
+      revalidateAllContent()
       return Response.json({ status: 'ok', summary }, { headers: noStoreHeaders })
     } catch (error) {
       req.payload.logger.error({ err: error, msg: 'Seed przez API zakończony błędem' })
