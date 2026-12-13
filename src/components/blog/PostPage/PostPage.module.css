@@ -3,8 +3,12 @@
   padding-bottom: 72px;
 }
 
+.toc,
 .main {
   min-width: 0;
+}
+
+.main {
   max-width: 760px;
 }
 

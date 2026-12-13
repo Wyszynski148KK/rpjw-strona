@@ -35,9 +35,9 @@ describe('useInView', () => {
     expect(disconnect).toHaveBeenCalled()
   })
 
-  it('bez IntersectionObserver uznaje element za widoczny', () => {
+  it('bez IntersectionObserver uznaje element za widoczny', async () => {
     vi.stubGlobal('IntersectionObserver', undefined)
     render(<Probe />)
-    expect(screen.getByText('widoczny')).toBeInTheDocument()
+    expect(await screen.findByText('widoczny')).toBeInTheDocument()
   })
 })

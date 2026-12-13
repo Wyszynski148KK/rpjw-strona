@@ -105,6 +105,25 @@ export function list(kind: 'bullet' | 'number', items: InlineSeed[][]): LexicalN
   )
 }
 
+export function table(rows: string[][], headerRow = true): LexicalNode {
+  return {
+    ...elementBase,
+    type: 'table',
+    children: rows.map((cells, rowIndex) => ({
+      ...elementBase,
+      type: 'tablerow',
+      children: cells.map((text) => ({
+        ...elementBase,
+        type: 'tablecell',
+        headerState: headerRow && rowIndex === 0 ? 1 : 0,
+        colSpan: 1,
+        rowSpan: 1,
+        children: [paragraph(text)],
+      })),
+    })),
+  }
+}
+
 export function richText(...children: LexicalNode[]): LexicalRoot {
   return { root: { ...elementBase, type: 'root', children } }
 }

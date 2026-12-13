@@ -44,7 +44,7 @@ export function PostPage({ post, related, site }: PostPageProps) {
           image={view.image}
         />
         <Container className={cx(styles.layout, hasToc && styles.withToc)}>
-          {hasToc && <TableOfContents headings={view.headings} />}
+          {hasToc && <TableOfContents headings={view.headings} className={styles.toc} />}
           <div className={styles.main}>
             <PostContent content={view.content} lead={post.excerpt} />
             <LegalDisclaimer />

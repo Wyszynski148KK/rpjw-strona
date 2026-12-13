@@ -284,7 +284,10 @@ Produkcja – na serwerze (obraz `tools-prod` pobiera `deploy.sh` przy wdrożeni
 ssh rpjw
 cd /opt/rpjw
 docker run --rm --network rpjw_internal --env-file .env.prod -e APP_INTERNAL_URL=http://app-prod:3000 -v rpjw_media-prod:/app/media ghcr.io/wyszynski148kk/rpjw-strona:tools-prod pnpm seed:old-posts
+./scripts/deploy.sh prod --fix-media
 ```
+
+`--fix-media` przekazuje aplikacji pliki zapisane przez obraz `tools` (działa jako root), patrz punkt 5.1.
 
 Odświeżenie pamięci podręcznej odbywa się przez `POST http://app-prod:3000/api/revalidate` z listą tagów bloga; jeśli się nie uda, import kończy się sukcesem z ostrzeżeniem – wtedy `docker compose up -d --force-recreate app-prod`. Jeśli `docker run` zgłasza brak obrazu `tools-prod`, najpierw wdroż produkcję z GitHub Actions (wdrożenie pobiera obraz narzędzi).
 
@@ -311,9 +314,10 @@ Opcja `--image <tag>` wdraża konkretny obraz z GHCR (np. wcześniejszą wersję
 1. zapamiętuje bieżący obraz jako `<IMAGE_REPO>:<środowisko>-previous`,
 2. pobiera nowy obraz (`docker compose pull` albo `docker pull <IMAGE_REPO>:<tag>` przy `--image`, oznaczając go lokalnie jako `<IMAGE_REPO>:staging`/`:prod`),
 3. robi zrzut bazy środowiska do `/var/backups/rpjw/pre-deploy` (5 ostatnich),
-4. uruchamia nowy kontener (migracje wykonują się przy starcie),
-5. czeka do 5 minut na stan `healthy` (`/api/health`),
-6. przy błędzie pokazuje logi i wraca do poprzedniego obrazu.
+4. ustawia właściciela plików w wolumenie mediów na użytkownika aplikacji z obrazu (punkt 5.1),
+5. uruchamia nowy kontener (migracje wykonują się przy starcie),
+6. czeka do 5 minut na stan `healthy` (`/api/health`),
+7. przy błędzie pokazuje logi i wraca do poprzedniego obrazu.
 
 Ręczny powrót do poprzedniej wersji: `./scripts/deploy.sh prod --rollback`.
 
@@ -327,6 +331,37 @@ ls /var/backups/rpjw/pre-deploy
 Aktualizacja plików konfiguracyjnych (`docker-compose.yml`, `Caddyfile`, `postgres/`, skrypty): robi ją GitHub Actions przy każdym wdrożeniu (punkt 10.2), ręczne `scp` nie jest potrzebne. Uwaga: serwer jest wspólny dla stagingu i produkcji, więc zmiana `Caddyfile` lub `docker-compose.yml` scalona do `develop` trafia na serwer już przy wdrożeniu stagingu i dotyczy też produkcji (Caddy przeładowuje się od razu, kontener produkcyjny przyjmie zmiany przy najbliższym odtworzeniu). Takie zmiany sprawdzaj szczególnie uważnie przed scaleniem.
 
 Ręczne wdrożenie na serwerze bez GitHub Actions używa skryptów, które już są w `/opt/rpjw/scripts` (wersja: `./scripts/deploy.sh --version`).
+
+### 5.1. Uprawnienia do mediów
+
+Aplikacja w kontenerze działa jako użytkownik `nextjs` (uid/gid `1001:1001`), a pliki z panelu i z importu zapisuje w `MEDIA_DIR=/app/media` (ścieżka bezwzględna, ustawiona w obrazie i w `docker-compose.yml`). Wolumeny `rpjw_media-prod` i `rpjw_media-staging` są montowane dokładnie w `/app/media`. Wolumen utworzony wcześniej (albo przez `docker run` obrazu `tools`, który działa jako root) mógł należeć do roota – wtedy upload kończył się błędem `EACCES: permission denied, open '.../media/...'`.
+
+`deploy.sh` przed każdym uruchomieniem aplikacji (także przy `--rollback`):
+
+- odczytuje uid/gid i `MEDIA_DIR` z obrazu aplikacji (`docker compose run --rm --no-deps`),
+- jako root zmienia właściciela tylko wtedy, gdy w wolumenie jest choć jeden plik lub katalog z innym właścicielem (kolejne uruchomienia: „właściciel 1001:1001 poprawny, bez zmian”),
+- sprawdza zapis próbnym plikiem jako użytkownik aplikacji; jeśli się nie da, wdrożenie się zatrzymuje przed restartem aplikacji.
+
+Sama korekta, bez wdrożenia (np. po imporcie z obrazu `tools-prod`, którego pliki należą do roota):
+
+```bash
+cd /opt/rpjw
+./scripts/deploy.sh prod --fix-media
+./scripts/deploy.sh staging --fix-media
+```
+
+Sprawdzenie na serwerze:
+
+```bash
+cd /opt/rpjw
+docker compose exec app-staging sh -c 'id; echo "$MEDIA_DIR"; ls -ld "$MEDIA_DIR"; find "$MEDIA_DIR" ! -user "$(id -u)" | wc -l'
+docker compose exec app-staging sh -c 'touch "$MEDIA_DIR/.test" && rm "$MEDIA_DIR/.test" && echo zapis-ok'
+docker inspect --format '{{range .Mounts}}{{.Name}} -> {{.Destination}}{{"\n"}}{{end}}' "$(docker compose ps -q app-staging)"
+```
+
+Oczekiwane: `uid=1001(nextjs) gid=1001(nodejs)`, `/app/media`, właściciel katalogu `nextjs nodejs`, `0` plików z innym właścicielem, `zapis-ok` oraz `rpjw_media-staging -> /app/media` (dla produkcji to samo z `app-prod` i `rpjw_media-prod`).
+
+Test po wdrożeniu: w panelu **Media** → **Utwórz nowy** wgraj obrazek JPG z opisem i zapisz (miniatura musi się pojawić), a potem uruchom import starych wpisów (punkt 4, „Import starych wpisów”) – oczekiwany `200` bez `EACCES` w `docker compose logs --tail 100 app-staging`.
 
 ## 6. Backup
 

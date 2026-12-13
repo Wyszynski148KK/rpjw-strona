@@ -8,9 +8,11 @@ import {
   paragraph,
   quote,
   richText,
+  table,
   textNode,
 } from '@/payload/seed/lexical'
 
+import { contentTableLabel } from './ContentTable'
 import { PostContent } from './PostContent'
 
 import type { RichTextValue } from '@/components/blocks/RichText'
@@ -80,6 +82,21 @@ describe('PostContent', () => {
     const image = screen.getByRole('img', { name: 'Umowa kredytu na biurku' })
     expect(image.getAttribute('src')).toContain('umowa.jpg')
     expect(screen.getByText('Podpis zdjęcia').tagName).toBe('FIGCAPTION')
+  })
+
+  it('opakowuje tabelę w przewijany region dostępny z klawiatury', () => {
+    const content = richText(
+      table([
+        ['Opłata', 'Kwota'],
+        ['Wpis od pozwu', '1000 zł'],
+      ]),
+    )
+    render(<PostContent content={asContent(content)} />)
+    const region = screen.getByRole('region', { name: contentTableLabel })
+    expect(region).toHaveAttribute('tabindex', '0')
+    expect(region.querySelector('table')).not.toBeNull()
+    expect(screen.getByRole('columnheader', { name: 'Opłata' })).toBeInTheDocument()
+    expect(screen.getByRole('cell', { name: '1000 zł' })).toBeInTheDocument()
   })
 
   it('bez treści pokazuje tylko lead', () => {

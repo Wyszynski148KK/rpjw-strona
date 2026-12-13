@@ -30,6 +30,14 @@ export const fixturePosts: FixturePost[] = Array.from({ length: fixturePostCount
 
 export const newestFixturePost = fixturePosts[fixturePosts.length - 1]!
 
+export const wideContentFixturePost = fixturePosts[0]!
+
+export const wideContentLongUrl =
+  'https://www.przyklad-sadu.gov.pl/container/aktualnosci/zarzadzenie-prezesa-sadu-apelacyjnego-w-sprawie-organizacji-pracy-w-okresie-epidemii-2020.pdf?fbclid=IwAR1h21XLOq32YTGZJhuJ2ZcpJzWTdsPP1F6Qe31mwLmsJwgv_6a0GVZb_sg'
+
+export const wideContentLongWord =
+  'Konstantynopolitańczykowianeczkakonstantynopolitańczykowianeczkakonstantynopolitańczykowianeczka'
+
 export const publishedOldPostSlug = 'jak-wykreslic-sie-z-rejestru-dluznikow'
 
 export const draftOldPostSlug = 'kary-pieniezne-w-zwiazku-z-covid-19'
