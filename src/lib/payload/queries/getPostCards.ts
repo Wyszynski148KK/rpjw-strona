@@ -18,6 +18,8 @@ export function toPostCard(doc: Post): PostCard {
     excerpt: doc.excerpt,
     category,
     image: isMedia(doc.featuredImage) ? getImage(doc.featuredImage, 'card') : null,
+    publishedAt: doc.publishedAt ?? null,
+    readingTime: doc.readingTime ?? null,
   }
 }
 
@@ -34,7 +36,7 @@ async function findPosts(where: Where, limit: number): Promise<PostCard[]> {
   return docs.map(toPostCard)
 }
 
-const postTags = [collectionTag('posts'), collectionTag('categories')]
+export const postTags = [collectionTag('posts'), collectionTag('categories')]
 
 export function getLatestPosts(limit: number): Promise<PostCard[]> {
   return cachedQuery(['posts', 'latest', String(limit)], postTags, () => findPosts({}, limit))

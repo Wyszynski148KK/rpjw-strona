@@ -1,5 +1,6 @@
 import { getRevalidateToken, revalidateTokenHeader } from '@/lib/security/revalidateToken'
 
+import type { RevalidationTargets } from '@/payload/hooks/revalidatePage'
 import type { Payload } from 'payload'
 
 export type RevalidationResult = 'revalidated' | 'skipped' | 'failed'
@@ -13,6 +14,7 @@ export function getAppUrl(): string | null {
 
 export async function requestAppRevalidation(
   logger: Pick<Payload['logger'], 'info' | 'warn'>,
+  targets?: RevalidationTargets,
 ): Promise<RevalidationResult> {
   const appUrl = getAppUrl()
   const token = getRevalidateToken()
@@ -27,7 +29,10 @@ export async function requestAppRevalidation(
   try {
     const response = await fetch(endpoint, {
       method: 'POST',
-      headers: { [revalidateTokenHeader]: token },
+      headers: targets
+        ? { [revalidateTokenHeader]: token, 'Content-Type': 'application/json' }
+        : { [revalidateTokenHeader]: token },
+      ...(targets ? { body: JSON.stringify(targets) } : {}),
       signal: AbortSignal.timeout(requestTimeoutMs),
     })
     if (!response.ok) throw new Error(`HTTP ${response.status}`)

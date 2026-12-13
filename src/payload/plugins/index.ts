@@ -43,7 +43,7 @@ export const plugins: Plugin[] = [
                 label: 'Stary adres',
                 admin: {
                   description:
-                    'Ścieżka zaczynająca się od „/”, bez domeny, np. /specjalizacje/antywindykacja.',
+                    'Ścieżka zaczynająca się od „/”, bez domeny, np. /specjalizacje/antywindykacja. Końcowy „/*” obejmuje cały katalog, np. /category/*.',
                 },
                 validate: (value: unknown) =>
                   typeof value === 'string' && value.startsWith('/')

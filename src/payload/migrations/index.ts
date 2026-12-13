@@ -1,5 +1,6 @@
 import * as migration_20261208_132129_initial from './20261208_132129_initial';
 import * as migration_20261210_140348_map_embed_url from './20261210_140348_map_embed_url';
+import * as migration_20261212_172122_blog_cta_review_note from './20261212_172122_blog_cta_review_note';
 
 export const migrations = [
   {
@@ -10,6 +11,11 @@ export const migrations = [
   {
     up: migration_20261210_140348_map_embed_url.up,
     down: migration_20261210_140348_map_embed_url.down,
-    name: '20261210_140348_map_embed_url'
+    name: '20261210_140348_map_embed_url',
+  },
+  {
+    up: migration_20261212_172122_blog_cta_review_note.up,
+    down: migration_20261212_172122_blog_cta_review_note.down,
+    name: '20261212_172122_blog_cta_review_note'
   },
 ];

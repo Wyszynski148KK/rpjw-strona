@@ -122,6 +122,16 @@ export function revalidateAllContent(): void {
   revalidatePath('/', 'layout')
 }
 
+export type RevalidationTargets = {
+  tags: string[]
+  paths: string[]
+}
+
+export function revalidateTargets({ tags, paths }: RevalidationTargets): void {
+  tags.forEach((tag) => revalidateTag(tag, immediateExpiry))
+  paths.forEach((path) => revalidatePath(path))
+}
+
 export function revalidateGlobal(slug: string): GlobalAfterChangeHook {
   return ({ doc, req, context }) => {
     if (shouldSkip(context)) return doc

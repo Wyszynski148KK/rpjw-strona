@@ -30,6 +30,8 @@ export type PostCard = {
   excerpt: string
   category: string | null
   image: ImageData | null
+  publishedAt?: string | null
+  readingTime?: number | null
 }
 
 export type BlockData = {

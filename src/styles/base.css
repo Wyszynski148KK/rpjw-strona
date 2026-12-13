@@ -179,6 +179,14 @@ h4 {
   color: var(--tone-inline-link-hover);
 }
 
+.lineClamp3 {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  line-clamp: 3;
+}
+
 .srOnly {
   position: absolute;
   width: 1px;

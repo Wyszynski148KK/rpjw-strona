@@ -56,13 +56,16 @@ describe('niezalogowany użytkownik', () => {
   })
 
   it('nie widzi szkiców', async () => {
-    const all = await payload.count({ collection: 'posts' })
-    expect(all.totalDocs).toBeGreaterThan(0)
-    const visible = await payload.find({ collection: 'posts', overrideAccess: false })
-    expect(visible.totalDocs).toBe(0)
-    const draft = await payload.find({ collection: 'posts', limit: 1 })
+    const drafts = await payload.find({
+      collection: 'posts',
+      where: { _status: { equals: 'draft' } },
+      limit: 1,
+    })
+    expect(drafts.totalDocs).toBeGreaterThan(0)
+    const visible = await payload.find({ collection: 'posts', overrideAccess: false, limit: 100 })
+    expect(visible.docs.every((post) => post._status === 'published')).toBe(true)
     await expect(
-      payload.findByID({ collection: 'posts', id: draft.docs[0].id, overrideAccess: false }),
+      payload.findByID({ collection: 'posts', id: drafts.docs[0].id, overrideAccess: false }),
     ).rejects.toThrow()
   })
 

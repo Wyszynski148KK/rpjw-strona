@@ -2,6 +2,7 @@ import { isAdminOrEditor, publishedOrAuthenticated } from '@/payload/access'
 import { articleRichTextEditor } from '@/payload/blocks/shared/richTextEditor'
 import { aiReviewFields } from '@/payload/fields/aiReview'
 import { needsReviewField } from '@/payload/fields/needsReview'
+import { reviewNoteField } from '@/payload/fields/reviewNote'
 import { seoTab } from '@/payload/fields/seo'
 import { slugField } from '@/payload/fields/slug'
 import { createRedirectOnSlugChange } from '@/payload/hooks/createRedirectOnSlugChange'
@@ -84,6 +85,28 @@ export const Posts: CollectionConfig = {
                 description:
                   'Śródtytuły ustawiaj jako H2, a niższe poziomy jako H3–H4. Nagłówek H1 to tytuł wpisu – nie dodawaj go w treści.',
               },
+            },
+            {
+              type: 'collapsible',
+              label: 'Zachęta do kontaktu na końcu wpisu',
+              admin: {
+                initCollapsed: true,
+                description:
+                  'Ciemny blok pod treścią z przyciskami „Umów spotkanie” i linkiem do pierwszej powiązanej specjalizacji. Bez nagłówka i tekstu pokażą się same przyciski.',
+              },
+              fields: [
+                {
+                  name: 'ctaHeading',
+                  label: 'Nagłówek',
+                  type: 'text',
+                  admin: { placeholder: 'np. Chcesz sprawdzić swoją umowę kredytu?' },
+                },
+                {
+                  name: 'ctaText',
+                  label: 'Tekst',
+                  type: 'textarea',
+                },
+              ],
             },
           ],
         },
@@ -172,6 +195,7 @@ export const Posts: CollectionConfig = {
       ],
     },
     needsReviewField(),
+    reviewNoteField(),
     ...aiReviewFields(),
   ],
 }

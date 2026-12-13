@@ -1,0 +1,7 @@
+.section {
+  --section-pad: 72px 0;
+}
+
+.heading {
+  margin-bottom: 32px;
+}

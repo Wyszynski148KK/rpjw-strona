@@ -1,11 +1,22 @@
 import { revalidateAllContent } from '@/payload/hooks/revalidatePage'
+import { seedOldPosts } from '@/payload/seed/oldBlog/seedOldPosts'
 
-import { isSeedAuthorized, isSeedDisabled, seedEndpoint, seedSecretHeader } from './seed'
+import {
+  isSeedAuthorized,
+  isSeedDisabled,
+  resolveSeedTarget,
+  seedEndpoint,
+  seedSecretHeader,
+} from './seed'
 
 import type { PayloadRequest } from 'payload'
 
 vi.mock('@/payload/seed/seed', () => ({
   seed: vi.fn(async () => ({ pages: { created: 0, skipped: 9 } })),
+}))
+
+vi.mock('@/payload/seed/oldBlog/seedOldPosts', () => ({
+  seedOldPosts: vi.fn(async () => ({ oldPosts: { created: 8, skipped: 0 } })),
 }))
 
 vi.mock('@/payload/hooks/revalidatePage', () => ({
@@ -63,5 +74,36 @@ describe('endpoint /api/seed', () => {
       summary: { pages: { created: 0, skipped: 9 } },
     })
     expect(revalidateAllContent).toHaveBeenCalledTimes(1)
+  })
+
+  it('rozpoznaje zakres seeda z parametru target', () => {
+    expect(resolveSeedTarget(null)).toBe('all')
+    expect(resolveSeedTarget('old-posts')).toBe('old-posts')
+    expect(resolveSeedTarget('users')).toBeNull()
+  })
+
+  it('z parametrem target=old-posts uruchamia tylko import starych wpisów', async () => {
+    vi.stubEnv('NEXT_PUBLIC_SITE_ENV', 'development')
+    const response = await seedEndpoint.handler({
+      ...request({}, { collection: 'users', role: 'admin' }),
+      searchParams: new URLSearchParams('target=old-posts'),
+      payload: { logger: { error: vi.fn() } },
+    } as unknown as PayloadRequest)
+    expect(response.status).toBe(200)
+    expect(await response.json()).toEqual({
+      status: 'ok',
+      summary: { oldPosts: { created: 8, skipped: 0 } },
+    })
+    expect(seedOldPosts).toHaveBeenCalledTimes(1)
+  })
+
+  it('odrzuca nieznany zakres seeda', async () => {
+    vi.stubEnv('NEXT_PUBLIC_SITE_ENV', 'development')
+    const response = await seedEndpoint.handler({
+      ...request({}, { collection: 'users', role: 'admin' }),
+      searchParams: new URLSearchParams('target=nieznany'),
+      payload: { logger: { error: vi.fn() } },
+    } as unknown as PayloadRequest)
+    expect(response.status).toBe(400)
   })
 })

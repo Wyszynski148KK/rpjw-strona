@@ -131,6 +131,13 @@ jobs:
       - name: Testy e2e
         run: pnpm test:e2e
 
+      - name: E2E bloga (osobna baza z wpisami testowymi)
+        env:
+          E2E_BLOG_DATABASE_URL: postgres://postgres:postgres@localhost:5432/rpjw_ci_e2e_blog
+        run: |
+          PGPASSWORD=postgres psql -h localhost -U postgres -c "CREATE DATABASE rpjw_ci_e2e_blog"
+          pnpm test:e2e:blog
+
       - name: Audyt SEO zbudowanej aplikacji
         if: ${{ !cancelled() && hashFiles('scripts/seo-audit.ts') != '' }}
         env:
@@ -152,6 +159,7 @@ jobs:
           path: |
             playwright-report/
             playwright-report-seed/
+            playwright-report-blog/
             test-results/
             seo-audit-server.log
           if-no-files-found: ignore

@@ -1,0 +1,51 @@
+.box {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 32px;
+  margin-top: 40px;
+  padding: 28px 28px 36px;
+  border-radius: var(--radius-sm);
+  background: var(--color-ink);
+  color: var(--color-white);
+}
+
+.photo {
+  --framed-photo-padding: 8px;
+  --framed-photo-font-size: 10px;
+  --framed-photo-title-size: 9px;
+
+  flex: none;
+  width: 130px;
+  margin: 0 14px 14px 0;
+}
+
+.text {
+  display: flex;
+  flex: 1 1 280px;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.name {
+  color: var(--color-white);
+  font-size: 18px;
+}
+
+.bio {
+  color: var(--color-on-dark-soft);
+  font-size: 15px;
+}
+
+.more {
+  align-self: flex-start;
+  color: var(--color-gold);
+  font-size: 15px;
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.more:hover {
+  color: var(--color-white);
+}

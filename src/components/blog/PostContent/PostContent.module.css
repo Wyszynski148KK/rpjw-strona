@@ -1,0 +1,40 @@
+.content {
+  max-width: 760px;
+}
+
+.content h2,
+.content h3,
+.content h4 {
+  scroll-margin-top: calc(var(--header-height) + 24px);
+}
+
+.content h4 {
+  margin: 28px 0 10px;
+  font-family: var(--font-heading), system-ui, sans-serif;
+  font-size: var(--font-size-h4);
+  font-weight: 600;
+}
+
+.content p {
+  margin: 0 0 1em;
+}
+
+.lead {
+  margin-bottom: 1.4em;
+}
+
+.figure {
+  margin: 32px 0;
+}
+
+.image {
+  width: 100%;
+  height: auto;
+  border-radius: var(--radius-sm);
+}
+
+.caption {
+  margin-top: 8px;
+  color: var(--tone-muted);
+  font-size: 14px;
+}

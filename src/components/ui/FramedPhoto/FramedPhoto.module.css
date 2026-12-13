@@ -39,11 +39,14 @@
   align-items: center;
   justify-content: center;
   aspect-ratio: 4 / 5;
-  padding: 24px;
+  padding: var(--framed-photo-padding, 24px);
   border: 1px solid rgb(255 255 255 / 10%);
   background: var(--gradient-photo);
   color: var(--color-on-dark-faint);
-  font: 500 13px / 1.5 var(--font-body), system-ui, sans-serif;
+  font:
+    500 var(--framed-photo-font-size, 13px) / 1.5 var(--font-body),
+    system-ui,
+    sans-serif;
   letter-spacing: 0.04em;
   text-align: center;
 }
@@ -52,7 +55,7 @@
   display: block;
   margin-bottom: var(--space-1-5);
   color: var(--color-gold);
-  font-size: 12px;
+  font-size: var(--framed-photo-title-size, 12px);
   letter-spacing: 0.14em;
   text-transform: uppercase;
 }

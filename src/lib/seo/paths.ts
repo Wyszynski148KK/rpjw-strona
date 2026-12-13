@@ -6,6 +6,14 @@ export const bookingPagePath = `/${bookingPageSlug}`
 
 export const specializationsListPath = '/specjalizacje'
 
+export const blogPath = '/blog'
+
+export const searchPath = '/szukaj'
+
+export const aboutPath = '/o-mnie'
+
+export const contactPath = '/kontakt'
+
 export const privacyPolicyPath = '/polityka-prywatnosci'
 
 export const routePrefixes = {

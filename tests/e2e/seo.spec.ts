@@ -11,6 +11,7 @@ const indexedRoutes = [
   '/oferta',
   '/o-mnie',
   '/kontakt',
+  '/blog',
 ]
 
 test.describe('SEO', () => {
@@ -64,10 +65,29 @@ test.describe('SEO', () => {
       '/specjalizacje',
       '/specjalizacje/spory-z-bankami',
       '/regulamin',
+      '/blog',
     ]) {
       expect(xml).toContain(`<loc>${siteUrl}${route}</loc>`)
     }
-    expect(xml).not.toMatch(/\/(dev|admin|api|next|strona-glowna)[/<]/)
+    expect(xml).not.toMatch(/\/(dev|admin|api|next|strona-glowna|szukaj)[/<?]/)
+  })
+
+  test('/szukaj i wyniki wyszukiwania na blogu mają noindex', async ({ page }) => {
+    await page.goto('/szukaj?q=spadek')
+    await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', /noindex/)
+    await page.goto('/blog?q=spadek')
+    await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', /noindex/)
+  })
+
+  test('adres z końcowym ukośnikiem przekierowuje na adres bez ukośnika', async ({ request }) => {
+    const response = await request.get('/oferta/', { maxRedirects: 0 })
+    expect([301, 308]).toContain(response.status())
+    expect(new URL(response.headers().location ?? '', siteUrl).pathname).toBe('/oferta')
+  })
+
+  test('nieznany stary adres nie przekierowuje, tylko zwraca 404', async ({ request }) => {
+    const response = await request.get('/nieistniejacy-stary-wpis/', { maxRedirects: 5 })
+    expect(response.status()).toBe(404)
   })
 
   test('/dev/ui nie istnieje w zbudowanej aplikacji', async ({ request }) => {

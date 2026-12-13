@@ -12,6 +12,7 @@ coverage/
 test-results/
 playwright-report/
 playwright-report-seed/
+playwright-report-blog/
 blob-report/
 playwright/.cache/
 
