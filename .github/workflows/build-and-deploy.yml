@@ -110,6 +110,22 @@ jobs:
           cache-from: type=gha,scope=image-${{ inputs.environment }}
           cache-to: type=gha,mode=max,scope=image-${{ inputs.environment }}
 
+      - name: Build i wysłanie obrazu narzędzi (seed) do GHCR
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          target: tools
+          platforms: linux/amd64
+          push: true
+          tags: |
+            ${{ steps.image.outputs.repo }}:tools-${{ steps.image.outputs.tag }}
+            ${{ steps.image.outputs.repo }}:tools-${{ inputs.environment }}
+          labels: |
+            org.opencontainers.image.source=${{ github.server_url }}/${{ github.repository }}
+            org.opencontainers.image.revision=${{ steps.image.outputs.sha }}
+          cache-from: type=gha,scope=tools-${{ inputs.environment }}
+          cache-to: type=gha,mode=max,scope=tools-${{ inputs.environment }}
+
       - name: Konfiguracja SSH
         env:
           SSH_HOST: ${{ secrets.SSH_HOST }}

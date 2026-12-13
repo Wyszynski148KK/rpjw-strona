@@ -1,7 +1,11 @@
 import { secretsMatch } from '@/lib/security/secretsMatch'
 import { hasFullAccess } from '@/payload/access'
-import { revalidateAllContent } from '@/payload/hooks/revalidatePage'
-import { seedOldPosts } from '@/payload/seed/oldBlog/seedOldPosts'
+import { revalidateAllContent, revalidateTargets } from '@/payload/hooks/revalidatePage'
+import {
+  blogRevalidationTargets,
+  loadOldPosts,
+  seedOldPosts,
+} from '@/payload/seed/oldBlog/seedOldPosts'
 import { seed } from '@/payload/seed/seed'
 
 import type { User } from '@/types/payload-types'
@@ -52,6 +56,7 @@ export const seedEndpoint: Endpoint = {
     try {
       const summary = await seedTargets[target](req.payload)
       revalidateAllContent()
+      if (target === 'old-posts') revalidateTargets(blogRevalidationTargets(loadOldPosts()))
       return Response.json({ status: 'ok', summary }, { headers: noStoreHeaders })
     } catch (error) {
       req.payload.logger.error({ err: error, msg: 'Seed przez API zakończony błędem' })
