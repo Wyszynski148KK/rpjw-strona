@@ -74,6 +74,7 @@ services:
       - '443:443/udp'
     environment:
       DOMAIN: ${DOMAIN:?Ustaw DOMAIN w deploy/.env}
+      OLD_DOMAIN: ${OLD_DOMAIN:-jerzywyszynski.pl}
       ACME_EMAIL: ${ACME_EMAIL:?Ustaw ACME_EMAIL w deploy/.env}
       STAGING_AUTH_USER: ${STAGING_AUTH_USER:?Ustaw STAGING_AUTH_USER w deploy/.env}
       STAGING_AUTH_HASH: ${STAGING_AUTH_HASH:?Ustaw STAGING_AUTH_HASH w deploy/.env}

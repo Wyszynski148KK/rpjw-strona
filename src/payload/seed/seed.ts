@@ -6,39 +6,12 @@ import { postsSeed } from './data/posts'
 import { siteSettingsSeed } from './data/siteSettings'
 import { specializationsSeed } from './data/specializations'
 import { buildSlugIndex, resolveLinks } from './resolveLinks'
+import { findIdBySlug, seedContext as context } from './shared'
 
-import type { SlugIndex } from './resolveLinks'
-import type {
-  DataFromGlobalSlug,
-  Payload,
-  RequestContext,
-  RequiredDataFromCollectionSlug,
-} from 'payload'
+import type { SeedStepSummary, SeedSummary } from './shared'
+import type { DataFromGlobalSlug, Payload, RequiredDataFromCollectionSlug } from 'payload'
 
-export type SeedStepSummary = { created: number; skipped: number }
-export type SeedSummary = Record<string, SeedStepSummary>
-
-const context: RequestContext = {
-  disableRevalidate: true,
-  skipRedirectOnSlugChange: true,
-  isSeed: true,
-}
-
-async function findIdBySlug(
-  payload: Payload,
-  collection: keyof SlugIndex,
-  slug: string,
-): Promise<number | null> {
-  const { docs } = await payload.find({
-    collection,
-    where: { slug: { equals: slug } },
-    limit: 1,
-    depth: 0,
-    overrideAccess: true,
-    select: { slug: true },
-  })
-  return docs[0] ? Number(docs[0].id) : null
-}
+export type { SeedStepSummary, SeedSummary } from './shared'
 
 async function seedAdmin(
   payload: Payload,

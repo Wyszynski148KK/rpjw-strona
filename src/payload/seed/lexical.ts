@@ -1,4 +1,4 @@
-type TextFormat = { bold?: boolean; italic?: boolean }
+export type TextFormat = { bold?: boolean; italic?: boolean }
 
 export type InlineSeed =
   | string
@@ -6,7 +6,7 @@ export type InlineSeed =
   | { text: string; href: string; newTab?: boolean }
   | 'linebreak'
 
-type LexicalNode = {
+export type LexicalNode = {
   type: string
   version: number
   [key: string]: unknown
@@ -24,9 +24,11 @@ export type LexicalRoot = {
   [key: string]: unknown
 }
 
-const elementBase = { direction: 'ltr', format: '', indent: 0, version: 1 } as const
+export type ElementFormat = LexicalRoot['root']['format']
 
-function textNode(text: string, format: TextFormat = {}): LexicalNode {
+export const elementBase = { direction: 'ltr', format: '', indent: 0, version: 1 } as const
+
+export function textNode(text: string, format: TextFormat = {}): LexicalNode {
   const bits = (format.bold ? 1 : 0) | (format.italic ? 2 : 0)
   return { type: 'text', text, format: bits, detail: 0, mode: 'normal', style: '', version: 1 }
 }
@@ -34,50 +36,73 @@ function textNode(text: string, format: TextFormat = {}): LexicalNode {
 function inlineNode(item: InlineSeed): LexicalNode {
   if (item === 'linebreak') return { type: 'linebreak', version: 1 }
   if (typeof item === 'string') return textNode(item)
-  if ('href' in item) {
-    return {
-      ...elementBase,
-      type: 'link',
-      version: 3,
-      fields: { linkType: 'custom', url: item.href, newTab: Boolean(item.newTab) },
-      children: [textNode(item.text)],
-    }
-  }
+  if ('href' in item) return linkNode(item.href, [textNode(item.text)], item.newTab)
   return textNode(item.text, item)
 }
 
-export function paragraph(...content: InlineSeed[]): LexicalNode {
+export function linkNode(url: string, children: LexicalNode[], newTab = false): LexicalNode {
   return {
     ...elementBase,
-    type: 'paragraph',
-    textFormat: 0,
-    textStyle: '',
-    children: content.map(inlineNode),
+    type: 'link',
+    version: 3,
+    fields: { linkType: 'custom', url, newTab },
+    children,
   }
 }
 
-export function heading(tag: 'h2' | 'h3' | 'h4', text: string): LexicalNode {
-  return { ...elementBase, type: 'heading', tag, children: [textNode(text)] }
+export function lineBreakNode(): LexicalNode {
+  return { type: 'linebreak', version: 1 }
 }
 
-export function quote(text: string): LexicalNode {
-  return { ...elementBase, type: 'quote', children: [textNode(text)] }
+export function paragraphNode(children: LexicalNode[], format: ElementFormat = ''): LexicalNode {
+  return { ...elementBase, format, type: 'paragraph', textFormat: 0, textStyle: '', children }
 }
 
-export function list(kind: 'bullet' | 'number', items: InlineSeed[][]): LexicalNode {
+export function headingNode(tag: 'h2' | 'h3' | 'h4', children: LexicalNode[]): LexicalNode {
+  return { ...elementBase, type: 'heading', tag, children }
+}
+
+export function quoteNode(children: LexicalNode[]): LexicalNode {
+  return { ...elementBase, type: 'quote', children }
+}
+
+export function listNode(
+  kind: 'bullet' | 'number',
+  items: LexicalNode[][],
+  start = 1,
+): LexicalNode {
   return {
     ...elementBase,
     type: 'list',
     listType: kind,
-    start: 1,
+    start,
     tag: kind === 'bullet' ? 'ul' : 'ol',
-    children: items.map((content, index) => ({
+    children: items.map((children, index) => ({
       ...elementBase,
       type: 'listitem',
-      value: index + 1,
-      children: content.map(inlineNode),
+      value: start + index,
+      children,
     })),
   }
+}
+
+export function paragraph(...content: InlineSeed[]): LexicalNode {
+  return paragraphNode(content.map(inlineNode))
+}
+
+export function heading(tag: 'h2' | 'h3' | 'h4', text: string): LexicalNode {
+  return headingNode(tag, [textNode(text)])
+}
+
+export function quote(text: string): LexicalNode {
+  return quoteNode([textNode(text)])
+}
+
+export function list(kind: 'bullet' | 'number', items: InlineSeed[][]): LexicalNode {
+  return listNode(
+    kind,
+    items.map((content) => content.map(inlineNode)),
+  )
 }
 
 export function richText(...children: LexicalNode[]): LexicalRoot {

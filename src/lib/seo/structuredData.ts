@@ -57,3 +57,44 @@ export function buildServiceJsonLd({
     },
   }
 }
+
+export function buildBlogPostingJsonLd({
+  title,
+  description,
+  path,
+  publishedAt,
+  modifiedAt,
+  authorName,
+  image,
+  site,
+}: {
+  title: string
+  description: string
+  path: string
+  publishedAt?: string | null
+  modifiedAt?: string | null
+  authorName?: string | null
+  image?: string | null
+  site: SiteContext
+}): JsonLdValue {
+  const url = getAbsoluteUrl(path)
+  const data: Record<string, JsonLdValue> = {
+    '@context': 'https://schema.org',
+    '@type': 'BlogPosting',
+    headline: title,
+    description,
+    url,
+    mainEntityOfPage: { '@type': 'WebPage', '@id': url },
+    inLanguage: 'pl-PL',
+    publisher: {
+      '@type': 'LegalService',
+      '@id': `${getSiteUrl()}/#kancelaria`,
+      name: site.contact.officeName,
+    },
+  }
+  if (publishedAt) data.datePublished = publishedAt
+  if (modifiedAt) data.dateModified = modifiedAt
+  if (authorName) data.author = { '@type': 'Person', name: authorName }
+  if (image) data.image = image.startsWith('http') ? image : getAbsoluteUrl(image)
+  return data
+}

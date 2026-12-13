@@ -1,0 +1,60 @@
+import Image from 'next/image'
+import Link from 'next/link'
+
+import { Tag } from '@/components/ui/Tag'
+import { imageSizes } from '@/config/imageSizes'
+import { cx } from '@/lib/utils/cx'
+
+import styles from './PostCard.module.css'
+import { PostMeta } from './PostMeta'
+
+import type { PostCard as PostCardData } from '@/types/blocks'
+
+export const postCardFallbackSrc = '/brand/sygnet-kancelaria-radcy-prawnego.png'
+
+export type PostCardProps = {
+  post: PostCardData
+  headingLevel?: 'h2' | 'h3'
+  showExcerpt?: boolean
+}
+
+export function PostCard({ post, headingLevel = 'h2', showExcerpt = true }: PostCardProps) {
+  const Title = headingLevel
+
+  return (
+    <Link href={post.href} className={styles.card}>
+      {post.image ? (
+        <Image
+          src={post.image.src}
+          alt={post.image.alt}
+          width={post.image.width}
+          height={post.image.height}
+          sizes={imageSizes.card}
+          className={styles.image}
+        />
+      ) : (
+        <span className={styles.fallback}>
+          <Image
+            src={postCardFallbackSrc}
+            alt=""
+            width={250}
+            height={211}
+            className={styles.sygnet}
+          />
+        </span>
+      )}
+      <span className={styles.body}>
+        {post.category && <Tag className={styles.tag}>{post.category}</Tag>}
+        <Title className={`h4 ${styles.title}`}>{post.title}</Title>
+        {showExcerpt && <span className={cx('lineClamp3', styles.excerpt)}>{post.excerpt}</span>}
+        {showExcerpt && (
+          <PostMeta
+            publishedAt={post.publishedAt}
+            readingTime={post.readingTime}
+            className={styles.meta}
+          />
+        )}
+      </span>
+    </Link>
+  )
+}

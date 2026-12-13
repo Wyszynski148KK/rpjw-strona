@@ -7,6 +7,20 @@ export function isMedia(value: number | Media | null | undefined): value is Medi
   return typeof value === 'object' && value !== null
 }
 
+const mediaFilePathPrefix = '/api/media/file/'
+
+export function toMediaSrc(url: string): string {
+  if (url.startsWith('/')) return url
+  try {
+    const parsed = new URL(url)
+    return parsed.pathname.startsWith(mediaFilePathPrefix)
+      ? `${parsed.pathname}${parsed.search}`
+      : url
+  } catch {
+    return url
+  }
+}
+
 export function getImage(
   media: number | Media | null | undefined,
   size?: MediaSize,
@@ -17,5 +31,5 @@ export function getImage(
   const width = (variant?.url && variant.width) || media.width
   const height = (variant?.url && variant.height) || media.height
   if (!src || !width || !height) return null
-  return { src, width, height, alt: media.alt ?? '' }
+  return { src: toMediaSrc(src), width, height, alt: media.alt ?? '' }
 }

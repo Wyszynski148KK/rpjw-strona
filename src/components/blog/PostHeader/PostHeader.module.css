@@ -1,0 +1,41 @@
+.header {
+  padding: 0 0 56px;
+  background: var(--gradient-page-head), var(--color-ink);
+  color: var(--color-white);
+}
+
+.crumbs {
+  --breadcrumbs-gap: var(--space-6-5);
+}
+
+.body {
+  padding-top: 8px;
+}
+
+.text {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  max-width: 860px;
+}
+
+.tag {
+  align-self: flex-start;
+}
+
+.meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 20px;
+  color: var(--color-on-dark-soft);
+  font-size: 15px;
+}
+
+.image {
+  width: 100%;
+  height: auto;
+  margin-top: 32px;
+  border-radius: var(--radius-sm);
+  aspect-ratio: 21 / 9;
+  object-fit: cover;
+}

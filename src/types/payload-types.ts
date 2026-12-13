@@ -579,6 +579,8 @@ export interface Post {
     };
     [k: string]: unknown;
   } | null;
+  ctaHeading?: string | null;
+  ctaText?: string | null;
   meta?: {
     /**
      * Najlepiej 50–60 znaków.
@@ -626,6 +628,10 @@ export interface Post {
    * Zaznaczone = tekst zawiera fragmenty do uzupełnienia lub sprawdzenia (np. „[DO UZUPEŁNIENIA PRZEZ KLIENTA]”). Odznacz po poprawieniu treści.
    */
   needsReview?: boolean | null;
+  /**
+   * Co trzeba sprawdzić albo zdecydować przed publikacją.
+   */
+  reviewNote?: string | null;
   aiGenerated?: boolean | null;
   /**
    * Zaznacz po przeczytaniu tekstu przygotowanego z pomocą asystenta AI. Bez tego zaznaczenia tekstu z AI nie da się opublikować.
@@ -1232,7 +1238,7 @@ export interface Booking {
 export interface Redirect {
   id: number;
   /**
-   * Ścieżka zaczynająca się od „/”, bez domeny, np. /specjalizacje/antywindykacja.
+   * Ścieżka zaczynająca się od „/”, bez domeny, np. /specjalizacje/antywindykacja. Końcowy „/*” obejmuje cały katalog, np. /category/*.
    */
   from: string;
   to?: {
@@ -1761,6 +1767,8 @@ export interface PostsSelect<T extends boolean = true> {
   excerpt?: T;
   featuredImage?: T;
   content?: T;
+  ctaHeading?: T;
+  ctaText?: T;
   meta?:
     | T
     | {
@@ -1780,6 +1788,7 @@ export interface PostsSelect<T extends boolean = true> {
   readingTime?: T;
   wordCount?: T;
   needsReview?: T;
+  reviewNote?: T;
   aiGenerated?: T;
   aiVerified?: T;
   updatedAt?: T;

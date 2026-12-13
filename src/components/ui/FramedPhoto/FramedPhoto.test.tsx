@@ -6,7 +6,12 @@ describe('FramedPhoto', () => {
   it('renderuje zdjęcie z opisowym alt', () => {
     render(
       <FramedPhoto
-        image={{ src: '/brand/portret.webp', alt: 'Radca prawny Jerzy Wyszyński', width: 1040, height: 1300 }}
+        image={{
+          src: '/brand/portret.webp',
+          alt: 'Radca prawny Jerzy Wyszyński',
+          width: 1040,
+          height: 1300,
+        }}
         priority
       />,
     )

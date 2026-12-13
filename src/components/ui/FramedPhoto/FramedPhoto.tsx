@@ -33,7 +33,10 @@ export function FramedPhoto({
   className,
 }: FramedPhotoProps) {
   return (
-    <div className={cx(styles.frame, side === 'left' && styles.left, className)} aria-hidden={image ? undefined : true}>
+    <div
+      className={cx(styles.frame, side === 'left' && styles.left, className)}
+      aria-hidden={image ? undefined : true}
+    >
       {image ? (
         <Image
           src={image.src}
@@ -47,7 +50,9 @@ export function FramedPhoto({
       ) : (
         <div className={styles.placeholder}>
           <span>
-            {placeholderTitle && <strong className={styles.placeholderTitle}>{placeholderTitle}</strong>}
+            {placeholderTitle && (
+              <strong className={styles.placeholderTitle}>{placeholderTitle}</strong>
+            )}
             {placeholder}
           </span>
         </div>

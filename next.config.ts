@@ -11,6 +11,10 @@ const dirname = path.dirname(__filename)
 const nextConfig: NextConfig = {
   output: 'standalone',
   poweredByHeader: false,
+  skipTrailingSlashRedirect: true,
+  outputFileTracingIncludes: {
+    '/api/[...slug]': ['./src/payload/seed/assets/old-blog/**/*'],
+  },
   devIndicators: false,
   experimental: {
     globalNotFound: true,

@@ -13,6 +13,8 @@ export type PostSeed = {
   content: LexicalRoot
   needsReview: boolean
   meta?: { title: string }
+  ctaHeading?: string
+  ctaText?: string
 }
 
 const toComplete = '[DO UZUPEŁNIENIA]'
@@ -27,6 +29,8 @@ export const postsSeed: PostSeed[] = [
     categorySlug: 'kredyty-i-banki',
     relatedSpecializationSlugs: ['spory-z-bankami', 'spory-z-firmami-pozyczkowymi'],
     needsReview: false,
+    ctaHeading: 'Chcesz sprawdzić swoją umowę kredytu?',
+    ctaText: 'Umów konsultację online lub w kancelarii i przygotuj umowę oraz harmonogram spłat.',
     content: richText(
       heading('h2', 'Czym jest sankcja kredytu darmowego'),
       paragraph(

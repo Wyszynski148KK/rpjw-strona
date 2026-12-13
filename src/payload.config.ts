@@ -12,6 +12,7 @@ import { mediaMaxFileSize } from './payload/collections/Media'
 import { Users } from './payload/collections/Users'
 import { generateSeoEndpoint } from './payload/endpoints/generateSeo'
 import { healthEndpoint } from './payload/endpoints/health'
+import { redirectsMapEndpoint } from './payload/endpoints/redirectsMap'
 import { revalidateEndpoint } from './payload/endpoints/revalidate'
 import { seedEndpoint } from './payload/endpoints/seed'
 import { globals } from './payload/globals'
@@ -38,7 +39,13 @@ export default buildConfig({
   collections,
   globals,
   plugins,
-  endpoints: [healthEndpoint, seedEndpoint, revalidateEndpoint, generateSeoEndpoint],
+  endpoints: [
+    healthEndpoint,
+    seedEndpoint,
+    revalidateEndpoint,
+    generateSeoEndpoint,
+    redirectsMapEndpoint,
+  ],
   editor: lexicalEditor(),
   i18n: {
     supportedLanguages: { pl },

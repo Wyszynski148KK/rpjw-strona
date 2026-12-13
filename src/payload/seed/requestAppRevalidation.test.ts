@@ -38,6 +38,18 @@ describe('requestAppRevalidation', () => {
     )
   })
 
+  it('wysyła listę tagów i ścieżek w treści żądania', async () => {
+    const fetchMock = vi.fn(async () => new Response('{}', { status: 200 }))
+    vi.stubGlobal('fetch', fetchMock)
+    const targets = { tags: ['collection:posts'], paths: ['/blog'] }
+
+    expect(await requestAppRevalidation(createLogger(), targets)).toBe('revalidated')
+    expect(fetchMock).toHaveBeenCalledWith(
+      'https://test.example.pl/api/revalidate',
+      expect.objectContaining({ body: JSON.stringify(targets) }),
+    )
+  })
+
   it('nie przerywa seeda, gdy aplikacja nie odpowiada', async () => {
     vi.stubGlobal(
       'fetch',

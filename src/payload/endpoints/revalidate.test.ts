@@ -1,5 +1,5 @@
 import { getRevalidateToken, revalidateTokenHeader } from '@/lib/security/revalidateToken'
-import { revalidateAllContent } from '@/payload/hooks/revalidatePage'
+import { revalidateAllContent, revalidateTargets } from '@/payload/hooks/revalidatePage'
 
 import { isRevalidateAuthorized, revalidateEndpoint } from './revalidate'
 
@@ -7,16 +7,19 @@ import type { PayloadRequest } from 'payload'
 
 vi.mock('@/payload/hooks/revalidatePage', () => ({
   revalidateAllContent: vi.fn(),
+  revalidateTargets: vi.fn(),
 }))
 
-function request(headers: Record<string, string> = {}, user: unknown = null) {
-  return { headers: new Headers(headers), user } as unknown as PayloadRequest
+function request(headers: Record<string, string> = {}, user: unknown = null, body?: unknown) {
+  const json = body === undefined ? undefined : () => Promise.resolve(body)
+  return { headers: new Headers(headers), user, json } as unknown as PayloadRequest
 }
 
 describe('endpoint /api/revalidate', () => {
   beforeEach(() => {
     vi.stubEnv('PAYLOAD_SECRET', 'sekret-testowy')
     vi.mocked(revalidateAllContent).mockClear()
+    vi.mocked(revalidateTargets).mockClear()
   })
   afterEach(() => vi.unstubAllEnvs())
 
@@ -41,6 +44,26 @@ describe('endpoint /api/revalidate', () => {
     const response = await revalidateEndpoint.handler(request({ [revalidateTokenHeader]: token }))
     expect(response.status).toBe(200)
     expect(revalidateAllContent).toHaveBeenCalledTimes(1)
+  })
+
+  it('odświeża tylko podane tagi i ścieżki', async () => {
+    const token = getRevalidateToken() ?? ''
+    const targets = { tags: ['collection:posts', 'posts:wpis'], paths: ['/blog', '/blog/wpis'] }
+    const response = await revalidateEndpoint.handler(
+      request({ [revalidateTokenHeader]: token }, null, targets),
+    )
+    expect(response.status).toBe(200)
+    expect(revalidateTargets).toHaveBeenCalledWith(targets)
+    expect(revalidateAllContent).not.toHaveBeenCalled()
+  })
+
+  it('odrzuca nieprawidłowe tagi', async () => {
+    const token = getRevalidateToken() ?? ''
+    const response = await revalidateEndpoint.handler(
+      request({ [revalidateTokenHeader]: token }, null, { tags: ['zły tag!'] }),
+    )
+    expect(response.status).toBe(400)
+    expect(revalidateTargets).not.toHaveBeenCalled()
   })
 
   it('akceptuje zalogowanego administratora', () => {

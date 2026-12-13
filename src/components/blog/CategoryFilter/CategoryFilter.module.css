@@ -1,0 +1,23 @@
+.filter {
+  margin-bottom: 40px;
+}
+
+.list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.tag {
+  min-height: 40px;
+  padding: 8px 16px;
+  font-size: 13px;
+}
+
+.tag:hover {
+  background: var(--color-hover);
+  color: var(--color-ink);
+}

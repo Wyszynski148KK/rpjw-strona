@@ -134,6 +134,7 @@ openssl rand -hex 32
 | Zmienna                     | Wartość                                                                        |
 | --------------------------- | ------------------------------------------------------------------------------ |
 | `DOMAIN`                    | `rpjw.pl`                                                                      |
+| `OLD_DOMAIN`                | stara domena bloga `jerzywyszynski.pl` (domyślnie, gdy brak zmiennej)          |
 | `ACME_EMAIL`                | adres do powiadomień Let's Encrypt, np. `j.wyszynski@rpjw.pl`                  |
 | `IMAGE_REPO`                | `ghcr.io/wyszynski148kk/rpjw-strona`                                           |
 | `POSTGRES_PASSWORD`         | hasło superużytkownika `postgres` (losowe)                                     |
@@ -204,6 +205,12 @@ Sprawdź przed zmianą:
 
 Dopóki `@` i `www` nie wskazują na VPS, Caddy w logach zgłasza błędy wystawiania certyfikatu dla `rpjw.pl` i ponawia próby – to oczekiwane i nie wpływa na `test.rpjw.pl`.
 
+### Stara domena (`OLD_DOMAIN`, domyślnie `jerzywyszynski.pl`)
+
+Caddy przekierowuje `jerzywyszynski.pl` i `www.jerzywyszynski.pl` kodem 301 na `https://rpjw.pl` z zachowaniem ścieżki (np. `/kancelaria/` → `https://rpjw.pl/kancelaria/`). Dalej aplikacja zamienia stare ścieżki na nowe według kolekcji **Przekierowania 301** w panelu (np. `/kancelaria/` → `/o-mnie`, stary adres wpisu → `/blog/<slug>`), jednym przekierowaniem 301.
+
+Aby to działało, u rejestratora starej domeny ustaw rekordy A/AAAA dla `@` i `www` na adresy VPS (jak wyżej). Do tego czasu Caddy zgłasza w logach błędy certyfikatu dla starej domeny – to nie wpływa na `rpjw.pl`. Przekierowania starych wpisów i podstron tworzy import starych wpisów (punkt 4, „Stare wpisy z jerzywyszynski.pl”).
+
 ## 4. Pierwsze uruchomienie
 
 Na serwerze (jako `deploy`, w `/opt/rpjw`):
@@ -232,6 +239,15 @@ Seed jest idempotentny (pomija istniejące dane). Po zakończeniu seeda pamięć
 
 - `POST /api/seed` unieważnia ją sam, w tym samym procesie,
 - `pnpm seed` i obraz `tools` działają w osobnym procesie, więc po seedzie wywołują `POST <APP_INTERNAL_URL>/api/revalidate` (domyślnie `NEXT_PUBLIC_SITE_URL`) z tokenem wyliczonym z `PAYLOAD_SECRET` – dlatego w poleceniu powyżej jest `-e APP_INTERNAL_URL=http://app-prod:3000` (adres kontenera w sieci `rpjw_internal`, z pominięciem Caddy). Jeśli odświeżenie się nie uda, seed kończy się sukcesem i wypisuje ostrzeżenie – wtedy `docker compose up -d --force-recreate app-prod`.
+
+Stare wpisy z jerzywyszynski.pl (idempotentnie – od razu opublikowane z oryginalną datą; ponowne uruchomienie aktualizuje wpisy o tym samym slugu; z przekierowaniami 301 starych adresów). Treść i obrazki są w repozytorium (`src/payload/seed/data/oldPosts.json`, `src/payload/seed/assets/old-blog/`), generowane lokalnie poleceniem `pnpm old-posts:generate` z plików w `_design/stary-blog`. Wymaga wcześniejszego seeda (kategorie i specjalizacje):
+
+```bash
+curl -u <STAGING_AUTH_USER> -X POST -H "x-seed-secret: <SEED_SECRET z .env.staging>" "https://test.rpjw.pl/api/seed?target=old-posts"
+docker run --rm --network rpjw_internal --env-file .env.prod -e APP_INTERNAL_URL=http://app-prod:3000 ghcr.io/wyszynski148kk/rpjw-strona:tools pnpm seed:old-posts
+```
+
+Przekierowanie starego adresu wpisu działa dopiero po opublikowaniu wpisu (do tego czasu stary adres zwraca 404, a nie przekierowanie na nieistniejącą stronę).
 
 Sprawdzenie:
 
