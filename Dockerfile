@@ -19,7 +19,8 @@ RUN --mount=type=cache,id=pnpm-store,target=/pnpm/store \
 
 FROM base AS tools
 ENV NODE_ENV=production \
-    TZ=Europe/Warsaw
+    TZ=Europe/Warsaw \
+    MEDIA_DIR=/app/media
 COPY --from=deps /app/node_modules ./node_modules
 COPY . .
 CMD ["pnpm", "seed"]
@@ -54,12 +55,13 @@ ENV NODE_ENV=production \
     PORT=3000 \
     HOSTNAME=0.0.0.0 \
     TZ=Europe/Warsaw \
+    MEDIA_DIR=/app/media \
     APP_VERSION=${APP_VERSION}
 COPY --from=builder --chown=nextjs:nodejs /app/public ./public
 COPY --from=builder --chown=nextjs:nodejs /app/.next/standalone ./
 COPY --from=builder --chown=nextjs:nodejs /app/.next/static ./.next/static
-RUN mkdir -p /app/media /app/.next/cache \
-    && chown -R nextjs:nodejs /app/media /app/.next/cache
+RUN mkdir -p "$MEDIA_DIR" /app/.next/cache \
+    && chown -R nextjs:nodejs "$MEDIA_DIR" /app/.next/cache
 USER nextjs
 EXPOSE 3000
 HEALTHCHECK --interval=30s --timeout=10s --start-period=120s --start-interval=5s --retries=3 \

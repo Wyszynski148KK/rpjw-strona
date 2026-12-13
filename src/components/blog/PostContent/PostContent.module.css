@@ -1,5 +1,46 @@
 .content {
+  min-width: 0;
   max-width: 760px;
+  overflow-wrap: anywhere;
+  word-break: normal;
+}
+
+.content a {
+  overflow-wrap: anywhere;
+  word-break: normal;
+}
+
+.content img,
+.content video,
+.content iframe,
+.content embed,
+.content object,
+.content pre {
+  max-width: 100%;
+}
+
+.content pre {
+  overflow-x: auto;
+  overflow-wrap: normal;
+}
+
+.tableScroll {
+  max-width: 100%;
+  margin: 24px 0;
+  overflow-x: auto;
+  overflow-wrap: break-word;
+}
+
+.table {
+  min-width: 100%;
+  border-collapse: collapse;
+}
+
+.table th,
+.table td {
+  overflow-wrap: break-word;
+  text-align: left;
+  vertical-align: top;
 }
 
 .content h2,

@@ -4,6 +4,7 @@ import { internalDocToHref } from '@/components/blocks/RichText/internalDocToHre
 import { headingIdKey } from '@/lib/blog'
 
 import { ContentImage } from './ContentImage'
+import { ContentTable } from './ContentTable'
 
 import type { Media } from '@/types/payload-types'
 import type { JSXConvertersFunction } from '@payloadcms/richtext-lexical/react'
@@ -24,6 +25,9 @@ export const postConverters: JSXConvertersFunction = ({ defaultConverters }) => 
     const id = (node as { [headingIdKey]?: string })[headingIdKey]
     return <Heading id={id}>{nodesToJSX({ nodes: node.children })}</Heading>
   },
+  table: ({ node, nodesToJSX }) => (
+    <ContentTable>{nodesToJSX({ nodes: node.children })}</ContentTable>
+  ),
   upload: ({ node }) => {
     const upload = node as { value?: number | Media; fields?: { caption?: string | null } }
     return <ContentImage value={upload.value} caption={upload.fields?.caption} />

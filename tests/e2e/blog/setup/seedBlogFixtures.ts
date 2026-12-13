@@ -2,19 +2,45 @@ import { getPayload } from 'payload'
 
 import config from '@payload-config'
 
-import { heading, paragraph, richText } from '@/payload/seed/lexical'
+import { heading, paragraph, richText, table } from '@/payload/seed/lexical'
 import { requestAppRevalidation } from '@/payload/seed/requestAppRevalidation'
 import { buildSlugIndex } from '@/payload/seed/resolveLinks'
 import { findIdBySlug, seedContext } from '@/payload/seed/shared'
 
-import { fixturePosts, draftOldPostSlug, fixtureSpecializationBySlug } from './blogFixtures'
+import {
+  draftOldPostSlug,
+  fixturePosts,
+  fixtureSpecializationBySlug,
+  wideContentFixturePost,
+  wideContentLongUrl,
+  wideContentLongWord,
+} from './blogFixtures'
 
 import type { FixturePost } from './blogFixtures'
 import type { Payload } from 'payload'
 
+function wideContent() {
+  return [
+    paragraph('Pełny adres dokumentu: ', { text: wideContentLongUrl, href: wideContentLongUrl }),
+    paragraph(`Długie słowo bez spacji: ${wideContentLongWord}.`),
+    table([
+      ['Etap postępowania', 'Termin', 'Opłata', 'Podstawa prawna', 'Uwagi', 'Dokumenty'],
+      [
+        'Sprzeciw od nakazu zapłaty',
+        'dwa tygodnie od doręczenia',
+        'brak',
+        'art. 505 Kodeksu postępowania cywilnego',
+        wideContentLongUrl,
+        'odpis nakazu, pełnomocnictwo, dowody wpłat',
+      ],
+    ]),
+  ]
+}
+
 function fixtureContent(post: FixturePost) {
   return richText(
     paragraph(`Treść wpisu „${post.title}” przygotowana do testów automatycznych.`),
+    ...(post.slug === wideContentFixturePost.slug ? wideContent() : []),
     heading('h2', 'Od czego zacząć'),
     paragraph('Zbierz dokumenty i sprawdź terminy.'),
     heading('h3', 'Jakie dokumenty przygotować'),

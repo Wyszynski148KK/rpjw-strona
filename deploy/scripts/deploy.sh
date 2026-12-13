@@ -4,17 +4,22 @@ set -Eeuo pipefail
 # shellcheck source=lib.sh
 . "$(dirname "${BASH_SOURCE[0]}")/lib.sh"
 
-SCRIPT_VERSION=3
+SCRIPT_VERSION=4
 
 usage() {
   cat <<'EOF'
-Użycie: deploy.sh <prod|staging> [--rollback | --image <tag>] [--registry-user <login>] [--expect-version <n>]
+Użycie: deploy.sh <prod|staging> [--rollback | --image <tag> | --fix-media] [--registry-user <login>] [--expect-version <n>]
        deploy.sh --version
 
   deploy.sh staging                        pobiera nowy obraz, uruchamia go i sprawdza /api/health;
                                            przy błędzie wraca do poprzedniego obrazu
   deploy.sh staging --image staging-<sha>  wdraża konkretny obraz (używane przez GitHub Actions)
   deploy.sh prod --rollback                ręczny powrót do obrazu sprzed ostatniego wdrożenia
+  deploy.sh prod --fix-media               tylko korekta właściciela plików w wolumenie mediów
+                                           (np. po seedzie z obrazu narzędzi, który działa jako root)
+
+  Przed każdym uruchomieniem aplikacji właściciel plików w wolumenie mediów jest ustawiany
+  na użytkownika z obrazu aplikacji (tylko pliki z innym właścicielem).
 
   Przy wdrożeniu pobierany jest też obraz narzędzi <IMAGE_REPO>:tools-<środowisko> (pnpm seed na serwerze).
 
@@ -61,6 +66,7 @@ rollback_to_previous() {
 
   log "Przywracam poprzedni obraz $previous jako $image"
   docker tag "$previous" "$image"
+  (fix_media_permissions "$environment") || log "UWAGA: korekta uprawnień mediów nie powiodła się – kontynuuję przywracanie"
   restart_service "$service"
 
   if wait_for_healthy "$service" "$HEALTH_TIMEOUT_SECONDS"; then
@@ -81,6 +87,39 @@ backup_before_deploy() {
   dump_database "$environment" "$target_dir/$(date '+%Y-%m-%d_%H%M%S')-$environment.dump"
   find "$target_dir" -maxdepth 1 -type f -name "*-$environment.dump" -printf '%T@ %p\n' \
     | sort -rn | tail -n +6 | cut -d' ' -f2- | xargs -r rm -f
+}
+
+media_owner_info() {
+  local service="$1"
+  compose run --rm --no-deps -T --entrypoint sh "$service" \
+    -c 'printf "%s %s %s\n" "$(id -u)" "$(id -g)" "${MEDIA_DIR:-}"'
+}
+
+fix_media_permissions() {
+  local environment="$1"
+  local service uid gid media_dir changed
+  service="$(app_service "$environment")"
+
+  read -r uid gid media_dir < <(media_owner_info "$service" | tr -d '\r' | tail -n 1) || true
+  [[ "$uid" =~ ^[0-9]+$ && "$gid" =~ ^[0-9]+$ ]] || fail "Nie udało się odczytać uid/gid użytkownika z obrazu $service"
+  [[ "$media_dir" == /* ]] || fail "Obraz $service nie ma bezwzględnej ścieżki MEDIA_DIR (jest: '${media_dir}')"
+  [[ "$uid" != "0" ]] || fail "Obraz $service działa jako root – oczekiwany użytkownik aplikacji"
+
+  changed="$(compose run --rm --no-deps -T -u root --entrypoint sh "$service" \
+    -c 'set -e; mkdir -p "$1"; wrong="$(find "$1" \( ! -user "$2" -o ! -group "$3" \))"; if [ -n "$wrong" ]; then chown -R "$2:$3" "$1"; printf "%s\n" "$wrong" | wc -l; else echo 0; fi' \
+    sh "$media_dir" "$uid" "$gid" | tr -d '\r' | tail -n 1)"
+  [[ "$changed" =~ ^[0-9]+$ ]] || fail "Korekta uprawnień mediów $(media_volume "$environment") nie powiodła się"
+
+  if ((changed > 0)); then
+    log "Media $(media_volume "$environment"): zmieniono właściciela $changed plików/katalogów na $uid:$gid"
+  else
+    log "Media $(media_volume "$environment"): właściciel $uid:$gid poprawny, bez zmian"
+  fi
+
+  compose run --rm --no-deps -T --entrypoint sh "$service" \
+    -c 'probe="$1/.write-test-$$" && touch "$probe" && rm -f "$probe"' sh "$media_dir" \
+    || fail "Użytkownik aplikacji $uid:$gid nie może zapisywać w $media_dir"
+  log "Media $(media_volume "$environment"): zapis jako $uid:$gid działa ($media_dir)"
 }
 
 pull_image() {
@@ -136,6 +175,7 @@ deploy() {
   wait_for_healthy postgres 120 || fail "Baza danych nie działa"
 
   backup_before_deploy "$environment"
+  fix_media_permissions "$environment"
 
   log "Uruchamiam $service (migracje bazy wykonają się przy starcie aplikacji)"
   restart_service "$service"
@@ -178,6 +218,10 @@ main() {
         mode="rollback"
         shift
         ;;
+      --fix-media)
+        mode="fix-media"
+        shift
+        ;;
       --image)
         [[ -n "${2:-}" ]] || fail "Podaj tag obrazu po --image"
         image_tag="$2"
@@ -212,6 +256,7 @@ main() {
   case "$mode" in
     deploy) deploy "$environment" "$image_tag" ;;
     rollback) rollback_to_previous "$environment" ;;
+    fix-media) fix_media_permissions "$environment" ;;
   esac
 }
 
