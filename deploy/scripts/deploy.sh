@@ -4,7 +4,7 @@ set -Eeuo pipefail
 # shellcheck source=lib.sh
 . "$(dirname "${BASH_SOURCE[0]}")/lib.sh"
 
-SCRIPT_VERSION=2
+SCRIPT_VERSION=3
 
 usage() {
   cat <<'EOF'
@@ -15,6 +15,8 @@ Użycie: deploy.sh <prod|staging> [--rollback | --image <tag>] [--registry-user 
                                            przy błędzie wraca do poprzedniego obrazu
   deploy.sh staging --image staging-<sha>  wdraża konkretny obraz (używane przez GitHub Actions)
   deploy.sh prod --rollback                ręczny powrót do obrazu sprzed ostatniego wdrożenia
+
+  Przy wdrożeniu pobierany jest też obraz narzędzi <IMAGE_REPO>:tools-<środowisko> (pnpm seed na serwerze).
 
   --registry-user <login>   logowanie do rejestru obrazów tokenem podanym na wejściu standardowym,
                             w tymczasowej konfiguracji Dockera usuwanej po zakończeniu
@@ -102,6 +104,17 @@ pull_image() {
   log "Obraz $source oznaczony jako $image"
 }
 
+tools_image_ref() {
+  printf '%s:tools-%s' "$IMAGE_REPO" "$1"
+}
+
+pull_tools_image() {
+  local tools
+  tools="$(tools_image_ref "$1")"
+  log "Pobieram obraz narzędzi $tools (seed z serwera)"
+  docker pull "$tools" >/dev/null || log "UWAGA: nie udało się pobrać $tools – zostaje poprzednia wersja obrazu narzędzi"
+}
+
 deploy() {
   local environment="$1"
   local requested_tag="${2:-}"
@@ -117,6 +130,7 @@ deploy() {
   fi
 
   pull_image "$environment" "$requested_tag"
+  pull_tools_image "$environment"
 
   compose up -d postgres caddy
   wait_for_healthy postgres 120 || fail "Baza danych nie działa"

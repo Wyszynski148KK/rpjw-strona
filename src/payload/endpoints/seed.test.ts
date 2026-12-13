@@ -1,4 +1,4 @@
-import { revalidateAllContent } from '@/payload/hooks/revalidatePage'
+import { revalidateAllContent, revalidateTargets } from '@/payload/hooks/revalidatePage'
 import { seedOldPosts } from '@/payload/seed/oldBlog/seedOldPosts'
 
 import {
@@ -17,10 +17,13 @@ vi.mock('@/payload/seed/seed', () => ({
 
 vi.mock('@/payload/seed/oldBlog/seedOldPosts', () => ({
   seedOldPosts: vi.fn(async () => ({ oldPosts: { created: 8, skipped: 0 } })),
+  loadOldPosts: vi.fn(() => []),
+  blogRevalidationTargets: vi.fn(() => ({ tags: ['collection:posts'], paths: ['/blog'] })),
 }))
 
 vi.mock('@/payload/hooks/revalidatePage', () => ({
   revalidateAllContent: vi.fn(),
+  revalidateTargets: vi.fn(),
 }))
 
 function request(headers: Record<string, string> = {}, user: unknown = null) {
@@ -74,6 +77,7 @@ describe('endpoint /api/seed', () => {
       summary: { pages: { created: 0, skipped: 9 } },
     })
     expect(revalidateAllContent).toHaveBeenCalledTimes(1)
+    expect(revalidateTargets).not.toHaveBeenCalled()
   })
 
   it('rozpoznaje zakres seeda z parametru target', () => {
@@ -95,6 +99,10 @@ describe('endpoint /api/seed', () => {
       summary: { oldPosts: { created: 8, skipped: 0 } },
     })
     expect(seedOldPosts).toHaveBeenCalledTimes(1)
+    expect(revalidateTargets).toHaveBeenCalledWith({
+      tags: ['collection:posts'],
+      paths: ['/blog'],
+    })
   })
 
   it('odrzuca nieznany zakres seeda', async () => {

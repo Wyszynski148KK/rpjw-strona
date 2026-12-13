@@ -153,8 +153,6 @@ async function seedPosts(
       relatedSpecializations,
       featuredImage: await ensureImage(payload, record.image),
       author: authorId,
-      needsReview: record.needsReview,
-      reviewNote: record.reviewNote,
       _status: 'published' as const,
     }
     const existingId = await findIdBySlug(payload, 'posts', record.slug)
@@ -173,7 +171,7 @@ async function seedPosts(
     await payload.create({
       collection: 'posts',
       draft: false,
-      data,
+      data: { ...data, needsReview: record.needsReview, reviewNote: record.reviewNote },
       overrideAccess: true,
       context: seedContext,
     })

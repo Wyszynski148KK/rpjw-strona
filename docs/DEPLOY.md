@@ -44,13 +44,13 @@ docker build --build-arg NEXT_PUBLIC_SITE_URL=https://test.rpjw.pl --build-arg N
 docker push ghcr.io/wyszynski148kk/rpjw-strona:staging
 docker build --build-arg NEXT_PUBLIC_SITE_URL=https://rpjw.pl --build-arg NEXT_PUBLIC_SITE_ENV=production -t ghcr.io/wyszynski148kk/rpjw-strona:prod .
 docker push ghcr.io/wyszynski148kk/rpjw-strona:prod
-docker build --target tools -t ghcr.io/wyszynski148kk/rpjw-strona:tools .
-docker push ghcr.io/wyszynski148kk/rpjw-strona:tools
+docker build --target tools -t ghcr.io/wyszynski148kk/rpjw-strona:tools-prod .
+docker push ghcr.io/wyszynski148kk/rpjw-strona:tools-prod
 ```
 
 Dodatkowe argumenty builda, gdy będą znane: `NEXT_PUBLIC_CALCOM_EVENT_ONLINE`, `NEXT_PUBLIC_CALCOM_EVENT_OFFICE`.
 
-Obraz `tools` zawiera źródła i zależności (bez builda) i służy do jednorazowych zadań, których nie da się wykonać w obrazie standalone, np. `pnpm seed`.
+Obraz `tools` zawiera źródła i zależności (bez builda) i służy do jednorazowych zadań, których nie da się wykonać w obrazie standalone, np. `pnpm seed`. Po skonfigurowaniu GitHub Actions każde wdrożenie buduje go samo (`tools-staging`, `tools-prod`, z tego samego commita co aplikacja), a `deploy.sh` pobiera go na serwer – ręczny build potrzebny jest tylko przy pierwszym uruchomieniu.
 
 ## 2. Pierwsza konfiguracja serwera
 
@@ -232,22 +232,13 @@ Produkcja (endpoint seed jest tam wyłączony – używamy obrazu `tools`):
 
 ```bash
 ./scripts/deploy.sh prod
-docker run --rm --network rpjw_internal --env-file .env.prod -e APP_INTERNAL_URL=http://app-prod:3000 ghcr.io/wyszynski148kk/rpjw-strona:tools
+docker run --rm --network rpjw_internal --env-file .env.prod -e APP_INTERNAL_URL=http://app-prod:3000 -v rpjw_media-prod:/app/media ghcr.io/wyszynski148kk/rpjw-strona:tools-prod
 ```
 
 Seed jest idempotentny (pomija istniejące dane). Po zakończeniu seeda pamięć podręczna danych aplikacji jest unieważniana, więc strona główna działa od razu, bez restartu kontenera (wcześniej mogła zostać zapamiętana odpowiedź 404 sprzed seeda):
 
 - `POST /api/seed` unieważnia ją sam, w tym samym procesie,
 - `pnpm seed` i obraz `tools` działają w osobnym procesie, więc po seedzie wywołują `POST <APP_INTERNAL_URL>/api/revalidate` (domyślnie `NEXT_PUBLIC_SITE_URL`) z tokenem wyliczonym z `PAYLOAD_SECRET` – dlatego w poleceniu powyżej jest `-e APP_INTERNAL_URL=http://app-prod:3000` (adres kontenera w sieci `rpjw_internal`, z pominięciem Caddy). Jeśli odświeżenie się nie uda, seed kończy się sukcesem i wypisuje ostrzeżenie – wtedy `docker compose up -d --force-recreate app-prod`.
-
-Stare wpisy z jerzywyszynski.pl (idempotentnie – od razu opublikowane z oryginalną datą; ponowne uruchomienie aktualizuje wpisy o tym samym slugu; z przekierowaniami 301 starych adresów). Treść i obrazki są w repozytorium (`src/payload/seed/data/oldPosts.json`, `src/payload/seed/assets/old-blog/`), generowane lokalnie poleceniem `pnpm old-posts:generate` z plików w `_design/stary-blog`. Wymaga wcześniejszego seeda (kategorie i specjalizacje):
-
-```bash
-curl -u <STAGING_AUTH_USER> -X POST -H "x-seed-secret: <SEED_SECRET z .env.staging>" "https://test.rpjw.pl/api/seed?target=old-posts"
-docker run --rm --network rpjw_internal --env-file .env.prod -e APP_INTERNAL_URL=http://app-prod:3000 ghcr.io/wyszynski148kk/rpjw-strona:tools pnpm seed:old-posts
-```
-
-Przekierowanie starego adresu wpisu działa dopiero po opublikowaniu wpisu (do tego czasu stary adres zwraca 404, a nie przekierowanie na nieistniejącą stronę).
 
 Sprawdzenie:
 
@@ -258,6 +249,46 @@ curl -s https://rpjw.pl/api/health
 curl -sI https://www.rpjw.pl | grep -i location
 curl -sI https://test.rpjw.pl | grep -iE "^(HTTP|www-authenticate)"
 ```
+
+### Import starych wpisów z jerzywyszynski.pl
+
+8 wpisów ze starego bloga trafia na staging i produkcję tym samym mechanizmem co dane startowe: na stagingu endpoint `POST /api/seed?target=old-posts` chroniony `SEED_SECRET`, na produkcji (endpoint wyłączony) obraz `tools`. Treść i obrazki są w repozytorium (`src/payload/seed/data/oldPosts.json`, `src/payload/seed/assets/old-blog/`), generowane lokalnie poleceniem `pnpm old-posts:generate` z plików w `_design/stary-blog`. JSON jest wkompilowany w kod aplikacji, a obrazki dołączone do obrazu standalone przez `outputFileTracingIncludes` w `next.config.ts` (oraz do obrazu `tools` przez `COPY . .`). Wymaga wcześniejszego seeda (kategorie, specjalizacje, konto administratora jako autor).
+
+Co robi import:
+
+- wpisy od razu **opublikowane**, z oryginalną datą publikacji, śródtytułami jako H2, kategorią i powiązanymi specjalizacjami,
+- idempotentnie: wpis o istniejącym slugu jest aktualizowany (bez duplikatów); obrazek wyróżniający jest wyszukiwany w **Media** po nazwie pliku i opisie, więc nie powstaje drugi raz,
+- „Wymaga przejrzenia” i notatka do przeglądu są ustawiane tylko przy tworzeniu wpisu – ponowny import nie zmienia ich w wpisach, które już są w bazie,
+- tworzy przekierowania 301 starych adresów (pomija istniejące),
+- na końcu unieważnia pamięć podręczną bloga (lista, wpisy, kategorie, mapa strony), więc wpisy są widoczne od razu, bez restartu.
+
+Staging – na serwerze (zapytanie idzie bezpośrednio do kontenera, z pominięciem Caddy i basic auth; `SEED_SECRET` jest brany ze zmiennych kontenera, czyli z `.env.staging`):
+
+```bash
+ssh rpjw
+cd /opt/rpjw
+docker compose exec app-staging node -e 'fetch("http://127.0.0.1:3000/api/seed?target=old-posts",{method:"POST",headers:{"x-seed-secret":process.env.SEED_SECRET}}).then(async(r)=>{console.log(r.status,await r.text());process.exit(r.ok?0:1)})'
+```
+
+Oczekiwany wynik: `200 {"status":"ok","summary":{"oldPosts":{"created":8,"updated":0,"skipped":0},"redirects":{...}}}` (przy kolejnym uruchomieniu `"created":0,"updated":8`). `401` – w `.env.staging` brak `SEED_SECRET` (dopisz i `docker compose up -d app-staging`), `500` – szczegóły w `docker compose logs --tail 100 app-staging` (np. brak seeda podstawowego).
+
+Z własnego komputera to samo przez Caddy:
+
+```bash
+curl -u <STAGING_AUTH_USER> -X POST -H "x-seed-secret: <SEED_SECRET z .env.staging>" "https://test.rpjw.pl/api/seed?target=old-posts"
+```
+
+Produkcja – na serwerze (obraz `tools-prod` pobiera `deploy.sh` przy wdrożeniu produkcji; wolumen `rpjw_media-prod` jest konieczny, bo inaczej obrazki zostałyby zapisane w usuwanym kontenerze):
+
+```bash
+ssh rpjw
+cd /opt/rpjw
+docker run --rm --network rpjw_internal --env-file .env.prod -e APP_INTERNAL_URL=http://app-prod:3000 -v rpjw_media-prod:/app/media ghcr.io/wyszynski148kk/rpjw-strona:tools-prod pnpm seed:old-posts
+```
+
+Odświeżenie pamięci podręcznej odbywa się przez `POST http://app-prod:3000/api/revalidate` z listą tagów bloga; jeśli się nie uda, import kończy się sukcesem z ostrzeżeniem – wtedy `docker compose up -d --force-recreate app-prod`. Jeśli `docker run` zgłasza brak obrazu `tools-prod`, najpierw wdroż produkcję z GitHub Actions (wdrożenie pobiera obraz narzędzi).
+
+Przekierowanie starego adresu wpisu działa dopiero po opublikowaniu wpisu (do tego czasu stary adres zwraca 404, a nie przekierowanie na nieistniejącą stronę).
 
 ## 5. Wdrożenie nowej wersji
 
@@ -410,8 +441,8 @@ etap/XX ──PR──▶ develop ──(CI ✔)──▶ automatyczne wdrożeni
 | Plik                                      | Kiedy                                                           | Co robi                                                                                                                                                                                                                                                                                |
 | ----------------------------------------- | --------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `.github/workflows/ci.yml`                | każdy PR do `develop`/`main`, push na `develop`/`main`          | lint, typy, testy jednostkowe i integracyjne; build, migracje, e2e pierwszego seeda na pustej bazie (`pnpm test:e2e:seed`), seed, e2e Playwright na zbudowanej aplikacji (4 urządzenia), audyt SEO (`scripts/seo-audit.ts`, od etapu 12); przy błędzie raport Playwright jako artefakt |
-| `.github/workflows/deploy-staging.yml`    | po udanym CI dla pusha na `develop` (także ręcznie z `develop`) | build obrazu `staging-<sha>`, wysłanie do GHCR, SSH na serwer, synchronizacja plików `deploy/`, `deploy.sh staging`                                                                                                                                                                    |
-| `.github/workflows/deploy-production.yml` | tylko ręcznie (Run workflow) z gałęzi `main`                    | kontrola gałęzi, potwierdzenia „wdrazam” i udanego CI dla commita; build `prod-<sha>`, GHCR, SSH, synchronizacja plików `deploy/`, `deploy.sh prod`; jedno wdrożenie naraz                                                                                                             |
+| `.github/workflows/deploy-staging.yml`    | po udanym CI dla pusha na `develop` (także ręcznie z `develop`) | build obrazu `staging-<sha>` i obrazu narzędzi `tools-staging`, wysłanie do GHCR, SSH na serwer, synchronizacja plików `deploy/`, `deploy.sh staging`                                                                                                                                                                    |
+| `.github/workflows/deploy-production.yml` | tylko ręcznie (Run workflow) z gałęzi `main`                    | kontrola gałęzi, potwierdzenia „wdrazam” i udanego CI dla commita; build `prod-<sha>` i `tools-prod`, GHCR, SSH, synchronizacja plików `deploy/`, `deploy.sh prod`; jedno wdrożenie naraz                                                                                                             |
 | `.github/workflows/build-and-deploy.yml`  | wywoływany przez oba powyższe                                   | wspólne kroki builda i wdrożenia                                                                                                                                                                                                                                                       |
 | `.github/dependabot.yml`                  | raz w miesiącu (npm i GitHub Actions)                           | zgrupowane PR z aktualizacjami minor/patch do `develop`                                                                                                                                                                                                                                |
 
