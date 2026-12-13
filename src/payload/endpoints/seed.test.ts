@@ -31,7 +31,10 @@ function request(headers: Record<string, string> = {}, user: unknown = null) {
 }
 
 describe('endpoint /api/seed', () => {
-  afterEach(() => vi.unstubAllEnvs())
+  afterEach(() => {
+    vi.unstubAllEnvs()
+    vi.clearAllMocks()
+  })
 
   it('jest wyłączony na produkcji', async () => {
     vi.stubEnv('NEXT_PUBLIC_SITE_ENV', 'production')

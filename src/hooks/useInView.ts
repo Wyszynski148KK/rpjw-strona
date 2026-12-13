@@ -1,6 +1,6 @@
 'use client'
 
-import { useEffect, useState, useSyncExternalStore } from 'react'
+import { useEffect, useState } from 'react'
 
 import type { RefObject } from 'react'
 
@@ -11,14 +11,8 @@ type InViewOptions = {
   enabled?: boolean
 }
 
-const subscribeNever = () => () => undefined
-
-function useObserverMissing(): boolean {
-  return useSyncExternalStore(
-    subscribeNever,
-    () => typeof IntersectionObserver === 'undefined',
-    () => false,
-  )
+function isObserverAvailable(): boolean {
+  return typeof IntersectionObserver !== 'undefined'
 }
 
 export function useInView<T extends Element>(
@@ -26,11 +20,20 @@ export function useInView<T extends Element>(
   { rootMargin = '0px', threshold = 0, once = true, enabled = true }: InViewOptions = {},
 ): boolean {
   const [isInView, setIsInView] = useState(false)
-  const observerMissing = useObserverMissing()
 
   useEffect(() => {
     const target = targetRef.current
-    if (!enabled || !target || observerMissing) return
+    if (!enabled || !target) return
+
+    if (!isObserverAvailable()) {
+      let active = true
+      queueMicrotask(() => {
+        if (active) setIsInView(true)
+      })
+      return () => {
+        active = false
+      }
+    }
 
     const observer = new IntersectionObserver(
       ([entry]) => {
@@ -45,7 +48,7 @@ export function useInView<T extends Element>(
     )
     observer.observe(target)
     return () => observer.disconnect()
-  }, [enabled, observerMissing, once, rootMargin, targetRef, threshold])
+  }, [enabled, once, rootMargin, targetRef, threshold])
 
-  return isInView || (enabled && observerMissing)
+  return isInView
 }
