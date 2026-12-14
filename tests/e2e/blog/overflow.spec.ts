@@ -1,5 +1,6 @@
 import { expect, test } from '@playwright/test'
 
+import { isDesktopProject } from '../helpers/projects'
 import {
   publishedOldPostSlug,
   wideContentFixturePost,
@@ -41,7 +42,7 @@ test.describe('Wpis bez poziomego przewijania strony', () => {
   let slugs: string[] = []
 
   test.beforeAll(async ({ request }, testInfo) => {
-    test.skip(testInfo.project.name !== 'desktop-chrome', 'szerokości okna ustawiane w teście')
+    test.skip(!isDesktopProject(testInfo), 'szerokości okna ustawiane w teście')
     slugs = await publishedPostSlugs(request)
     expect(slugs).toContain(wideContentFixturePost.slug)
     expect(slugs).toContain(publishedOldPostSlug)

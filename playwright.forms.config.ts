@@ -3,6 +3,7 @@ import 'dotenv/config'
 
 import { formsE2eBaseUrl, formsE2eEnv } from './tests/e2e/forms/setup/formsDatabase'
 import { prepareFormsDatabase } from './tests/e2e/forms/setup/prepareFormsDatabase'
+import { chromiumDesktopProject, webkitProjects } from './tests/e2e/helpers/projects'
 
 prepareFormsDatabase()
 
@@ -27,7 +28,8 @@ export default defineConfig({
   },
   projects: [
     { name: 'mobile', use: { ...devices['Pixel 7'] } },
-    { name: 'desktop-chrome', use: { ...devices['Desktop Chrome'] } },
+    { name: chromiumDesktopProject, use: { ...devices['Desktop Chrome'] } },
+    ...webkitProjects,
   ],
   webServer: {
     command: `pnpm start -p ${webServerEnv.PORT}`,

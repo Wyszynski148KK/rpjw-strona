@@ -1,5 +1,8 @@
 import { expect, test } from '@playwright/test'
 
+import { waitForHydration } from '../helpers/hydration'
+import { isDesktopProject } from '../helpers/projects'
+
 import type { Locator, Page } from '@playwright/test'
 
 const viewports = [
@@ -13,6 +16,7 @@ const specializationPath = '/specjalizacje/spory-z-bankami'
 async function openPage(page: Page, path: string) {
   await page.emulateMedia({ reducedMotion: 'reduce' })
   await page.goto(path, { waitUntil: 'load' })
+  await waitForHydration(page)
   await page.evaluate(() => document.fonts.ready)
 }
 
@@ -56,8 +60,8 @@ function firstTile(page: Page, headingLevel: number): Locator {
 
 test.beforeEach(async ({}, testInfo) => {
   test.skip(
-    testInfo.project.name !== 'desktop-chrome',
-    'Szerokości 390, 820 i 1440 px ustawiamy w teście, wystarczy jeden silnik',
+    !isDesktopProject(testInfo),
+    'Szerokości 390, 820 i 1440 px ustawiamy w teście, raz na silnik przeglądarki',
   )
 })
 

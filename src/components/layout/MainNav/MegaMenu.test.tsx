@@ -24,6 +24,16 @@ function renderNav() {
 const itemLink = (name: string) => screen.getByRole('link', { name, hidden: true })
 
 describe('MegaMenu', () => {
+  it('panel jest ukryty atrybutem hidden do pierwszego otwarcia', () => {
+    const toggle = renderNav()
+    const panel = document.getElementById(toggle.getAttribute('aria-controls') ?? '')
+    expect(panel).toHaveAttribute('hidden')
+    expect(panel).toHaveAttribute('inert')
+    fireEvent.click(toggle)
+    expect(panel).not.toHaveAttribute('hidden')
+    expect(panel).not.toHaveAttribute('inert')
+  })
+
   it('przycisk przełącza menu Enterem i Spacją (natywny click) i ustawia aria-expanded', () => {
     const toggle = renderNav()
     expect(toggle).toHaveAttribute('aria-expanded', 'false')

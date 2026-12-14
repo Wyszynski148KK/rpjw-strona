@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useId, useRef, useState } from 'react'
 
 import { Icon } from '@/components/ui/Icon'
+import { useHiddenUntilOpened } from '@/hooks/useHiddenUntilOpened'
 import { cx } from '@/lib/utils/cx'
 
 import styles from './MegaMenu.module.css'
@@ -26,6 +27,7 @@ export function MegaMenu({ link, children }: MegaMenuProps) {
   const panelRef = useRef<HTMLDivElement | null>(null)
   const toggleRef = useRef<HTMLButtonElement | null>(null)
   const closeTimer = useRef<ReturnType<typeof setTimeout> | null>(null)
+  const { hidden, reveal } = useHiddenUntilOpened(panelRef)
 
   const cancelClose = useCallback(() => {
     if (closeTimer.current) clearTimeout(closeTimer.current)
@@ -34,8 +36,9 @@ export function MegaMenu({ link, children }: MegaMenuProps) {
 
   const open = useCallback(() => {
     cancelClose()
+    reveal()
     setIsOpen(true)
-  }, [cancelClose])
+  }, [cancelClose, reveal])
 
   const close = useCallback(() => {
     cancelClose()
@@ -93,7 +96,14 @@ export function MegaMenu({ link, children }: MegaMenuProps) {
           <Icon name="chevron-down" size={14} />
         </button>
       </span>
-      <div ref={panelRef} id={panelId} className={styles.mega} data-tone="dark">
+      <div
+        ref={panelRef}
+        id={panelId}
+        className={styles.mega}
+        data-tone="dark"
+        hidden={hidden}
+        inert={!isOpen}
+      >
         {children}
       </div>
     </li>

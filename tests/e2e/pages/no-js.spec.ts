@@ -22,3 +22,15 @@ test('specjalizacja bez JavaScriptu ma pełną treść i odpowiedzi FAQ w HTML',
   const answers = await page.locator('main details').allTextContents()
   expect(answers.every((answer) => answer.trim().length > 20)).toBe(true)
 })
+
+test('bez JavaScriptu menu mobilne i mega menu są ukryte atrybutem hidden', async ({ page }) => {
+  await page.goto('/')
+  const menu = page.locator('#menu-mobilne')
+  await expect(menu).toHaveAttribute('hidden', '')
+  await expect(menu).toBeHidden()
+  const megaId = await page
+    .locator('button[aria-label="Specjalizacje – pokaż listę"]')
+    .getAttribute('aria-controls')
+  expect(megaId).toBeTruthy()
+  await expect(page.locator(`[id="${megaId}"]`)).toHaveAttribute('hidden', '')
+})

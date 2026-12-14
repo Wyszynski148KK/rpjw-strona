@@ -13,6 +13,7 @@ export type MenuOrigin = {
 
 export type MobileMenuContextValue = {
   isOpen: boolean
+  isHidden: boolean
   origin: MenuOrigin | null
   burgerRef: RefObject<HTMLButtonElement | null>
   panelRef: RefObject<HTMLDivElement | null>

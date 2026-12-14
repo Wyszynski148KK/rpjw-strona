@@ -35,7 +35,7 @@ export function MobileMenuPanel({
   cta,
   contact,
 }: MobileMenuPanelProps) {
-  const { isOpen, origin, panelRef, close } = useMobileMenu()
+  const { isOpen, isHidden, origin, panelRef, close } = useMobileMenu()
   const pathname = usePathname()
 
   useFocusTrap(panelRef, isOpen, { restoreFocus: false })
@@ -75,11 +75,13 @@ export function MobileMenuPanel({
       aria-label="Menu nawigacyjne"
       data-tone="dark"
       data-state={isOpen ? 'open' : 'closed'}
+      hidden={isHidden}
+      inert={!isOpen}
       style={originStyle}
     >
       <div className={styles.top}>
         <Link href="/" className={styles.logoLink}>
-          <SiteLogo width={157} height={26} sizes="157px" className={styles.logo} />
+          <SiteLogo width={157} height={26} sizes="157px" loading="eager" className={styles.logo} />
         </Link>
         <BurgerButton variant="close" controls={mobileMenuId} onClick={close} />
       </div>
