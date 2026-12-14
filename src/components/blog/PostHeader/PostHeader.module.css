@@ -9,7 +9,7 @@
 }
 
 .body {
-  padding-top: 8px;
+  --container-pad-top: 8px;
 }
 
 .text {

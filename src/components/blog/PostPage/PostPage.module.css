@@ -1,6 +1,6 @@
 .layout {
-  padding-top: 56px;
-  padding-bottom: 72px;
+  --container-pad-top: 56px;
+  --container-pad-bottom: 72px;
 }
 
 .toc,

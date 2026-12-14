@@ -1,12 +1,14 @@
 import { expect, test } from '@playwright/test'
 
 import { expectNoAxeViolations } from '../helpers/axe'
+import { waitForHydration } from '../helpers/hydration'
 import { uniqueSearchPhrase } from './setup/blogFixtures'
 import { postTitleSelector } from './setup/selectors'
 
 test.describe('Wyszukiwarka', () => {
   test('pole na blogu filtruje listę i zapisuje frazę w adresie', async ({ page }) => {
     await page.goto('/blog')
+    await waitForHydration(page, 'input[type="search"]')
     await page.getByRole('searchbox', { name: 'Szukaj na blogu' }).fill(uniqueSearchPhrase)
     await expect(page).toHaveURL(/\/blog\?q=nakaz\+zap%C5%82aty$/)
     const titles = await page.locator(postTitleSelector).allTextContents()

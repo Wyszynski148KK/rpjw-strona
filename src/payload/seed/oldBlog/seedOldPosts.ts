@@ -1,6 +1,7 @@
 import { existsSync } from 'fs'
 import path from 'path'
 
+import { excerptWithoutContentCopy } from '@/lib/blog/excerpt'
 import { blogPath, getDocumentPath } from '@/lib/seo/paths'
 import { collectionTag, documentTag, sitemapTag } from '@/payload/hooks/revalidatePage'
 
@@ -21,7 +22,10 @@ type RedirectTarget =
   | { type: 'reference'; reference: { relationTo: 'posts'; value: number } }
 
 export function loadOldPosts(): OldPostRecord[] {
-  return parseOldPostRecords(oldPostsJson)
+  return parseOldPostRecords(oldPostsJson).map((record) => ({
+    ...record,
+    excerpt: excerptWithoutContentCopy(record.excerpt, record.content),
+  }))
 }
 
 export function oldPathToRedirectFrom(oldPath: string): string {

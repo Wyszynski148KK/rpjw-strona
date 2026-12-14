@@ -84,4 +84,24 @@ describe('PostPage', () => {
       'Jerzy Wyszyński',
     )
   })
+
+  it('pokazuje lead nad treścią, gdy nie powtarza pierwszego akapitu', () => {
+    const { container } = render(<PostPage post={post} related={[]} site={blockDataFixture.site} />)
+    expect(container.querySelector('.prose .lead')).toHaveTextContent('Zajawka wpisu.')
+  })
+
+  it('nie powtarza leadu, gdy zajawka jest kopią pierwszego akapitu', () => {
+    const opening =
+      'Dzisiaj chciałbym napisać o odrzuceniu spadku przez rodziców w imieniu dzieci i o skutkach braku tej czynności.'
+    const duplicated = {
+      ...post,
+      excerpt: opening,
+      content: richText(paragraph('Szanowni Państwo,'), paragraph(opening)),
+    }
+    const { container } = render(
+      <PostPage post={duplicated} related={[]} site={blockDataFixture.site} />,
+    )
+    expect(container.querySelector('.prose .lead')).toBeNull()
+    expect(screen.getAllByText(opening)).toHaveLength(1)
+  })
 })

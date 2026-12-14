@@ -1,3 +1,5 @@
+import { excerptWithoutContentCopy } from '@/lib/blog/excerpt'
+
 import { contentImageUrls } from './contentImages'
 import { htmlToLexical } from './htmlToLexical'
 import { legalStateReviewNote, findOldPostMapping, resolveOldSitePath } from './oldPostsMapping'
@@ -14,15 +16,6 @@ export type BuiltOldPost = {
   warnings: string[]
 }
 
-function firstParagraphText(content: OldPostRecord['content']): string {
-  const paragraph = content.root.children.find((node) => node.type === 'paragraph')
-  const children = (paragraph?.children as { text?: string }[] | undefined) ?? []
-  return children
-    .map((child) => child.text ?? '')
-    .join('')
-    .trim()
-}
-
 export function imageFileName(slug: string, imageUrl: string): string {
   const extension = imageUrl.split('?')[0]?.match(/\.(jpe?g|png|webp|avif)$/i)?.[1] ?? 'jpg'
   return `${slug}.${extension.toLowerCase().replace('jpeg', 'jpg')}`
@@ -37,8 +30,9 @@ export function buildOldPostRecord(html: string, sourceUrl: string | null): Buil
   const { warnings } = converted
   const { content, promoted } = promoteBoldHeadings(converted.content)
   if (promoted.length > 0) warnings.push(`Śródtytuły zamienione na H2: ${promoted.length}`)
-  const excerpt = parsed.excerpt || firstParagraphText(content)
+  const excerpt = excerptWithoutContentCopy(parsed.excerpt, content)
   if (!parsed.excerpt) warnings.push('Brak opisu meta – zajawka z pierwszego akapitu')
+  else if (excerpt !== parsed.excerpt) warnings.push('Opis meta powtarza treść – zajawka skrócona')
   if (excerpt.includes('[…]')) warnings.push('Zajawka z opisu meta jest ucięta („[…]”)')
   if (!parsed.imageUrl) warnings.push('Brak obrazka wyróżniającego w HTML')
 

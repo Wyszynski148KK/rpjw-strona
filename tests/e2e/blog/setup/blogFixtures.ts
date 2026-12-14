@@ -43,3 +43,24 @@ export const publishedOldPostSlug = 'jak-wykreslic-sie-z-rejestru-dluznikow'
 export const draftOldPostSlug = 'kary-pieniezne-w-zwiazku-z-covid-19'
 
 export const uniqueSearchPhrase = 'nakaz zapłaty'
+
+export const inheritanceOldPostSlug =
+  'odrzucenie-spadku-w-imieniu-dzieci-w-polskim-prawie-spadkowym-historia-doroslego-dziecka'
+
+export const postWithoutImagePath = `/blog/${newestFixturePost.slug}`
+
+export const specializationWithPostsPath = `/specjalizacje/${fixtureSpecializationBySlug['kredyty-i-banki']}`
+
+export const authorFixturePost = {
+  slug: 'wpis-testowy-ramka-autora',
+  title: 'Wpis testowy – odrzucenie spadku w imieniu dziecka',
+  categorySlug: 'rodzina-i-spadki',
+  specializationSlug: 'spadki',
+  publishedAt: '2020-05-04T09:00:00.000Z',
+  imageFile:
+    'odrzucenie-spadku-w-imieniu-dzieci-w-polskim-prawie-spadkowym-historia-doroslego-dziecka.jpg',
+  opening:
+    'Dzisiaj chciałbym napisać o odrzuceniu spadku przez rodziców w imieniu dzieci i o skutkach braku takiej czynności dla dorosłego już dziecka.',
+} as const
+
+export const authorFixturePostPath = `/blog/${authorFixturePost.slug}`
