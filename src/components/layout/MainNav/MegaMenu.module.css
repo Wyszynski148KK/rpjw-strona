@@ -60,6 +60,10 @@
   opacity: 1;
   visibility: visible;
   transform: translate(-50%, 0);
+  transition:
+    opacity var(--dur-base),
+    transform var(--dur-base),
+    visibility 0s;
 }
 
 .grid {
