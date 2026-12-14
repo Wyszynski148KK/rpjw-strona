@@ -14,6 +14,7 @@ playwright-report/
 playwright-report-seed/
 playwright-report-blog/
 blob-report/
+email-previews/
 playwright/.cache/
 
 .env

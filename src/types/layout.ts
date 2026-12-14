@@ -25,6 +25,7 @@ export type OfficeContact = {
   city: string
   secretariatHours: string | null
   meetingHours: string | null
+  replyTime: string | null
   nip: string | null
   registryNumber: string | null
 }

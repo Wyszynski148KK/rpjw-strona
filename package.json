@@ -19,8 +19,10 @@
     "test:e2e": "playwright test",
     "test:e2e:seed": "playwright test -c playwright.seed.config.ts",
     "test:e2e:blog": "playwright test -c playwright.blog.config.ts",
+    "test:e2e:forms": "playwright test -c playwright.forms.config.ts",
     "seed": "cross-env NODE_OPTIONS=--no-deprecation payload run src/payload/seed/index.ts",
     "seed:old-posts": "cross-env NODE_OPTIONS=--no-deprecation payload run src/payload/seed/oldPosts.ts",
+    "email:preview": "tsx tools/email-preview/generate.ts",
     "old-posts:generate": "tsx src/payload/seed/oldBlog/generateOldPosts.ts",
     "generate:types": "cross-env NODE_OPTIONS=--no-deprecation payload generate:types",
     "generate:importmap": "cross-env NODE_OPTIONS=--no-deprecation payload generate:importmap",
@@ -32,6 +34,7 @@
   "dependencies": {
     "@hookform/resolvers": "^7.0.13",
     "@payloadcms/db-postgres": "3.95.0",
+    "@payloadcms/email-nodemailer": "3.95.0",
     "@payloadcms/live-preview-react": "3.95.0",
     "@payloadcms/next": "3.95.0",
     "@payloadcms/plugin-redirects": "3.95.0",

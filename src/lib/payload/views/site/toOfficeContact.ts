@@ -11,6 +11,7 @@ export function toOfficeContact(settings: SiteSetting): OfficeContact {
     city: settings.address?.city ?? '',
     secretariatHours: settings.secretariatHours || null,
     meetingHours: settings.meetingHours || null,
+    replyTime: settings.replyTime || null,
     nip: settings.nip || null,
     registryNumber: settings.registryNumber || null,
   }

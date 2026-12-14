@@ -10,6 +10,7 @@ export const layoutDataFixture: LayoutData = {
     city: 'Katowice',
     secretariatHours: 'Sekretariat czynny w godz. 9:00–13:00',
     meetingHours: 'Spotkania: pon.–pt.',
+    replyTime: 'Odpowiem w ciągu jednego dnia roboczego na adres e-mail podany w formularzu.',
     nip: '1234567890',
     registryNumber: 'KT 1',
   },

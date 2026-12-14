@@ -103,6 +103,15 @@ export const SiteSettings: GlobalConfig = {
               },
             },
             {
+              name: 'replyTime',
+              label: 'Czas odpowiedzi na wiadomości',
+              type: 'text',
+              admin: {
+                description:
+                  'Pełne zdanie wysyłane w potwierdzeniu do osoby, która napisała przez formularz, np. „Odpowiem w ciągu jednego dnia roboczego na adres e-mail podany w formularzu.”.',
+              },
+            },
+            {
               type: 'row',
               fields: [
                 {

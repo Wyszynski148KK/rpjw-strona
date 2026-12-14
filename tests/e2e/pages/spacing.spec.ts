@@ -82,7 +82,7 @@ for (const viewport of viewports) {
     })
 
     test('sekcja kontakt', async ({ page }) => {
-      await openPage(page, '/kontakt')
+      await openPage(page, '/')
       const heading = page.getByRole('heading', {
         level: 2,
         name: 'Porozmawiajmy o Twojej sprawie',

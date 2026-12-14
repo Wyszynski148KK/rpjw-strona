@@ -11,9 +11,8 @@ import {
 
 import type { Page } from '@/types/payload-types'
 
-vi.mock('@/components/forms/QuickContactForm/submitQuickContact', () => ({
-  submitQuickContact: vi.fn(),
-}))
+vi.mock('@/app/(frontend)/kontakt/actions', () => ({ submitContactForm: vi.fn() }))
+vi.mock('next/navigation', () => ({ useRouter: () => ({ push: vi.fn() }) }))
 
 const basePage: Page = {
   id: 1,

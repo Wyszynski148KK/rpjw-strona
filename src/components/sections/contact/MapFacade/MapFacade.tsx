@@ -4,20 +4,23 @@ import { useEffect, useRef, useState } from 'react'
 
 import { Button } from '@/components/ui/Button'
 import { useConsent } from '@/hooks/useConsent'
+import { cx } from '@/lib/utils/cx'
 
 import styles from './MapFacade.module.css'
 import { getDirectionsUrl, getMapEmbedUrl } from './mapUrls'
 
 import type { MapSource } from './mapUrls'
 
-export type MapFacadeProps = MapSource
+export type MapFacadeProps = MapSource & {
+  tone?: 'dark' | 'light'
+}
 
 export const mapTitle = 'Mapa dojazdu do kancelarii'
 
 export const mapProviderNote =
   'Mapę dostarcza Google. Po jej wyświetleniu Google otrzyma m.in. Twój adres IP.'
 
-export function MapFacade({ embedUrl, location, address }: MapFacadeProps) {
+export function MapFacade({ embedUrl, location, address, tone = 'dark' }: MapFacadeProps) {
   const hasExternalMediaConsent = useConsent('externalMedia')
   const [isRequested, setIsRequested] = useState(false)
   const frameRef = useRef<HTMLIFrameElement>(null)
@@ -28,7 +31,7 @@ export function MapFacade({ embedUrl, location, address }: MapFacadeProps) {
   }, [isRequested])
 
   return (
-    <div className={styles.map}>
+    <div className={cx(styles.map, tone === 'light' && styles.light)}>
       {isVisible ? (
         <iframe
           ref={frameRef}
@@ -50,7 +53,7 @@ export function MapFacade({ embedUrl, location, address }: MapFacadeProps) {
       )}
       <Button
         href={getDirectionsUrl(location, address)}
-        variant="gold"
+        variant={tone === 'light' ? 'dark' : 'gold'}
         size="sm"
         className={styles.directions}
         target="_blank"

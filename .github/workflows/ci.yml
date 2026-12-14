@@ -82,6 +82,11 @@ jobs:
           --health-interval 5s
           --health-timeout 5s
           --health-retries 20
+      mailpit:
+        image: axllent/mailpit:latest
+        ports:
+          - 1025:1025
+          - 8025:8025
     env:
       DATABASE_URL: postgres://postgres:postgres@localhost:5432/rpjw_ci
       PAYLOAD_SECRET: sekret-tylko-dla-ci-nieuzywany-nigdzie-indziej
@@ -138,6 +143,12 @@ jobs:
           PGPASSWORD=postgres psql -h localhost -U postgres -c "CREATE DATABASE rpjw_ci_e2e_blog"
           pnpm test:e2e:blog
 
+      - name: E2E formularzy (osobna baza, testowe klucze Turnstile, Mailpit)
+        env:
+          E2E_FORMS_DATABASE_URL: postgres://postgres:postgres@localhost:5432/rpjw_ci_e2e_forms
+          E2E_MAILPIT_URL: http://localhost:8025
+        run: pnpm test:e2e:forms
+
       - name: Audyt SEO zbudowanej aplikacji
         if: ${{ !cancelled() && hashFiles('scripts/seo-audit.ts') != '' }}
         env:
@@ -160,6 +171,7 @@ jobs:
             playwright-report/
             playwright-report-seed/
             playwright-report-blog/
+            playwright-report-forms/
             test-results/
             seo-audit-server.log
           if-no-files-found: ignore

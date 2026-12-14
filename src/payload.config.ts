@@ -7,6 +7,7 @@ import { pl } from '@payloadcms/translations/languages/pl'
 import { buildConfig } from 'payload'
 import sharp from 'sharp'
 
+import { buildEmailAdapter } from './lib/email/emailAdapter'
 import { collections } from './payload/collections'
 import { mediaMaxFileSize } from './payload/collections/Media'
 import { Users } from './payload/collections/Users'
@@ -16,6 +17,7 @@ import { redirectsMapEndpoint } from './payload/endpoints/redirectsMap'
 import { revalidateEndpoint } from './payload/endpoints/revalidate'
 import { seedEndpoint } from './payload/endpoints/seed'
 import { globals } from './payload/globals'
+import { tasks } from './payload/jobs'
 import { migrations } from './payload/migrations'
 import { plugins } from './payload/plugins'
 
@@ -56,7 +58,9 @@ export default buildConfig({
       fileSize: mediaMaxFileSize,
     },
   },
+  email: buildEmailAdapter(),
   jobs: {
+    tasks,
     autoRun: [{ cron: '* * * * *', queue: 'default', limit: 10 }],
     shouldAutoRun: () => !isTest,
   },

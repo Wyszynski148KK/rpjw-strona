@@ -11,12 +11,14 @@ import styles from './PageView.module.css'
 import type { BlockOverrides } from '@/components/blocks/RenderBlocks'
 import type { BlockData } from '@/types/blocks'
 import type { Page } from '@/types/payload-types'
+import type { ReactNode } from 'react'
 
 export type PageViewProps = {
   page: Page
   blockData: BlockData
   overrides?: BlockOverrides
   withPhoto?: boolean
+  contactSection?: ReactNode
 }
 
 const dateFormatter = new Intl.DateTimeFormat('pl-PL', {
@@ -30,7 +32,13 @@ export function hasHeroFirst(page: Page): boolean {
   return page.layout?.[0]?.blockType === 'hero'
 }
 
-export function PageView({ page, blockData, overrides, withPhoto = false }: PageViewProps) {
+export function PageView({
+  page,
+  blockData,
+  overrides,
+  withPhoto = false,
+  contactSection,
+}: PageViewProps) {
   const showHeader = !hasHeroFirst(page)
   const header = page.pageHeader
   const lastUpdated = page.type === 'legal' ? page.legal?.lastUpdated : null
@@ -69,7 +77,7 @@ export function PageView({ page, blockData, overrides, withPhoto = false }: Page
       {page.type === 'legal' && page.legal && (
         <LegalContent legal={page.legal} site={blockData.site} />
       )}
-      {page.showContactSection && <ContactSection site={blockData.site} />}
+      {page.showContactSection && (contactSection ?? <ContactSection site={blockData.site} />)}
     </>
   )
 }

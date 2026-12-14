@@ -1,0 +1,90 @@
+.grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-9);
+  align-items: start;
+}
+
+.details {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-6);
+}
+
+.cards {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-5-5);
+}
+
+.card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  padding: 28px 26px 24px;
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-sm);
+  background: var(--color-white);
+  color: inherit;
+  text-decoration: none;
+  transition:
+    background 0.2s,
+    border-color 0.2s,
+    transform 0.2s,
+    box-shadow 0.2s;
+}
+
+.card:hover,
+.card:focus-visible {
+  border-color: var(--color-hover-line);
+  background: var(--color-hover);
+  box-shadow: var(--shadow-card-hover);
+  transform: translateY(-2px);
+}
+
+.cardLabel {
+  color: var(--color-muted);
+  font-size: 14px;
+}
+
+.cardValue {
+  font-size: 19px;
+  overflow-wrap: anywhere;
+}
+
+.cardEmail {
+  font-size: 17px;
+}
+
+.address {
+  display: grid;
+  gap: var(--space-2-5);
+  padding: var(--space-6);
+  border-radius: var(--radius-sm);
+  background: var(--color-paper);
+  font-style: normal;
+}
+
+.officeName {
+  font-size: 17px;
+}
+
+.formCard {
+  padding: var(--space-7);
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-sm);
+  background: var(--color-white);
+}
+
+@media (width >= 641px) {
+  .cards {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (width >= 1021px) {
+  .grid {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: var(--space-11);
+  }
+}
