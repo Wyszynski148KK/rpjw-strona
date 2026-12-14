@@ -2,6 +2,8 @@ import { expect, test } from '@playwright/test'
 
 import { isDesktopProject } from '../helpers/projects'
 import {
+  authorFixturePost,
+  authorFixturePostPath,
   inheritanceOldPostSlug,
   postWithoutImagePath,
   specializationWithPostsPath,
@@ -57,7 +59,11 @@ test.describe('Kafle powiązanych wpisów', () => {
       items.map((item) => {
         const card = item.getBoundingClientRect()
         const more = item.lastElementChild?.lastElementChild?.getBoundingClientRect()
-        return { top: card.top, height: card.height, moreBottomGap: card.bottom - (more?.bottom ?? 0) }
+        return {
+          top: card.top,
+          height: card.height,
+          moreBottomGap: card.bottom - (more?.bottom ?? 0),
+        }
       }),
     )
     const heights = boxes.map((box) => Math.round(box.height))
@@ -66,7 +72,11 @@ test.describe('Kafle powiązanych wpisów', () => {
     expect(Math.max(...gaps) - Math.min(...gaps)).toBeLessThanOrEqual(1)
   })
 
-  for (const path of [specializationWithPostsPath, postWithoutImagePath, `/blog/${inheritanceOldPostSlug}`]) {
+  for (const path of [
+    specializationWithPostsPath,
+    postWithoutImagePath,
+    `/blog/${inheritanceOldPostSlug}`,
+  ]) {
     test(`brak poziomego przewijania: ${path}`, async ({ page }) => {
       await page.goto(path)
       expect(await horizontalOverflow(page)).toBeLessThanOrEqual(0)
@@ -91,7 +101,10 @@ test.describe('Układ wpisu', () => {
     const firstColumnTop = Math.min(toc?.y ?? Infinity, prose?.y ?? Infinity)
     expect(firstColumnTop - ((header?.y ?? 0) + (header?.height ?? 0))).toBeGreaterThanOrEqual(55)
 
-    const cta = await page.getByRole('heading', { name: 'Umów spotkanie w tej sprawie' }).locator('xpath=..').boundingBox()
+    const cta = await page
+      .getByRole('heading', { name: 'Umów spotkanie w tej sprawie' })
+      .locator('xpath=..')
+      .boundingBox()
     const related = await page.locator('section[aria-labelledby="powiazane-wpisy"]').boundingBox()
     expect((related?.y ?? 0) - ((cta?.y ?? 0) + (cta?.height ?? 0))).toBeGreaterThanOrEqual(71)
     expect((cta?.x ?? 0) + (cta?.width ?? 0)).toBeLessThanOrEqual(
@@ -99,14 +112,30 @@ test.describe('Układ wpisu', () => {
     )
   })
 
+  test('lead wpisu testowego nie powtarza pierwszego akapitu', async ({ page }) => {
+    const response = await page.goto(authorFixturePostPath)
+    expect(response?.status(), `Wpis ${authorFixturePostPath} powinien zwracać 200`).toBe(200)
+    await expect(page.locator('.prose .lead')).toHaveCount(0)
+    await expect(page.locator('.prose').getByText(authorFixturePost.opening)).toHaveCount(1)
+  })
+
   test('ramka autora ma małe zdjęcie i szerokość kolumny treści', async ({ page }) => {
-    await page.goto(`/blog/${inheritanceOldPostSlug}`)
+    const response = await page.goto(authorFixturePostPath)
+    expect(response?.status(), `Wpis ${authorFixturePostPath} powinien zwracać 200`).toBe(200)
     const author = page.getByRole('complementary', { name: 'O autorze' })
+    await expect(
+      author,
+      'Ramka autora (<aside aria-label="O autorze">) powinna być widoczna – wpis testowy ma autora',
+    ).toBeVisible()
+    expect(await author.evaluate((element) => element.tagName)).toBe('ASIDE')
     const box = await author.boundingBox()
     const prose = await page.locator('.prose').boundingBox()
     const photo = await author.locator('[aria-hidden="true"]').first().boundingBox()
     expect(Math.round(photo?.width ?? 0)).toBeLessThanOrEqual(130)
-    expect(Math.round((photo?.height ?? 0) / (photo?.width ?? 1) * 100) / 100).toBeCloseTo(1.25, 1)
+    expect(Math.round(((photo?.height ?? 0) / (photo?.width ?? 1)) * 100) / 100).toBeCloseTo(
+      1.25,
+      1,
+    )
     expect(Math.abs((box?.width ?? 0) - (prose?.width ?? 0))).toBeLessThanOrEqual(1)
   })
 })

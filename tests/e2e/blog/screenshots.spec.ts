@@ -68,7 +68,10 @@ test.describe('Zrzuty wpisu i powiązanych wpisów', () => {
         })
         if (ending) {
           await page.screenshot({
-            path: path.join(screenshotDir, `${testInfo.project.name}-${screen.name}-${width}-koniec.png`),
+            path: path.join(
+              screenshotDir,
+              `${testInfo.project.name}-${screen.name}-${width}-koniec.png`,
+            ),
             fullPage: true,
             clip: { x: 0, y: ending.top, width, height: ending.height },
           })

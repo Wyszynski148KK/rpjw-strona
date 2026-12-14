@@ -1,3 +1,5 @@
+import path from 'node:path'
+
 import { getPayload } from 'payload'
 
 import config from '@payload-config'
@@ -8,6 +10,7 @@ import { buildSlugIndex } from '@/payload/seed/resolveLinks'
 import { findIdBySlug, seedContext } from '@/payload/seed/shared'
 
 import {
+  authorFixturePost,
   draftOldPostSlug,
   fixturePosts,
   fixtureSpecializationBySlug,
@@ -76,6 +79,75 @@ async function seedFixturePosts(payload: Payload) {
   }
 }
 
+async function findAuthorId(payload: Payload): Promise<number> {
+  const { docs } = await payload.find({
+    collection: 'users',
+    where: { role: { equals: 'admin' } },
+    limit: 1,
+    depth: 0,
+    overrideAccess: true,
+    sort: 'createdAt',
+  })
+  if (!docs[0]) {
+    throw new Error(
+      'Brak konta administratora w bazie testowej bloga – pnpm seed musi dostać SEED_ADMIN_PASSWORD',
+    )
+  }
+  return Number(docs[0].id)
+}
+
+async function seedAuthorFixturePost(payload: Payload) {
+  if (await findIdBySlug(payload, 'posts', authorFixturePost.slug)) return
+  const index = await buildSlugIndex(payload)
+  const category = index.categories.get(authorFixturePost.categorySlug)
+  const specialization = index.specializations.get(authorFixturePost.specializationSlug)
+  if (!category || !specialization)
+    throw new Error('Brak kategorii lub specjalizacji – uruchom pnpm seed')
+  const image = await payload.create({
+    collection: 'media',
+    data: { alt: authorFixturePost.title },
+    filePath: path.join(
+      process.cwd(),
+      'src',
+      'payload',
+      'seed',
+      'assets',
+      'old-blog',
+      authorFixturePost.imageFile,
+    ),
+    overrideAccess: true,
+    context: seedContext,
+  })
+  await payload.create({
+    collection: 'posts',
+    data: {
+      title: authorFixturePost.title,
+      slug: authorFixturePost.slug,
+      excerpt: authorFixturePost.opening,
+      content: richText(
+        paragraph('Szanowni Państwo,'),
+        paragraph(authorFixturePost.opening),
+        heading('h2', 'Odrzucenie spadku w imieniu dziecka'),
+        paragraph(
+          'Rodzice składają oświadczenie przed sądem lub notariuszem, po uzyskaniu zgody sądu opiekuńczego.',
+        ),
+        heading('h2', 'Skutki braku oświadczenia'),
+        paragraph(
+          'Dziecko może odpowiadać za długi spadkowe, dlatego warto sprawdzić dokumenty sprawy.',
+        ),
+      ),
+      publishedAt: authorFixturePost.publishedAt,
+      category,
+      relatedSpecializations: [specialization],
+      featuredImage: Number(image.id),
+      author: await findAuthorId(payload),
+      _status: 'published',
+    },
+    overrideAccess: true,
+    context: seedContext,
+  })
+}
+
 async function unpublishOldPost(payload: Payload) {
   const id = await findIdBySlug(payload, 'posts', draftOldPostSlug)
   if (!id) throw new Error('Brak starego wpisu – uruchom pnpm seed:old-posts')
@@ -92,6 +164,7 @@ const payload = await getPayload({ config })
 
 try {
   await seedFixturePosts(payload)
+  await seedAuthorFixturePost(payload)
   await unpublishOldPost(payload)
   await requestAppRevalidation(payload.logger)
   process.exit(0)
