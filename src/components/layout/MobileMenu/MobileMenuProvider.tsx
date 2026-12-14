@@ -4,6 +4,7 @@ import { usePathname } from 'next/navigation'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 
 import { minWidthQuery } from '@/config/breakpoints'
+import { useHiddenUntilOpened } from '@/hooks/useHiddenUntilOpened'
 import { useMediaQuery } from '@/hooks/useMediaQuery'
 import { useScrollLock } from '@/hooks/useScrollLock'
 
@@ -26,6 +27,7 @@ export function MobileMenuProvider({ children }: MobileMenuProviderProps) {
   const pathname = usePathname()
   const [lastPathname, setLastPathname] = useState(pathname)
   const isDesktop = useMediaQuery(minWidthQuery('desktopLg'))
+  const { hidden, reveal } = useHiddenUntilOpened(panelRef)
 
   if (pathname !== lastPathname) {
     setLastPathname(pathname)
@@ -41,10 +43,19 @@ export function MobileMenuProvider({ children }: MobileMenuProviderProps) {
     wasOpen.current = isOpen
   }, [isOpen])
 
+  useEffect(() => {
+    const closeRestoredPage = (event: PageTransitionEvent) => {
+      if (event.persisted) setIsOpen(false)
+    }
+    window.addEventListener('pageshow', closeRestoredPage)
+    return () => window.removeEventListener('pageshow', closeRestoredPage)
+  }, [])
+
   const open = useCallback(() => {
+    reveal()
     setOrigin(getMenuOrigin(burgerRef.current, panelRef.current))
     setIsOpen(true)
-  }, [])
+  }, [reveal])
 
   const close = useCallback(() => setIsOpen(false), [])
 
@@ -54,8 +65,8 @@ export function MobileMenuProvider({ children }: MobileMenuProviderProps) {
   }, [close, isOpen, open])
 
   const value = useMemo(
-    () => ({ isOpen, origin, burgerRef, panelRef, open, close, toggle }),
-    [close, isOpen, open, origin, toggle],
+    () => ({ isOpen, isHidden: hidden, origin, burgerRef, panelRef, open, close, toggle }),
+    [close, hidden, isOpen, open, origin, toggle],
   )
 
   return <MobileMenuContext.Provider value={value}>{children}</MobileMenuContext.Provider>

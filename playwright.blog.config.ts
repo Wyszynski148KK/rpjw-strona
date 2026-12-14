@@ -3,6 +3,7 @@ import 'dotenv/config'
 
 import { blogE2eBaseUrl, blogE2eEnv } from './tests/e2e/blog/setup/blogDatabase'
 import { prepareBlogDatabase } from './tests/e2e/blog/setup/prepareBlogDatabase'
+import { chromiumDesktopProject, webkitProjects } from './tests/e2e/helpers/projects'
 
 prepareBlogDatabase()
 
@@ -27,7 +28,8 @@ export default defineConfig({
   },
   projects: [
     { name: 'mobile', use: { ...devices['Pixel 7'] } },
-    { name: 'desktop-chrome', use: { ...devices['Desktop Chrome'] } },
+    { name: chromiumDesktopProject, use: { ...devices['Desktop Chrome'] } },
+    ...webkitProjects,
   ],
   webServer: {
     command: `pnpm start -p ${webServerEnv.PORT}`,

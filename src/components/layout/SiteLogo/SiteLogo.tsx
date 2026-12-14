@@ -9,10 +9,18 @@ export type SiteLogoProps = {
   height: number
   sizes?: string
   priority?: boolean
+  loading?: 'lazy' | 'eager'
   className?: string
 }
 
-export function SiteLogo({ width, height, sizes, priority = false, className }: SiteLogoProps) {
+export function SiteLogo({
+  width,
+  height,
+  sizes,
+  priority = false,
+  loading,
+  className,
+}: SiteLogoProps) {
   return (
     <Image
       src={siteLogoSrc}
@@ -21,6 +29,7 @@ export function SiteLogo({ width, height, sizes, priority = false, className }: 
       height={height}
       sizes={sizes}
       priority={priority}
+      loading={priority ? undefined : loading}
       className={className}
     />
   )

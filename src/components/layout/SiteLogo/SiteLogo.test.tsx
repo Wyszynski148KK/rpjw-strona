@@ -9,4 +9,10 @@ describe('SiteLogo', () => {
     expect(image).toHaveAttribute('width', '241')
     expect(image).toHaveAttribute('height', '40')
   })
+  it('domyślnie ładuje leniwie, a z loading="eager" od razu', () => {
+    const { rerender } = render(<SiteLogo width={157} height={26} />)
+    expect(screen.getByRole('img', { name: siteLogoAlt })).toHaveAttribute('loading', 'lazy')
+    rerender(<SiteLogo width={157} height={26} loading="eager" />)
+    expect(screen.getByRole('img', { name: siteLogoAlt })).toHaveAttribute('loading', 'eager')
+  })
 })

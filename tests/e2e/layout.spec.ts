@@ -1,11 +1,11 @@
 import AxeBuilder from '@axe-core/playwright'
 import { expect, test } from '@playwright/test'
 
+import { waitForHydration } from './helpers/hydration'
+import { deviceProjects, isDesktopProject } from './helpers/projects'
 import { isPendingRoute } from './helpers/routes'
 
 import type { Page } from '@playwright/test'
-
-const layoutProjects = ['mobile', 'tablet', 'desktop-chrome']
 
 const plannedRoutes = [
   /^\/$/,
@@ -52,8 +52,12 @@ async function waitForFonts(page: Page) {
 }
 
 test.beforeEach(async ({ page }, testInfo) => {
-  test.skip(!layoutProjects.includes(testInfo.project.name), 'Layout sprawdzamy na 3 urządzeniach')
+  test.skip(
+    !deviceProjects.includes(testInfo.project.name),
+    'Layout sprawdzamy na urządzeniach z listy projektów',
+  )
   await page.goto('/', { waitUntil: 'networkidle' })
+  await waitForHydration(page)
 })
 
 test.describe('Layout – wspólne elementy', () => {
@@ -114,7 +118,7 @@ test.describe('Layout – wspólne elementy', () => {
 
 test.describe('Layout – menu mobilne', () => {
   test.beforeEach(async ({}, testInfo) => {
-    test.skip(testInfo.project.name === 'desktop-chrome', 'Menu mobilne działa poniżej 1200 px')
+    test.skip(isDesktopProject(testInfo), 'Menu mobilne działa poniżej 1200 px')
   })
 
   test('otwiera się burgerem, zamyka X i Escape, fokus wraca na burger', async ({ page }) => {
@@ -165,7 +169,7 @@ test.describe('Layout – menu mobilne', () => {
 
 test.describe('Layout – mega menu', () => {
   test.beforeEach(async ({}, testInfo) => {
-    test.skip(testInfo.project.name !== 'desktop-chrome', 'Mega menu jest widoczne od 1200 px')
+    test.skip(!isDesktopProject(testInfo), 'Mega menu jest widoczne od 1200 px')
   })
 
   test('otwiera się po najechaniu i zamyka po zjechaniu kursorem', async ({ page }) => {
@@ -224,6 +228,7 @@ test.describe('Layout – przewijanie do kotwic', () => {
   const anchorId = 'kotwica-testowa'
 
   async function makePageScrollable(page: Page) {
+    await waitForHydration(page)
     await page.locator('main#tresc').evaluate((main, id) => {
       const spacerBefore = document.createElement('div')
       spacerBefore.style.height = '2000px'

@@ -1,8 +1,8 @@
 import { test } from '@playwright/test'
 
-import type { TestInfo } from '@playwright/test'
+import { deviceProjects } from './projects'
 
-export const deviceProjects = ['mobile', 'tablet', 'desktop-chrome']
+import type { TestInfo } from '@playwright/test'
 
 export const pageRoutes = [
   '/',
@@ -35,5 +35,8 @@ export function toInternalPath(href: string): string | null {
 }
 
 export function skipOutsideDeviceProjects(testInfo: TestInfo) {
-  test.skip(!deviceProjects.includes(testInfo.project.name), 'Strony sprawdzamy na 3 urządzeniach')
+  test.skip(
+    !deviceProjects.includes(testInfo.project.name),
+    'Strony sprawdzamy na urządzeniach z listy projektów',
+  )
 }

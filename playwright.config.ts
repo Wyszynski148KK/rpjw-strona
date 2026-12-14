@@ -1,5 +1,7 @@
-import { defineConfig, devices } from '@playwright/test'
+import { defineConfig } from '@playwright/test'
 import 'dotenv/config'
+
+import { chromiumProjects, webkitProjects } from './tests/e2e/helpers/projects'
 
 const baseURL = process.env.PLAYWRIGHT_BASE_URL || 'http://localhost:3000'
 const webServerCommand = process.env.E2E_SERVER === 'build' ? 'pnpm start' : 'pnpm dev'
@@ -21,12 +23,7 @@ export default defineConfig({
     locale: 'pl-PL',
     trace: 'on-first-retry',
   },
-  projects: [
-    { name: 'mobile', use: { ...devices['Pixel 7'] } },
-    { name: 'tablet', use: { ...devices['iPad (gen 7)'] } },
-    { name: 'desktop-chrome', use: { ...devices['Desktop Chrome'] } },
-    { name: 'desktop-webkit', use: { ...devices['Desktop Safari'] } },
-  ],
+  projects: [...chromiumProjects, ...webkitProjects],
   webServer: {
     command: webServerCommand,
     url: baseURL,

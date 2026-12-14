@@ -50,6 +50,27 @@ afterEach(() => {
 })
 
 describe('MobileMenu', () => {
+  it('przed pierwszym otwarciem panel jest ukryty atrybutem hidden i inert', () => {
+    const { container } = render(<MobileMenu />)
+    const panel = container.querySelector('#menu-mobilne')
+    expect(panel).toHaveAttribute('hidden')
+    expect(panel).toHaveAttribute('inert')
+    expect(panel).toHaveAttribute('data-state', 'closed')
+    const dialog = openMenu()
+    expect(dialog).not.toHaveAttribute('hidden')
+    expect(dialog).not.toHaveAttribute('inert')
+  })
+
+  it('zamyka się po powrocie na stronę z pamięci bfcache', () => {
+    render(<MobileMenu />)
+    const dialog = openMenu()
+    act(() => {
+      window.dispatchEvent(new PageTransitionEvent('pageshow', { persisted: true }))
+    })
+    expect(dialog).toHaveAttribute('data-state', 'closed')
+    expect(dialog).toHaveAttribute('inert')
+  })
+
   it('otwiera panel, ustawia aria-expanded i przenosi fokus do panelu', () => {
     render(<MobileMenu />)
     const dialog = openMenu()
