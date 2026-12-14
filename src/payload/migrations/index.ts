@@ -1,6 +1,8 @@
 import * as migration_20261208_132129_initial from './20261208_132129_initial';
 import * as migration_20261210_140348_map_embed_url from './20261210_140348_map_embed_url';
 import * as migration_20261212_172122_blog_cta_review_note from './20261212_172122_blog_cta_review_note';
+import * as migration_20261214_102207_forms_inquiry_purge from './20261214_102207_forms_inquiry_purge';
+import * as migration_20261214_112020_site_settings_reply_time from './20261214_112020_site_settings_reply_time';
 
 export const migrations = [
   {
@@ -16,6 +18,16 @@ export const migrations = [
   {
     up: migration_20261212_172122_blog_cta_review_note.up,
     down: migration_20261212_172122_blog_cta_review_note.down,
-    name: '20261212_172122_blog_cta_review_note'
+    name: '20261212_172122_blog_cta_review_note',
+  },
+  {
+    up: migration_20261214_102207_forms_inquiry_purge.up,
+    down: migration_20261214_102207_forms_inquiry_purge.down,
+    name: '20261214_102207_forms_inquiry_purge',
+  },
+  {
+    up: migration_20261214_112020_site_settings_reply_time.up,
+    down: migration_20261214_112020_site_settings_reply_time.down,
+    name: '20261214_112020_site_settings_reply_time'
   },
 ];

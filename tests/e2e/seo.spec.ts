@@ -72,6 +72,18 @@ test.describe('SEO', () => {
     expect(xml).not.toMatch(/\/(dev|admin|api|next|strona-glowna|szukaj)[/<?]/)
   })
 
+  test('/dziekujemy ma noindex i nie trafia do sitemapy', async ({ page, request }) => {
+    const response = await page.goto('/dziekujemy')
+    expect(response?.status()).toBe(200)
+    await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', /noindex/)
+    await expect(page.locator('link[rel="canonical"]')).toHaveAttribute(
+      'href',
+      `${siteUrl}/dziekujemy`,
+    )
+    const sitemap = await (await request.get('/sitemap.xml')).text()
+    expect(sitemap).not.toContain('/dziekujemy')
+  })
+
   test('/szukaj i wyniki wyszukiwania na blogu mają noindex', async ({ page }) => {
     await page.goto('/szukaj?q=spadek')
     await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', /noindex/)

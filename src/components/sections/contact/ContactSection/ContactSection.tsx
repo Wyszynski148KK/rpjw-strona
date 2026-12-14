@@ -1,8 +1,9 @@
-import { QuickContactForm } from '@/components/forms/QuickContactForm'
+import { ContactForm } from '@/components/forms/ContactForm'
 import { MapFacade } from '@/components/sections/contact/MapFacade'
 import { Icon } from '@/components/ui/Icon'
 import { Reveal } from '@/components/ui/Reveal'
 import { Section } from '@/components/ui/Section'
+import { getTurnstileSiteKey } from '@/lib/security/turnstile'
 import { formatPhone, toMailtoHref, toTelHref } from '@/lib/utils/contact'
 
 import styles from './ContactSection.module.css'
@@ -68,7 +69,7 @@ export function ContactSection({ site }: ContactSectionProps) {
           <MapFacade embedUrl={mapEmbedUrl} location={map} address={address} />
         </Reveal>
         <div className={styles.card} data-tone="light">
-          <QuickContactForm />
+          <ContactForm variant="short" turnstileSiteKey={getTurnstileSiteKey()} />
         </div>
       </div>
     </Section>

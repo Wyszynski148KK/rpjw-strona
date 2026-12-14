@@ -16,6 +16,8 @@ export const contactPath = '/kontakt'
 
 export const privacyPolicyPath = '/polityka-prywatnosci'
 
+export const thankYouPath = '/dziekujemy'
+
 export const routePrefixes = {
   pages: '',
   specializations: '/specjalizacje',

@@ -38,6 +38,16 @@
   line-height: 1.5;
 }
 
+.light {
+  margin-top: 0;
+  border-color: var(--color-line);
+  background: var(--color-paper);
+}
+
+.light .placeholder {
+  color: var(--color-muted);
+}
+
 .directions {
   position: absolute;
   right: 14px;

@@ -156,6 +156,13 @@ Wynik wpisz jako `STAGING_AUTH_HASH='$2a$14$...'` – pojedyncze cudzysłowy są
 
 Hasła używane w `DATABASE_URL` generuj przez `openssl rand -hex 32` (bez znaków wymagających kodowania w adresie URL).
 
+**Formularz kontaktowy i e-maile (etap 9).** W `.env.prod` i `.env.staging`:
+
+- `SMTP_HOST`, `SMTP_PORT` (465 = TLS), `SMTP_USER`, `SMTP_PASS` – skrzynka nadawcza w lh.pl, `MAIL_FROM` – adres nadawcy (ta sama skrzynka), `MAIL_FROM_NAME` – opcjonalnie. Bez `SMTP_HOST` i `MAIL_FROM` zapytania nadal zapisują się w panelu, ale e-maile nie są wysyłane (tylko wpis w logach).
+- `MAIL_TO` – na produkcji zostaw puste (powiadomienia idą na e-mail kancelarii z Ustawień globalnych); na stagingu wpisz adres testowy, żeby testowe zapytania nie trafiały do kancelarii. Automatyczna odpowiedź zawsze idzie na adres podany w formularzu.
+- `TURNSTILE_SITE_KEY`, `TURNSTILE_SECRET_KEY` – opcjonalne (Cloudflare Turnstile). Bez nich formularz chroni pole-pułapka, minimalny czas wypełnienia i limit `CONTACT_RATE_LIMIT_PER_HOUR` zapytań na IP (domyślnie 5/godz.). Klucze są czytane w czasie działania – po dopisaniu wystarczy `docker compose up -d app-prod`, bez przebudowy obrazu.
+- `INQUIRY_RETENTION_MONTHS` – po ilu miesiącach zapytania są automatycznie usuwane (zadanie codziennie o 3:00, domyślnie 12). Wartość musi zgadzać się z polityką prywatności.
+
 **Końce linii LF.** Pliki `.env`, `.env.prod` i `.env.staging` muszą mieć uniksowe końce linii (LF). Edytuj je na serwerze (`nano /opt/rpjw/.env`) albo w edytorze ustawionym na LF (VS Code: kliknij „CRLF” na pasku stanu i wybierz „LF”). Wbudowany edytor WinSCP może zapisać plik z końcami Windows (CRLF) – plik taki dokleja do każdej wartości niewidoczny znak `\r` – Docker zgłasza wtedy np. `invalid reference format`. Po każdej edycji z Windows na wszelki wypadek uruchom na serwerze:
 
 ```bash
