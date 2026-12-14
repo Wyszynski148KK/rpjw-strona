@@ -16,3 +16,10 @@ export {
 } from './searchParams'
 export type { RawSearchParams } from './searchParams'
 export { isPlaceholderText, listingTitle } from './listingMetadata'
+export {
+  excerptFromContent,
+  excerptMaxLength,
+  excerptWithoutContentCopy,
+  isLeadRepeatedInContent,
+  truncateExcerpt,
+} from './excerpt'

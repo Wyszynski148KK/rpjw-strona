@@ -1,4 +1,4 @@
-import { tableOfContentsHeadings, withHeadingIds } from '@/lib/blog'
+import { isLeadRepeatedInContent, tableOfContentsHeadings, withHeadingIds } from '@/lib/blog'
 import { getImage, isMedia } from '@/lib/payload/media'
 import { blogPath, getDocumentPath } from '@/lib/seo/paths'
 
@@ -12,6 +12,7 @@ import type { Specialization } from '@/types/payload-types'
 export type PostView = {
   path: string
   content: RichTextValue | null
+  lead: string | null
   headings: PostHeading[]
   category: { name: string; href: string } | null
   breadcrumbs: BreadcrumbItem[]
@@ -38,6 +39,7 @@ export function toPostView(post: PostDetail): PostView {
   return {
     path,
     content,
+    lead: post.excerpt && !isLeadRepeatedInContent(post.excerpt, content) ? post.excerpt : null,
     headings: tableOfContentsHeadings(headings),
     category,
     breadcrumbs: [

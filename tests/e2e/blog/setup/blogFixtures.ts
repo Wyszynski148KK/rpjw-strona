@@ -43,3 +43,10 @@ export const publishedOldPostSlug = 'jak-wykreslic-sie-z-rejestru-dluznikow'
 export const draftOldPostSlug = 'kary-pieniezne-w-zwiazku-z-covid-19'
 
 export const uniqueSearchPhrase = 'nakaz zapłaty'
+
+export const inheritanceOldPostSlug =
+  'odrzucenie-spadku-w-imieniu-dzieci-w-polskim-prawie-spadkowym-historia-doroslego-dziecka'
+
+export const postWithoutImagePath = `/blog/${newestFixturePost.slug}`
+
+export const specializationWithPostsPath = `/specjalizacje/${fixtureSpecializationBySlug['kredyty-i-banki']}`

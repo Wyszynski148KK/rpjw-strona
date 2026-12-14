@@ -21,7 +21,7 @@ type PageProps = {
   params: Promise<{ slug: string }>
 }
 
-const relatedPostsLimit = 4
+const relatedPostsLimit = 3
 
 const loadSpecialization = cache(async (slug: string) => {
   const draft = await isDraftRequest()

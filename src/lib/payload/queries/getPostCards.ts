@@ -23,7 +23,8 @@ export function toPostCard(doc: Post): PostCard {
   }
 }
 
-async function findPosts(where: Where, limit: number): Promise<PostCard[]> {
+async function findPostDocs(where: Where, limit: number): Promise<Post[]> {
+  if (limit <= 0) return []
   const payload = await getPayloadClient()
   const { docs } = await payload.find({
     collection: 'posts',
@@ -33,7 +34,35 @@ async function findPosts(where: Where, limit: number): Promise<PostCard[]> {
     limit,
     pagination: false,
   })
-  return docs.map(toPostCard)
+  return docs
+}
+
+async function findPosts(where: Where, limit: number): Promise<PostCard[]> {
+  return (await findPostDocs(where, limit)).map(toPostCard)
+}
+
+function categoryId(post: Post): number {
+  return typeof post.category === 'object' ? post.category.id : post.category
+}
+
+function excluding(posts: Post[], where: Where): Where {
+  if (posts.length === 0) return where
+  return { and: [{ id: { not_in: posts.map((post) => post.id) } }, where] }
+}
+
+async function findSpecializationPosts(specializationId: number, limit: number) {
+  const direct = await findPostDocs({ relatedSpecializations: { in: [specializationId] } }, limit)
+  const categoryIds = [...new Set(direct.map(categoryId))]
+  const sameCategory =
+    categoryIds.length > 0
+      ? await findPostDocs(
+          excluding(direct, { category: { in: categoryIds } }),
+          limit - direct.length,
+        )
+      : []
+  const picked = [...direct, ...sameCategory]
+  const newest = await findPostDocs(excluding(picked, {}), limit - picked.length)
+  return [...picked, ...newest].map(toPostCard)
 }
 
 export const postTags = [collectionTag('posts'), collectionTag('categories')]
@@ -44,6 +73,6 @@ export function getLatestPosts(limit: number): Promise<PostCard[]> {
 
 export function getRelatedPosts(specializationId: number, limit: number): Promise<PostCard[]> {
   return cachedQuery(['posts', 'related', String(specializationId), String(limit)], postTags, () =>
-    findPosts({ relatedSpecializations: { in: [specializationId] } }, limit),
+    findSpecializationPosts(specializationId, limit),
   )
 }

@@ -10,7 +10,7 @@
   color: var(--color-white);
 }
 
-.photo {
+.box .photo {
   --framed-photo-padding: 8px;
   --framed-photo-font-size: 10px;
   --framed-photo-title-size: 9px;

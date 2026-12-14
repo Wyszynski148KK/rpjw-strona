@@ -30,10 +30,11 @@ describe('PostCard', () => {
     expect(screen.getByText(/7 min czytania/)).toBeInTheDocument()
   })
 
-  it('w wersji skróconej ma nagłówek h3 i nie pokazuje zajawki', () => {
-    render(<PostCard post={post} headingLevel="h3" showExcerpt={false} />)
+  it('z nagłówkiem h3 nadal pokazuje zajawkę i link „Dowiedz się więcej” na dole', () => {
+    render(<PostCard post={post} headingLevel="h3" />)
     expect(screen.getByRole('heading', { level: 3 })).toBeInTheDocument()
-    expect(screen.queryByText(post.excerpt)).not.toBeInTheDocument()
+    expect(screen.getByText(post.excerpt)).toBeInTheDocument()
+    expect(screen.getByRole('link')).toHaveTextContent('Dowiedz się więcej')
   })
 
   it('bez obrazka pokazuje ozdobny sygnet ukryty przed czytnikami ekranu', () => {
