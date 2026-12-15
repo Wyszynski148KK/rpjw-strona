@@ -80,9 +80,11 @@ services:
       ACME_EMAIL: ${ACME_EMAIL:?Ustaw ACME_EMAIL w deploy/.env}
       STAGING_AUTH_USER: ${STAGING_AUTH_USER:?Ustaw STAGING_AUTH_USER w deploy/.env}
       STAGING_AUTH_HASH: ${STAGING_AUTH_HASH:?Ustaw STAGING_AUTH_HASH w deploy/.env}
+      COMING_SOON: ${COMING_SOON:-false}
       TZ: Europe/Warsaw
     volumes:
       - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - ./coming-soon:/srv/coming-soon:ro
       - caddy-data:/data
       - caddy-config:/config
     networks:

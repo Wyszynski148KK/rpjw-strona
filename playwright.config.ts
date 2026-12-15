@@ -8,7 +8,7 @@ const webServerCommand = process.env.E2E_SERVER === 'build' ? 'pnpm start' : 'pn
 
 export default defineConfig({
   testDir: './tests/e2e',
-  testIgnore: ['seed-cache.spec.ts', 'blog/**', 'forms/**'],
+  testIgnore: ['seed-cache.spec.ts', 'blog/**', 'forms/**', 'coming-soon/**'],
   snapshotPathTemplate:
     '{testDir}/__screenshots__/{testFileName}/{arg}-{projectName}-{platform}{ext}',
   fullyParallel: true,

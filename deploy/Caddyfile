@@ -22,9 +22,44 @@
 	}
 }
 
+(coming_soon) {
+	header {
+		X-Robots-Tag "noindex"
+		Cache-Control "no-store"
+		Content-Security-Policy "default-src 'none'; img-src 'self' data:; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'"
+		-Last-Modified
+		-Etag
+	}
+
+	root * /srv/coming-soon
+
+	handle /robots.txt {
+		file_server
+	}
+
+	handle /favicon.ico {
+		rewrite * /favicon.png
+		file_server
+	}
+
+	handle {
+		rewrite * /index.html
+		file_server
+	}
+}
+
 {$DOMAIN} {
 	import common
-	reverse_proxy app-prod:3000
+
+	@comingSoon expression `'{$COMING_SOON:false}' == 'true'`
+
+	handle @comingSoon {
+		import coming_soon
+	}
+
+	handle {
+		reverse_proxy app-prod:3000
+	}
 }
 
 www.{$DOMAIN} {
