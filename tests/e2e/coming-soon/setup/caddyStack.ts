@@ -52,7 +52,6 @@ function bindMount(source: string, target: string) {
 function caddyEnv(comingSoon: boolean, authHash: string): string[] {
   const env: Record<string, string> = {
     DOMAIN: testDomain,
-    OLD_DOMAIN: `old.${testDomain}`,
     ACME_EMAIL: 'e2e@example.com',
     STAGING_AUTH_USER: 'e2e',
     STAGING_AUTH_HASH: authHash,

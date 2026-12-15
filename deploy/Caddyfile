@@ -66,10 +66,6 @@ www.{$DOMAIN} {
 	redir https://{$DOMAIN}{uri} permanent
 }
 
-{$OLD_DOMAIN:jerzywyszynski.pl}, www.{$OLD_DOMAIN:jerzywyszynski.pl} {
-	redir https://{$DOMAIN}{uri} permanent
-}
-
 test.{$DOMAIN} {
 	import common
 
@@ -82,3 +78,5 @@ test.{$DOMAIN} {
 
 	reverse_proxy app-staging:3000
 }
+
+import /etc/caddy/enabled/*.caddy

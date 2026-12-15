@@ -15,6 +15,7 @@ Pliki w repozytorium:
 Dockerfile                       obraz aplikacji (Next standalone) i obraz narzędziowy (target tools)
 deploy/docker-compose.yml        usługi na serwerze
 deploy/Caddyfile                 domeny, HTTPS, basic auth stagingu, przełącznik COMING_SOON
+deploy/caddy/old-domain.caddy    blok starej domeny (włączany tylko przy niepustym OLD_DOMAIN)
 deploy/coming-soon/              statyczna strona „w przygotowaniu” dla rpjw.pl (punkt 11)
 deploy/postgres/init/            tworzenie baz i użytkowników przy pierwszym starcie Postgresa
 deploy/.env.example              zmienne dla docker compose (domena, obrazy, hasła baz, basic auth, backup)
@@ -103,12 +104,12 @@ Uwaga: porty opublikowane przez Docker (tu tylko 80 i 443 Caddy) omijają ufw. P
 
 ### 2.3. Pliki aplikacji na serwerze
 
-Ręczne kopiowanie jest potrzebne tylko raz, przy pierwszej konfiguracji serwera. Później każde wdrożenie z GitHub Actions samo synchronizuje `scripts/`, `docker-compose.yml`, `Caddyfile`, `postgres/` i `coming-soon/` (punkt 10.2) – ręczne `scp` plików `deploy/` nie jest potrzebne.
+Ręczne kopiowanie jest potrzebne tylko raz, przy pierwszej konfiguracji serwera. Później każde wdrożenie z GitHub Actions samo synchronizuje `scripts/`, `docker-compose.yml`, `Caddyfile`, `caddy/`, `postgres/` i `coming-soon/` (punkt 10.2) – ręczne `scp` plików `deploy/` nie jest potrzebne.
 
 PowerShell (z katalogu repozytorium):
 
 ```powershell
-scp -r deploy/docker-compose.yml deploy/Caddyfile deploy/postgres deploy/scripts deploy/coming-soon deploy/.env.example deploy/.env.prod.example deploy/.env.staging.example deploy@<IP>:/opt/rpjw/
+scp -r deploy/docker-compose.yml deploy/Caddyfile deploy/caddy deploy/postgres deploy/scripts deploy/coming-soon deploy/.env.example deploy/.env.prod.example deploy/.env.staging.example deploy@<IP>:/opt/rpjw/
 ```
 
 Na serwerze (jako `deploy`):
@@ -135,7 +136,7 @@ openssl rand -hex 32
 | Zmienna                     | Wartość                                                                        |
 | --------------------------- | ------------------------------------------------------------------------------ |
 | `DOMAIN`                    | `rpjw.pl`                                                                      |
-| `OLD_DOMAIN`                | stara domena bloga `jerzywyszynski.pl` (domyślnie, gdy brak zmiennej)          |
+| `OLD_DOMAIN`                | stara domena `jerzywyszynski.pl`; ustaw dopiero, gdy jej DNS wskazuje na VPS   |
 | `COMING_SOON`               | `true` = strona „w przygotowaniu” na `rpjw.pl` (punkt 11), domyślnie `false`   |
 | `ACME_EMAIL`                | adres do powiadomień Let's Encrypt, np. `j.wyszynski@rpjw.pl`                  |
 | `IMAGE_REPO`                | `ghcr.io/wyszynski148kk/rpjw-strona`                                           |
@@ -214,11 +215,23 @@ Sprawdź przed zmianą:
 
 Dopóki `@` i `www` nie wskazują na VPS, Caddy w logach zgłasza błędy wystawiania certyfikatu dla `rpjw.pl` i ponawia próby – to oczekiwane i nie wpływa na `test.rpjw.pl`.
 
-### Stara domena (`OLD_DOMAIN`, domyślnie `jerzywyszynski.pl`)
+### Stara domena (`OLD_DOMAIN`, domyślnie wyłączona)
 
 Caddy przekierowuje `jerzywyszynski.pl` i `www.jerzywyszynski.pl` kodem 301 na `https://rpjw.pl` z zachowaniem ścieżki (np. `/kancelaria/` → `https://rpjw.pl/kancelaria/`). Dalej aplikacja zamienia stare ścieżki na nowe według kolekcji **Przekierowania 301** w panelu (np. `/kancelaria/` → `/o-mnie`, stary adres wpisu → `/blog/<slug>`), jednym przekierowaniem 301.
 
-Aby to działało, u rejestratora starej domeny ustaw rekordy A/AAAA dla `@` i `www` na adresy VPS (jak wyżej). Do tego czasu Caddy zgłasza w logach błędy certyfikatu dla starej domeny – to nie wpływa na `rpjw.pl`. Przekierowania starych wpisów i podstron tworzy import starych wpisów (punkt 4, „Stare wpisy z jerzywyszynski.pl”).
+Blok starej domeny jest w osobnym pliku `deploy/caddy/old-domain.caddy` i trafia do konfiguracji Caddy **tylko wtedy, gdy `OLD_DOMAIN` w `/opt/rpjw/.env` jest niepusty**. Nie ma żadnej wartości domyślnej: przy pustym lub brakującym `OLD_DOMAIN` Caddy nie zna starej domeny i nie próbuje uzyskać dla niej certyfikatu (wcześniej robił to przez wartość domyślną `jerzywyszynski.pl` w `Caddyfile` i `docker-compose.yml`, co dawało ciągłe błędy ACME i groziło limitami Let's Encrypt także dla `rpjw.pl`).
+
+Jak to działa: `Caddyfile` importuje `/etc/caddy/enabled/*.caddy` (katalog `/opt/rpjw/caddy/enabled` zamontowany w kontenerze). `sync-files.sh` i `deploy.sh` (wersja 6) przy każdym wdrożeniu odczytują `OLD_DOMAIN` z `.env`: przy niepustej wartości kopiują szablon do `caddy/enabled/old-domain.caddy`, przy pustej usuwają ten plik; po zmianie przeładowują Caddy. Nieprawidłowa wartość (np. ze spacją albo z `https://`) przerywa wdrożenie.
+
+Włączenie przekierowań starej domeny:
+
+1. U rejestratora starej domeny ustaw rekordy A/AAAA dla `@` i `www` na adresy VPS (jak wyżej) i poczekaj, aż `dig +short jerzywyszynski.pl` zwróci adres serwera.
+2. W `/opt/rpjw/.env` ustaw `OLD_DOMAIN=jerzywyszynski.pl`.
+3. Na serwerze uruchom `./scripts/deploy.sh staging` (albo poczekaj na najbliższe wdrożenie) – Caddy dostanie nową zmienną i blok starej domeny.
+
+Wyłączenie: wyczyść `OLD_DOMAIN=` w `.env` i uruchom `./scripts/deploy.sh staging`.
+
+Przekierowania starych wpisów i podstron tworzy import starych wpisów (punkt 4, „Stare wpisy z jerzywyszynski.pl”).
 
 ## 4. Pierwsze uruchomienie
 
@@ -494,9 +507,9 @@ Push na `main` uruchamia tylko CI – produkcja nie wdraża się sama.
 
 Każde wdrożenie (staging i produkcja), tuż przed `deploy.sh`:
 
-1. pakuje z repozytorium `deploy/scripts/`, `deploy/docker-compose.yml`, `deploy/Caddyfile`, `deploy/postgres/` i `deploy/coming-soon/` (bez plików `.env*`) i przez SSH rozpakowuje je na serwerze do katalogu tymczasowego,
+1. pakuje z repozytorium `deploy/scripts/`, `deploy/docker-compose.yml`, `deploy/Caddyfile`, `deploy/caddy/`, `deploy/postgres/` i `deploy/coming-soon/` (bez plików `.env*`) i przez SSH rozpakowuje je na serwerze do katalogu tymczasowego,
 2. `sync-files.sh` instaluje je w `/opt/rpjw` (skrypty i katalogi `postgres/` z prawami 755); pliki `.env`, `.env.staging`, `.env.prod` nie są nigdy nadpisywane ani usuwane,
-3. jeśli zmienił się `Caddyfile` albo strona `coming-soon/`, przeładowuje konfigurację Caddy (`caddy reload`, bez restartu kontenera i bez restartu aplikacji); błędny `Caddyfile` przerywa wdrożenie, a Caddy działa dalej na poprzedniej konfiguracji,
+3. włącza albo usuwa blok starej domeny (`caddy/enabled/old-domain.caddy`) według `OLD_DOMAIN` w `.env`; jeśli zmienił się `Caddyfile`, ten blok albo strona `coming-soon/`, przeładowuje konfigurację Caddy (`caddy reload`, bez restartu kontenera i bez restartu aplikacji); błędny `Caddyfile` przerywa wdrożenie, a Caddy działa dalej na poprzedniej konfiguracji,
 4. wywołuje `deploy.sh` z oczekiwaną wersją skryptu (`SCRIPT_VERSION` z repozytorium); przy niezgodności wdrożenie kończy się błędem „Na serwerze jest stara wersja deploy.sh”. Po zmianie działania `deploy.sh` zwiększ `SCRIPT_VERSION`.
 
 Staging wdraża się dopiero po **udanym** CI dla danego commita na `develop`; nieudane CI zatrzymuje wdrożenie. Repozytorium jest prywatne na planie GitHub Free, więc GitHub nie zablokuje przycisku „Merge” przy czerwonym CI (brak branch protection) – **nie scalaj PR, dopóki CI nie jest zielone**.
@@ -632,5 +645,5 @@ pnpm prelaunch:check https://rpjw.pl
 ### 11.4. Testy
 
 - `pnpm test` – walidacja `deploy/coming-soon/index.html` (język, `noindex`, tytuł, linki `tel:`/`mailto:`, zgodność z danymi `SiteSettings`, brak skryptów i zasobów zewnętrznych, twarde spacje),
-- `bash tools/caddy/validate.sh` – `caddy fmt`, `caddy adapt` i `caddy validate` dla `COMING_SOON=true` i `false` (w CI zadanie „Caddyfile”),
+- `bash tools/caddy/validate.sh` – `caddy fmt`, `caddy adapt` i `caddy validate` dla `COMING_SOON=true` i `false`, każdy przy pustym `OLD_DOMAIN` (w wyniku nie może być `jerzywyszynski.pl`) i ustawionym (blok starej domeny obecny); sprawdza też bloki `rpjw.pl`, `www.rpjw.pl` i `test.rpjw.pl` z basic auth (w CI zadanie „Caddyfile”),
 - `pnpm test:e2e:coming-soon` – Caddy w Dockerze z prawdziwym `Caddyfile` w obu trybach (atrapa `app-prod`): nagłówki, `robots.txt`, `www`, staging, a w przeglądarce treść, dostępność (axe) i zrzut w Chromium oraz WebKit (desktop i iPhone 14). Wymaga działającego Dockera.

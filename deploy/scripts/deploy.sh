@@ -4,7 +4,7 @@ set -Eeuo pipefail
 # shellcheck source=lib.sh
 . "$(dirname "${BASH_SOURCE[0]}")/lib.sh"
 
-SCRIPT_VERSION=5
+SCRIPT_VERSION=6
 
 usage() {
   cat <<'EOF'
@@ -20,6 +20,9 @@ Użycie: deploy.sh <prod|staging> [--rollback | --image <tag> | --fix-media] [--
 
   Przed każdym uruchomieniem aplikacji właściciel plików w wolumenie mediów jest ustawiany
   na użytkownika z obrazu aplikacji (tylko pliki z innym właścicielem).
+
+  Blok starej domeny w Caddy (caddy/enabled/old-domain.caddy) istnieje tylko przy niepustym
+  OLD_DOMAIN w .env; przy pustym jest usuwany, a Caddy przeładowywany.
 
   Przy wdrożeniu pobierany jest też obraz narzędzi <IMAGE_REPO>:tools-<środowisko> (pnpm seed na serwerze).
 
@@ -154,6 +157,19 @@ pull_tools_image() {
   docker pull "$tools" >/dev/null || log "UWAGA: nie udało się pobrać $tools – zostaje poprzednia wersja obrazu narzędzi"
 }
 
+start_caddy() {
+  local site_changed=false caddy_before caddy_after
+  if configure_old_domain_site; then
+    site_changed=true
+  fi
+  caddy_before="$(container_id caddy)"
+  compose up -d caddy
+  caddy_after="$(container_id caddy)"
+  if [[ "$site_changed" == true && -n "$caddy_before" && "$caddy_before" == "$caddy_after" ]]; then
+    reload_caddy
+  fi
+}
+
 deploy() {
   local environment="$1"
   local requested_tag="${2:-}"
@@ -171,7 +187,8 @@ deploy() {
   pull_image "$environment" "$requested_tag"
   pull_tools_image "$environment"
 
-  compose up -d postgres caddy
+  start_caddy
+  compose up -d postgres
   wait_for_healthy postgres 120 || fail "Baza danych nie działa"
 
   backup_before_deploy "$environment"

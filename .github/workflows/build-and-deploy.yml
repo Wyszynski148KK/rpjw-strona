@@ -166,7 +166,7 @@ jobs:
           exit "\$status"
           EOF
           )"
-          tar -C deploy --exclude='.env*' -czf - scripts docker-compose.yml Caddyfile postgres coming-soon \
+          tar -C deploy --exclude='.env*' -czf - scripts docker-compose.yml Caddyfile caddy postgres coming-soon \
             | ssh -i ~/.ssh/deploy_key -o BatchMode=yes -o StrictHostKeyChecking=yes -o ServerAliveInterval=30 \
               "$SSH_USER@$SSH_HOST" "$remote_command"
 
