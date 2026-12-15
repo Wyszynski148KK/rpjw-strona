@@ -4,7 +4,7 @@ set -Eeuo pipefail
 # shellcheck source=lib.sh
 . "$(dirname "${BASH_SOURCE[0]}")/lib.sh"
 
-SCRIPT_VERSION=4
+SCRIPT_VERSION=5
 
 usage() {
   cat <<'EOF'

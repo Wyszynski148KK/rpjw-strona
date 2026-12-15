@@ -14,7 +14,8 @@ Pliki w repozytorium:
 ```
 Dockerfile                       obraz aplikacji (Next standalone) i obraz narzędziowy (target tools)
 deploy/docker-compose.yml        usługi na serwerze
-deploy/Caddyfile                 domeny, HTTPS, basic auth stagingu
+deploy/Caddyfile                 domeny, HTTPS, basic auth stagingu, przełącznik COMING_SOON
+deploy/coming-soon/              statyczna strona „w przygotowaniu” dla rpjw.pl (punkt 11)
 deploy/postgres/init/            tworzenie baz i użytkowników przy pierwszym starcie Postgresa
 deploy/.env.example              zmienne dla docker compose (domena, obrazy, hasła baz, basic auth, backup)
 deploy/.env.prod.example         zmienne aplikacji produkcyjnej
@@ -102,12 +103,12 @@ Uwaga: porty opublikowane przez Docker (tu tylko 80 i 443 Caddy) omijają ufw. P
 
 ### 2.3. Pliki aplikacji na serwerze
 
-Ręczne kopiowanie jest potrzebne tylko raz, przy pierwszej konfiguracji serwera. Później każde wdrożenie z GitHub Actions samo synchronizuje `scripts/`, `docker-compose.yml`, `Caddyfile` i `postgres/` (punkt 10.2) – ręczne `scp` plików `deploy/` nie jest potrzebne.
+Ręczne kopiowanie jest potrzebne tylko raz, przy pierwszej konfiguracji serwera. Później każde wdrożenie z GitHub Actions samo synchronizuje `scripts/`, `docker-compose.yml`, `Caddyfile`, `postgres/` i `coming-soon/` (punkt 10.2) – ręczne `scp` plików `deploy/` nie jest potrzebne.
 
 PowerShell (z katalogu repozytorium):
 
 ```powershell
-scp -r deploy/docker-compose.yml deploy/Caddyfile deploy/postgres deploy/scripts deploy/.env.example deploy/.env.prod.example deploy/.env.staging.example deploy@<IP>:/opt/rpjw/
+scp -r deploy/docker-compose.yml deploy/Caddyfile deploy/postgres deploy/scripts deploy/coming-soon deploy/.env.example deploy/.env.prod.example deploy/.env.staging.example deploy@<IP>:/opt/rpjw/
 ```
 
 Na serwerze (jako `deploy`):
@@ -135,6 +136,7 @@ openssl rand -hex 32
 | --------------------------- | ------------------------------------------------------------------------------ |
 | `DOMAIN`                    | `rpjw.pl`                                                                      |
 | `OLD_DOMAIN`                | stara domena bloga `jerzywyszynski.pl` (domyślnie, gdy brak zmiennej)          |
+| `COMING_SOON`               | `true` = strona „w przygotowaniu” na `rpjw.pl` (punkt 11), domyślnie `false`   |
 | `ACME_EMAIL`                | adres do powiadomień Let's Encrypt, np. `j.wyszynski@rpjw.pl`                  |
 | `IMAGE_REPO`                | `ghcr.io/wyszynski148kk/rpjw-strona`                                           |
 | `POSTGRES_PASSWORD`         | hasło superużytkownika `postgres` (losowe)                                     |
@@ -483,8 +485,8 @@ etap/XX ──PR──▶ develop ──(CI ✔)──▶ automatyczne wdrożeni
 | Plik                                      | Kiedy                                                           | Co robi                                                                                                                                                                                                                                                                                |
 | ----------------------------------------- | --------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `.github/workflows/ci.yml`                | każdy PR do `develop`/`main`, push na `develop`/`main`          | lint, typy, testy jednostkowe i integracyjne; build, migracje, e2e pierwszego seeda na pustej bazie (`pnpm test:e2e:seed`), seed, e2e Playwright na zbudowanej aplikacji (4 urządzenia), audyt SEO (`scripts/seo-audit.ts`, od etapu 12); przy błędzie raport Playwright jako artefakt |
-| `.github/workflows/deploy-staging.yml`    | po udanym CI dla pusha na `develop` (także ręcznie z `develop`) | build obrazu `staging-<sha>` i obrazu narzędzi `tools-staging`, wysłanie do GHCR, SSH na serwer, synchronizacja plików `deploy/`, `deploy.sh staging`                                                                                                                                                                    |
-| `.github/workflows/deploy-production.yml` | tylko ręcznie (Run workflow) z gałęzi `main`                    | kontrola gałęzi, potwierdzenia „wdrazam” i udanego CI dla commita; build `prod-<sha>` i `tools-prod`, GHCR, SSH, synchronizacja plików `deploy/`, `deploy.sh prod`; jedno wdrożenie naraz                                                                                                             |
+| `.github/workflows/deploy-staging.yml`    | po udanym CI dla pusha na `develop` (także ręcznie z `develop`) | build obrazu `staging-<sha>` i obrazu narzędzi `tools-staging`, wysłanie do GHCR, SSH na serwer, synchronizacja plików `deploy/`, `deploy.sh staging`                                                                                                                                  |
+| `.github/workflows/deploy-production.yml` | tylko ręcznie (Run workflow) z gałęzi `main`                    | kontrola gałęzi, potwierdzenia „wdrazam” i udanego CI dla commita; build `prod-<sha>` i `tools-prod`, GHCR, SSH, synchronizacja plików `deploy/`, `deploy.sh prod`; jedno wdrożenie naraz                                                                                              |
 | `.github/workflows/build-and-deploy.yml`  | wywoływany przez oba powyższe                                   | wspólne kroki builda i wdrożenia                                                                                                                                                                                                                                                       |
 | `.github/dependabot.yml`                  | raz w miesiącu (npm i GitHub Actions)                           | zgrupowane PR z aktualizacjami minor/patch do `develop`                                                                                                                                                                                                                                |
 
@@ -492,9 +494,9 @@ Push na `main` uruchamia tylko CI – produkcja nie wdraża się sama.
 
 Każde wdrożenie (staging i produkcja), tuż przed `deploy.sh`:
 
-1. pakuje z repozytorium `deploy/scripts/`, `deploy/docker-compose.yml`, `deploy/Caddyfile` i `deploy/postgres/` (bez plików `.env*`) i przez SSH rozpakowuje je na serwerze do katalogu tymczasowego,
+1. pakuje z repozytorium `deploy/scripts/`, `deploy/docker-compose.yml`, `deploy/Caddyfile`, `deploy/postgres/` i `deploy/coming-soon/` (bez plików `.env*`) i przez SSH rozpakowuje je na serwerze do katalogu tymczasowego,
 2. `sync-files.sh` instaluje je w `/opt/rpjw` (skrypty i katalogi `postgres/` z prawami 755); pliki `.env`, `.env.staging`, `.env.prod` nie są nigdy nadpisywane ani usuwane,
-3. jeśli `Caddyfile` się zmienił, przeładowuje konfigurację Caddy (`caddy reload`, bez restartu kontenera); błędny `Caddyfile` przerywa wdrożenie, a Caddy działa dalej na poprzedniej konfiguracji,
+3. jeśli zmienił się `Caddyfile` albo strona `coming-soon/`, przeładowuje konfigurację Caddy (`caddy reload`, bez restartu kontenera i bez restartu aplikacji); błędny `Caddyfile` przerywa wdrożenie, a Caddy działa dalej na poprzedniej konfiguracji,
 4. wywołuje `deploy.sh` z oczekiwaną wersją skryptu (`SCRIPT_VERSION` z repozytorium); przy niezgodności wdrożenie kończy się błędem „Na serwerze jest stara wersja deploy.sh”. Po zmianie działania `deploy.sh` zwiększ `SCRIPT_VERSION`.
 
 Staging wdraża się dopiero po **udanym** CI dla danego commita na `develop`; nieudane CI zatrzymuje wdrożenie. Repozytorium jest prywatne na planie GitHub Free, więc GitHub nie zablokuje przycisku „Merge” przy czerwonym CI (brak branch protection) – **nie scalaj PR, dopóki CI nie jest zielone**.
@@ -568,3 +570,67 @@ Wycofanie: na serwerze `./scripts/deploy.sh prod --rollback` (poprzedni obraz) a
 ### 10.7. Dependabot
 
 PR z aktualizacjami trafiają do `develop` raz w miesiącu (npm i GitHub Actions), najwyżej 3 otwarte naraz dla każdego z nich. Zależności są zgrupowane (Payload, Next/React, testy, lint, pozostałe minor/patch). Aktualizacje major są pomijane – robimy je świadomie, ręcznie, po lekturze changelogu; `@types/node` zostaje na 22.x (zgodnie z Node 22 w obrazie). Scalaj po zielonym CI.
+
+## 11. Strona „w przygotowaniu” (COMING_SOON)
+
+Do startu produkcji domena `rpjw.pl` pokazuje statyczną stronę „w przygotowaniu” z danymi kontaktowymi kancelarii (adres, telefon, e-mail, godziny sekretariatu, link „Wyznacz trasę”). Strona leży w `deploy/coming-soon/` (`index.html` bez JavaScriptu, cookies i zasobów zewnętrznych, logo wbudowane w plik, `favicon.png`, `robots.txt`), a na serwerze w `/opt/rpjw/coming-soon`, zamontowanym w kontenerze Caddy tylko do odczytu jako `/srv/coming-soon`.
+
+Gdy `COMING_SOON=true`, Caddy dla `rpjw.pl`:
+
+- na każdą ścieżkę odpowiada tą stroną ze statusem 200 (aplikacja `app-prod` nie dostaje żadnych zapytań, panel `/admin` produkcji jest niedostępny z zewnątrz),
+- dodaje nagłówki `X-Robots-Tag: noindex` i `Cache-Control: no-store` (strona ma też `<meta name="robots" content="noindex">`),
+- pod `/robots.txt` zwraca `Allow: /` – Google musi móc pobrać stronę, żeby zobaczyć `noindex`,
+- pod `/favicon.ico` zwraca sygnet.
+
+`www.rpjw.pl` przekierowuje 301 na `https://rpjw.pl` w obu trybach, `test.rpjw.pl` (staging z basic auth) działa bez zmian. Gdy `COMING_SOON=false` (domyślnie, także przy braku zmiennej), `rpjw.pl` kieruje do aplikacji jak wcześniej.
+
+Dane kontaktowe na stronie są wpisane na stałe (strona jest statyczna) i odpowiadają danym startowym `SiteSettings` – test `tests/deploy/comingSoon.test.ts` pilnuje zgodności. Po zmianie adresu, telefonu, e-maila albo godzin sekretariatu popraw też `deploy/coming-soon/index.html`.
+
+### 11.1. Włączenie
+
+Na serwerze:
+
+```bash
+cd /opt/rpjw
+grep -q '^COMING_SOON=' .env && sed -i 's/^COMING_SOON=.*/COMING_SOON=true/' .env || echo 'COMING_SOON=true' >> .env
+docker compose up -d caddy
+```
+
+`docker compose up -d caddy` odtwarza tylko kontener Caddy (nowa wartość zmiennej); aplikacje i baza działają dalej. Wartość musi być dokładnie `true` – każda inna oznacza tryb normalny.
+
+### 11.2. Wyłączenie (start produkcji)
+
+```bash
+cd /opt/rpjw
+sed -i 's/^COMING_SOON=.*/COMING_SOON=false/' .env
+docker compose up -d caddy
+```
+
+Przed wyłączeniem produkcja musi mieć dane (`promote-staging.sh`) i działający kontener `app-prod` (`docker compose ps app-prod` – stan `healthy`).
+
+### 11.3. Sprawdzenie
+
+Z dowolnego komputera (PowerShell: `curl.exe` zamiast `curl`):
+
+```bash
+curl -I https://rpjw.pl
+curl -I https://rpjw.pl/dowolna-sciezka
+curl https://rpjw.pl/robots.txt
+curl -I https://www.rpjw.pl
+```
+
+- tryb włączony: `HTTP/2 200`, `x-robots-tag: noindex`, `cache-control: no-store` na każdej ścieżce; `robots.txt` zawiera `Allow: /`,
+- tryb wyłączony: brak nagłówka `x-robots-tag`, odpowiada aplikacja (np. `curl https://rpjw.pl/api/health`),
+- `www` w obu trybach: `HTTP/2 301` z `location: https://rpjw.pl/`.
+
+Przed startem i po nim uruchom z komputera z repozytorium kontrolę, która kończy się błędem, gdy strona ma `X-Robots-Tag: noindex` albo `meta robots noindex` (przypomnienie o wyłączeniu `COMING_SOON`):
+
+```powershell
+pnpm prelaunch:check https://rpjw.pl
+```
+
+### 11.4. Testy
+
+- `pnpm test` – walidacja `deploy/coming-soon/index.html` (język, `noindex`, tytuł, linki `tel:`/`mailto:`, zgodność z danymi `SiteSettings`, brak skryptów i zasobów zewnętrznych, twarde spacje),
+- `bash tools/caddy/validate.sh` – `caddy fmt`, `caddy adapt` i `caddy validate` dla `COMING_SOON=true` i `false` (w CI zadanie „Caddyfile”),
+- `pnpm test:e2e:coming-soon` – Caddy w Dockerze z prawdziwym `Caddyfile` w obu trybach (atrapa `app-prod`): nagłówki, `robots.txt`, `www`, staging, a w przeglądarce treść, dostępność (axe) i zrzut w Chromium oraz WebKit (desktop i iPhone 14). Wymaga działającego Dockera.

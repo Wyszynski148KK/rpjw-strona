@@ -10,8 +10,10 @@ usage() {
 Użycie: sync-files.sh <katalog docelowy>
 
 Instaluje w katalogu docelowym (na serwerze /opt/rpjw) pliki z rozpakowanej paczki deploy/:
-scripts/, docker-compose.yml, Caddyfile i postgres/. Pliki .env* nie są kopiowane ani usuwane.
-Po zmianie Caddyfile przeładowuje konfigurację działającego kontenera caddy (bez restartu).
+scripts/, docker-compose.yml, Caddyfile, postgres/ i coming-soon/ (strona „w przygotowaniu”).
+Pliki .env* nie są kopiowane ani usuwane.
+Po zmianie Caddyfile lub coming-soon/ przeładowuje konfigurację działającego kontenera caddy
+(bez restartu aplikacji).
 Uruchamiane przez GitHub Actions przed deploy.sh.
 EOF
 }
@@ -51,6 +53,22 @@ install_caddyfile() {
   return 0
 }
 
+sync_coming_soon() {
+  local source="$SOURCE_DIR/coming-soon"
+  local target="$TARGET_DIR/coming-soon"
+  local target_file relative
+  if [[ -d "$target" ]] && diff -rq "$source" "$target" >/dev/null 2>&1; then
+    return 1
+  fi
+  mkdir -p "$target"
+  install_tree coming-soon
+  while IFS= read -r -d '' target_file; do
+    relative="${target_file#"$target/"}"
+    [[ -e "$source/$relative" ]] || rm -f "$target_file"
+  done < <(find "$target" -type f -print0)
+  return 0
+}
+
 reload_caddy() {
   DEPLOY_DIR="$TARGET_DIR"
   if [[ -z "$(container_id caddy)" ]]; then
@@ -58,7 +76,7 @@ reload_caddy() {
     return 0
   fi
   check_env_files
-  log "Caddyfile zmieniony – przeładowuję konfigurację Caddy"
+  log "Przeładowuję konfigurację Caddy"
   compose exec -T caddy caddy reload --config /etc/caddy/Caddyfile \
     || fail "Caddy odrzucił nowy Caddyfile – nadal działa poprzednia konfiguracja. Popraw deploy/Caddyfile i wdróż ponownie."
   log "Konfiguracja Caddy przeładowana"
@@ -74,7 +92,7 @@ main() {
   [[ "$TARGET_DIR" != "$SOURCE_DIR" ]] || fail "Katalog docelowy nie może być katalogiem paczki"
 
   local required
-  for required in scripts/deploy.sh scripts/lib.sh docker-compose.yml Caddyfile postgres/init; do
+  for required in scripts/deploy.sh scripts/lib.sh docker-compose.yml Caddyfile postgres/init coming-soon/index.html; do
     [[ -e "$SOURCE_DIR/$required" ]] || fail "W paczce brakuje $required"
   done
 
@@ -83,10 +101,20 @@ main() {
   install_file "$SOURCE_DIR/docker-compose.yml" "$TARGET_DIR/docker-compose.yml" 644
   log "Zsynchronizowano scripts/, postgres/ i docker-compose.yml w $TARGET_DIR (wersja deploy.sh: $("$TARGET_DIR/scripts/deploy.sh" --version))"
 
+  local caddy_changed=false
   if install_caddyfile; then
+    caddy_changed=true
+    log "Caddyfile zmieniony"
+  fi
+  if sync_coming_soon; then
+    caddy_changed=true
+    log "Strona w przygotowaniu (coming-soon/) zmieniona"
+  fi
+
+  if [[ "$caddy_changed" == true ]]; then
     reload_caddy
   else
-    log "Caddyfile bez zmian"
+    log "Caddyfile i coming-soon/ bez zmian"
   fi
 }
 

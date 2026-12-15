@@ -64,6 +64,16 @@ jobs:
       - name: Testy integracyjne
         run: pnpm test:integration
 
+  caddy:
+    name: Caddyfile (COMING_SOON true i false)
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: caddy fmt, adapt i validate dla obu wartości przełącznika
+        run: bash tools/caddy/validate.sh
+
   e2e:
     name: Build, e2e i audyt SEO
     runs-on: ubuntu-latest
@@ -149,6 +159,9 @@ jobs:
           E2E_MAILPIT_URL: http://localhost:8025
         run: pnpm test:e2e:forms
 
+      - name: E2E strony „w przygotowaniu” (Caddy w Dockerze, COMING_SOON true i false)
+        run: pnpm test:e2e:coming-soon
+
       - name: Audyt SEO zbudowanej aplikacji
         if: ${{ !cancelled() && hashFiles('scripts/seo-audit.ts') != '' }}
         env:
@@ -172,6 +185,7 @@ jobs:
             playwright-report-seed/
             playwright-report-blog/
             playwright-report-forms/
+            playwright-report-coming-soon/
             test-results/
             seo-audit-server.log
           if-no-files-found: ignore

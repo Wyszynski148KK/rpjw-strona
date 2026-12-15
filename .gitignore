@@ -13,6 +13,7 @@ test-results/
 playwright-report/
 playwright-report-seed/
 playwright-report-blog/
+playwright-report-coming-soon/
 blob-report/
 email-previews/
 playwright/.cache/
