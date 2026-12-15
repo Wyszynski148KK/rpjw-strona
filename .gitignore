@@ -39,3 +39,4 @@ deploy/.env
 deploy/.env.prod
 deploy/.env.staging
 !deploy/.env*.example
+deploy/caddy/enabled/

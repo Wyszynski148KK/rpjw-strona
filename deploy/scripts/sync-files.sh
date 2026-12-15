@@ -10,10 +10,11 @@ usage() {
 Użycie: sync-files.sh <katalog docelowy>
 
 Instaluje w katalogu docelowym (na serwerze /opt/rpjw) pliki z rozpakowanej paczki deploy/:
-scripts/, docker-compose.yml, Caddyfile, postgres/ i coming-soon/ (strona „w przygotowaniu”).
+scripts/, docker-compose.yml, Caddyfile, caddy/, postgres/ i coming-soon/ (strona „w przygotowaniu”).
 Pliki .env* nie są kopiowane ani usuwane.
-Po zmianie Caddyfile lub coming-soon/ przeładowuje konfigurację działającego kontenera caddy
-(bez restartu aplikacji).
+Blok starej domeny (caddy/enabled/old-domain.caddy) włącza tylko przy niepustym OLD_DOMAIN w .env.
+Po zmianie Caddyfile, bloku starej domeny lub coming-soon/ przeładowuje konfigurację działającego
+kontenera caddy (bez restartu aplikacji).
 Uruchamiane przez GitHub Actions przed deploy.sh.
 EOF
 }
@@ -69,19 +70,6 @@ sync_coming_soon() {
   return 0
 }
 
-reload_caddy() {
-  DEPLOY_DIR="$TARGET_DIR"
-  if [[ -z "$(container_id caddy)" ]]; then
-    log "Caddy nie działa – nowy Caddyfile zostanie użyty przy starcie kontenera"
-    return 0
-  fi
-  check_env_files
-  log "Przeładowuję konfigurację Caddy"
-  compose exec -T caddy caddy reload --config /etc/caddy/Caddyfile \
-    || fail "Caddy odrzucił nowy Caddyfile – nadal działa poprzednia konfiguracja. Popraw deploy/Caddyfile i wdróż ponownie."
-  log "Konfiguracja Caddy przeładowana"
-}
-
 main() {
   if [[ "${1:-}" == "-h" || "${1:-}" == "--help" ]]; then
     usage
@@ -90,14 +78,16 @@ main() {
   [[ -n "${1:-}" && -d "$1" ]] || fail "Podaj istniejący katalog docelowy (np. /opt/rpjw)"
   TARGET_DIR="$(cd "$1" && pwd)"
   [[ "$TARGET_DIR" != "$SOURCE_DIR" ]] || fail "Katalog docelowy nie może być katalogiem paczki"
+  DEPLOY_DIR="$TARGET_DIR"
 
   local required
-  for required in scripts/deploy.sh scripts/lib.sh docker-compose.yml Caddyfile postgres/init coming-soon/index.html; do
+  for required in scripts/deploy.sh scripts/lib.sh docker-compose.yml Caddyfile caddy/old-domain.caddy postgres/init coming-soon/index.html; do
     [[ -e "$SOURCE_DIR/$required" ]] || fail "W paczce brakuje $required"
   done
 
   install_tree scripts
   install_tree postgres
+  install_file "$SOURCE_DIR/caddy/old-domain.caddy" "$TARGET_DIR/caddy/old-domain.caddy" 644
   install_file "$SOURCE_DIR/docker-compose.yml" "$TARGET_DIR/docker-compose.yml" 644
   log "Zsynchronizowano scripts/, postgres/ i docker-compose.yml w $TARGET_DIR (wersja deploy.sh: $("$TARGET_DIR/scripts/deploy.sh" --version))"
 
@@ -106,15 +96,19 @@ main() {
     caddy_changed=true
     log "Caddyfile zmieniony"
   fi
+  if configure_old_domain_site; then
+    caddy_changed=true
+  fi
   if sync_coming_soon; then
     caddy_changed=true
     log "Strona w przygotowaniu (coming-soon/) zmieniona"
   fi
 
   if [[ "$caddy_changed" == true ]]; then
+    check_env_files
     reload_caddy
   else
-    log "Caddyfile i coming-soon/ bez zmian"
+    log "Caddyfile, blok starej domeny i coming-soon/ bez zmian"
   fi
 }
 

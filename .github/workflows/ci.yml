@@ -65,13 +65,13 @@ jobs:
         run: pnpm test:integration
 
   caddy:
-    name: Caddyfile (COMING_SOON true i false)
+    name: Caddyfile (COMING_SOON i OLD_DOMAIN)
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@v5
 
-      - name: caddy fmt, adapt i validate dla obu wartości przełącznika
+      - name: caddy fmt, adapt i validate dla COMING_SOON true/false i OLD_DOMAIN pustego/ustawionego
         run: bash tools/caddy/validate.sh
 
   e2e:

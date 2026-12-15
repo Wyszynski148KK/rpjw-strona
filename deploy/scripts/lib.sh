@@ -171,3 +171,50 @@ dump_database() {
   [[ -s "$target.partial" ]] || fail "Pusty zrzut bazy $database"
   mv "$target.partial" "$target"
 }
+
+OLD_DOMAIN_PATTERN='^([a-z0-9]([a-z0-9-]*[a-z0-9])?\.)+[a-z]{2,}$'
+
+old_domain_setting() {
+  local env_file="$DEPLOY_DIR/.env"
+  [[ -f "$env_file" ]] || return 0
+  env_file_value "$env_file" OLD_DOMAIN
+}
+
+configure_old_domain_site() {
+  local template="$DEPLOY_DIR/caddy/old-domain.caddy"
+  local enabled_dir="$DEPLOY_DIR/caddy/enabled"
+  local target="$enabled_dir/old-domain.caddy"
+  local old_domain
+  old_domain="$(old_domain_setting)"
+  mkdir -p "$enabled_dir"
+
+  if [[ -z "$old_domain" ]]; then
+    [[ -e "$target" ]] || return 1
+    rm -f "$target"
+    log "OLD_DOMAIN pusty – blok starej domeny usunięty z konfiguracji Caddy"
+    return 0
+  fi
+
+  [[ "$old_domain" =~ $OLD_DOMAIN_PATTERN ]] \
+    || fail "Nieprawidłowa wartość OLD_DOMAIN w $DEPLOY_DIR/.env: '$old_domain' (oczekiwana sama domena, np. jerzywyszynski.pl)"
+  [[ -f "$template" ]] || fail "Brak szablonu $template"
+  if [[ -f "$target" ]] && cmp -s "$template" "$target"; then
+    return 1
+  fi
+  cp "$template" "$target.new"
+  chmod 644 "$target.new"
+  mv -f "$target.new" "$target"
+  log "OLD_DOMAIN=$old_domain – blok starej domeny włączony w konfiguracji Caddy"
+  return 0
+}
+
+reload_caddy() {
+  if [[ -z "$(container_id caddy)" ]]; then
+    log "Caddy nie działa – nowa konfiguracja zostanie użyta przy starcie kontenera"
+    return 0
+  fi
+  log "Przeładowuję konfigurację Caddy"
+  compose exec -T caddy caddy reload --config /etc/caddy/Caddyfile \
+    || fail "Caddy odrzucił nową konfigurację – nadal działa poprzednia. Popraw deploy/Caddyfile lub deploy/caddy/ i wdróż ponownie."
+  log "Konfiguracja Caddy przeładowana"
+}
