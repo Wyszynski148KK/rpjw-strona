@@ -1,8 +1,7 @@
 import { execSync } from 'node:child_process'
-import { rmSync } from 'node:fs'
-import path from 'node:path'
 
 import { formsE2eEnv } from './formsDatabase'
+import { clearDataCacheDirs } from '../../helpers/dataCache'
 
 const preparedFlag = 'E2E_FORMS_DATABASE_PREPARED'
 
@@ -15,10 +14,7 @@ function run(command: string) {
 
 export function prepareFormsDatabase(): void {
   if (process.env[preparedFlag]) return
-  rmSync(path.join(process.cwd(), '.next', 'cache', 'fetch-cache'), {
-    recursive: true,
-    force: true,
-  })
+  clearDataCacheDirs()
   run('pnpm exec tsx tests/e2e/forms/setup/resetFormsDatabase.ts')
   run('pnpm payload migrate')
   run('pnpm seed')

@@ -1,9 +1,8 @@
 import { execSync } from 'node:child_process'
 import { randomBytes } from 'node:crypto'
-import { rmSync } from 'node:fs'
-import path from 'node:path'
 
 import { blogE2eEnv } from './blogDatabase'
+import { clearDataCacheDirs } from '../../helpers/dataCache'
 
 const preparedFlag = 'E2E_BLOG_DATABASE_PREPARED'
 
@@ -22,10 +21,7 @@ function run(command: string) {
 
 export function prepareBlogDatabase(): void {
   if (process.env[preparedFlag]) return
-  rmSync(path.join(process.cwd(), '.next', 'cache', 'fetch-cache'), {
-    recursive: true,
-    force: true,
-  })
+  clearDataCacheDirs()
   run('pnpm exec tsx tests/e2e/blog/setup/resetBlogDatabase.ts')
   run('pnpm payload migrate')
   run('pnpm seed')

@@ -1,0 +1,22 @@
+{
+  "triggerEvent": "BOOKING_RESCHEDULED",
+  "createdAt": "2027-01-08T08:00:00.000Z",
+  "payload": {
+    "type": "konsultacja-w-kancelarii",
+    "title": "Konsultacja w kancelarii – Jan Przykładowy",
+    "startTime": "2027-01-14T11:00:00.000Z",
+    "endTime": "2027-01-14T12:00:00.000Z",
+    "uid": "uid-office-2",
+    "rescheduleUid": "uid-office-1",
+    "status": "ACCEPTED",
+    "location": "ul. Przykładowa 1, 40-000 Katowice",
+    "attendees": [
+      { "name": "Jan Przykładowy", "email": "jan@example.com", "timeZone": "Europe/Warsaw" }
+    ],
+    "responses": {
+      "name": { "value": { "firstName": "Jan", "lastName": "Przykładowy" } },
+      "email": { "value": "jan@example.com" },
+      "notes": { "value": "Podział majątku po rozwodzie" }
+    }
+  }
+}

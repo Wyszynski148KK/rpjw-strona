@@ -1,0 +1,9 @@
+.info {
+  display: grid;
+  gap: 10px;
+  margin-bottom: 32px;
+  padding: 20px 24px;
+  border-radius: var(--radius-sm);
+  background: var(--color-paper);
+  font-size: 15px;
+}

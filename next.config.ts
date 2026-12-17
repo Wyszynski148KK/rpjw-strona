@@ -14,6 +14,7 @@ const nextConfig: NextConfig = {
   skipTrailingSlashRedirect: true,
   outputFileTracingIncludes: {
     '/api/[...slug]': ['./src/payload/seed/assets/old-blog/**/*'],
+    '/**': ['./node_modules/.pnpm/@img+sharp-*/node_modules/@img/*/lib/**/*'],
   },
   devIndicators: false,
   experimental: {

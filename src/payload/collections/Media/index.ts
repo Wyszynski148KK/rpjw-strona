@@ -1,4 +1,4 @@
-import { resolveMediaDir } from '@/config/media'
+import { ensureMediaDir } from '@/config/media'
 import { anyone, isAdminOrEditor } from '@/payload/access'
 
 import { captureOriginalFile, storeOriginalFile } from './hooks/recordOriginalFile'
@@ -41,7 +41,7 @@ export const Media: CollectionConfig = {
     beforeChange: [storeOriginalFile],
   },
   upload: {
-    staticDir: resolveMediaDir(),
+    staticDir: ensureMediaDir(),
     mimeTypes: ['image/jpeg', 'image/png', 'image/webp', 'image/avif'],
     bulkUpload: true,
     focalPoint: true,

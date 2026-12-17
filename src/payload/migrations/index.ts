@@ -3,6 +3,7 @@ import * as migration_20261210_140348_map_embed_url from './20261210_140348_map_
 import * as migration_20261212_172122_blog_cta_review_note from './20261212_172122_blog_cta_review_note';
 import * as migration_20261214_102207_forms_inquiry_purge from './20261214_102207_forms_inquiry_purge';
 import * as migration_20261214_112020_site_settings_reply_time from './20261214_112020_site_settings_reply_time';
+import * as migration_20261217_092556_bookings_calcom from './20261217_092556_bookings_calcom';
 
 export const migrations = [
   {
@@ -28,6 +29,11 @@ export const migrations = [
   {
     up: migration_20261214_112020_site_settings_reply_time.up,
     down: migration_20261214_112020_site_settings_reply_time.down,
-    name: '20261214_112020_site_settings_reply_time'
+    name: '20261214_112020_site_settings_reply_time',
+  },
+  {
+    up: migration_20261217_092556_bookings_calcom.up,
+    down: migration_20261217_092556_bookings_calcom.down,
+    name: '20261217_092556_bookings_calcom'
   },
 ];

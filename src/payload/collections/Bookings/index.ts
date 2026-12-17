@@ -1,4 +1,5 @@
 import { isAdmin, isAdminOrEditor, nobody } from '@/payload/access'
+import { confirmBookingEndpoint } from '@/payload/endpoints/bookings/confirmBooking'
 
 import type { CollectionConfig } from 'payload'
 
@@ -16,8 +17,9 @@ export const Bookings: CollectionConfig = {
     defaultColumns: ['startAt', 'clientName', 'meetingType', 'location', 'paymentStatus', 'status'],
     listSearchableFields: ['clientName', 'clientEmail', 'calUid'],
     description:
-      'Spotkania zarezerwowane w Cal.com. Dane przychodzą automatycznie – w panelu można je tylko przeglądać.',
+      'Spotkania zarezerwowane w Cal.com. Dane przychodzą automatycznie – w panelu można je przeglądać i zatwierdzać spotkania o statusie „Do zatwierdzenia”.',
   },
+  endpoints: [confirmBookingEndpoint],
   defaultSort: '-startAt',
   access: {
     create: nobody,
@@ -26,6 +28,15 @@ export const Bookings: CollectionConfig = {
     delete: isAdmin,
   },
   fields: [
+    {
+      name: 'actions',
+      type: 'ui',
+      admin: {
+        components: {
+          Field: '/components/admin/BookingActions#BookingActions',
+        },
+      },
+    },
     {
       type: 'row',
       fields: [
@@ -120,6 +131,7 @@ export const Bookings: CollectionConfig = {
             { label: 'Do zatwierdzenia', value: 'pending' },
             { label: 'Anulowane', value: 'cancelled' },
             { label: 'Zmieniony termin', value: 'rescheduled' },
+            { label: 'Odrzucone', value: 'rejected' },
           ],
           admin: { width: '50%' },
         },

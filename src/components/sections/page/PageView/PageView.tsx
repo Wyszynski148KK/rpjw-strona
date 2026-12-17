@@ -19,6 +19,7 @@ export type PageViewProps = {
   overrides?: BlockOverrides
   withPhoto?: boolean
   contactSection?: ReactNode
+  afterBlocks?: ReactNode
 }
 
 const dateFormatter = new Intl.DateTimeFormat('pl-PL', {
@@ -38,6 +39,7 @@ export function PageView({
   overrides,
   withPhoto = false,
   contactSection,
+  afterBlocks,
 }: PageViewProps) {
   const showHeader = !hasHeroFirst(page)
   const header = page.pageHeader
@@ -74,6 +76,7 @@ export function PageView({
         overrides={overrides}
         hasPageHeading={showHeader}
       />
+      {afterBlocks}
       {page.type === 'legal' && page.legal && (
         <LegalContent legal={page.legal} site={blockData.site} />
       )}

@@ -43,6 +43,8 @@ jobs:
       SITE_ENV: ${{ vars[format('{0}_NEXT_PUBLIC_SITE_ENV', inputs.var_prefix)] }}
       CALCOM_EVENT_ONLINE: ${{ vars[format('{0}_NEXT_PUBLIC_CALCOM_EVENT_ONLINE', inputs.var_prefix)] }}
       CALCOM_EVENT_OFFICE: ${{ vars[format('{0}_NEXT_PUBLIC_CALCOM_EVENT_OFFICE', inputs.var_prefix)] }}
+      CALCOM_USERNAME: ${{ vars[format('{0}_NEXT_PUBLIC_CALCOM_USERNAME', inputs.var_prefix)] }}
+      CALCOM_EVENT_CLIENT_PLACE: ${{ vars[format('{0}_NEXT_PUBLIC_CALCOM_EVENT_CLIENT_PLACE', inputs.var_prefix)] }}
       SSH_USER: ${{ vars.SSH_USER }}
       SERVER_DIR: /opt/rpjw
     steps:
@@ -106,6 +108,8 @@ jobs:
             NEXT_PUBLIC_SITE_ENV=${{ env.SITE_ENV }}
             NEXT_PUBLIC_CALCOM_EVENT_ONLINE=${{ env.CALCOM_EVENT_ONLINE }}
             NEXT_PUBLIC_CALCOM_EVENT_OFFICE=${{ env.CALCOM_EVENT_OFFICE }}
+            NEXT_PUBLIC_CALCOM_USERNAME=${{ env.CALCOM_USERNAME }}
+            NEXT_PUBLIC_CALCOM_EVENT_CLIENT_PLACE=${{ env.CALCOM_EVENT_CLIENT_PLACE }}
             APP_VERSION=${{ steps.image.outputs.tag }}
           cache-from: type=gha,scope=image-${{ inputs.environment }}
           cache-to: type=gha,mode=max,scope=image-${{ inputs.environment }}

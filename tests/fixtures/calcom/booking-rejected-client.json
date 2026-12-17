@@ -1,0 +1,14 @@
+{
+  "triggerEvent": "BOOKING_REJECTED",
+  "createdAt": "2026-12-18T09:00:00.000Z",
+  "payload": {
+    "type": "spotkanie-w-miejscu-ktore-wskazesz",
+    "startTime": "2027-01-15T08:00:00.000Z",
+    "endTime": "2027-01-15T10:00:00.000Z",
+    "uid": "uid-client-1",
+    "status": "REJECTED",
+    "rejectionReason": "Termin zajęty",
+    "attendees": [{ "name": "Ewa Zarządowa", "email": "ewa@example.com" }],
+    "responses": { "name": { "value": "Ewa Zarządowa" }, "email": { "value": "ewa@example.com" } }
+  }
+}

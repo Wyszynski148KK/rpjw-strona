@@ -1,0 +1,18 @@
+{
+  "triggerEvent": "BOOKING_CANCELLED",
+  "createdAt": "2027-01-05T12:00:00.000Z",
+  "payload": {
+    "type": "konsultacja-online",
+    "title": "Konsultacja online – Anna Testowa",
+    "startTime": "2027-01-11T09:00:00.000Z",
+    "endTime": "2027-01-11T10:00:00.000Z",
+    "uid": "uid-online-1",
+    "status": "CANCELLED",
+    "cancellationReason": "Zmiana planów",
+    "location": "integrations:google:meet",
+    "attendees": [
+      { "name": "Anna Testowa", "email": "anna@example.com", "timeZone": "Europe/Warsaw" }
+    ],
+    "responses": { "name": { "value": "Anna Testowa" }, "email": { "value": "anna@example.com" } }
+  }
+}

@@ -5,11 +5,16 @@ import { layoutDataFixture } from '../../../../../tests/fixtures/layoutData'
 
 describe('StickyAside', () => {
   it('CTA prowadzi do rezerwacji, a dane kontaktowe są z ustawień', () => {
-    render(<StickyAside contact={layoutDataFixture.contact} />)
+    render(
+      <StickyAside
+        contact={layoutDataFixture.contact}
+        bookingHref="/umow-spotkanie?temat=Rozwody"
+      />,
+    )
     expect(screen.getByRole('complementary', { name: 'Szybki kontakt' })).toBeInTheDocument()
     expect(screen.getByRole('link', { name: 'Umów spotkanie' })).toHaveAttribute(
       'href',
-      '/umow-spotkanie',
+      '/umow-spotkanie?temat=Rozwody',
     )
     expect(screen.getByRole('link', { name: 'Zadzwoń: 500 600 700' })).toHaveAttribute(
       'href',

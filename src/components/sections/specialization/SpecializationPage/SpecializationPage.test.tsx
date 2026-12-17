@@ -38,6 +38,11 @@ describe('SpecializationPage', () => {
     expect(
       screen.getByRole('heading', { name: 'Umów spotkanie w tej sprawie' }),
     ).toBeInTheDocument()
+    const bookingLinks = screen.getAllByRole('link', { name: 'Umów spotkanie' })
+    expect(bookingLinks).toHaveLength(2)
+    bookingLinks.forEach((link) =>
+      expect(link).toHaveAttribute('href', '/umow-spotkanie?temat=Spory%20z%20bankami'),
+    )
     expect(screen.getByRole('complementary', { name: 'Szybki kontakt' })).toBeInTheDocument()
     expect(screen.getByRole('heading', { name: 'Powiązane specjalizacje' })).toBeInTheDocument()
     const types = Array.from(container.querySelectorAll('script[type="application/ld+json"]')).map(

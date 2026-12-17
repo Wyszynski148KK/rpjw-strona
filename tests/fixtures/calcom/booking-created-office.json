@@ -1,0 +1,24 @@
+{
+  "triggerEvent": "BOOKING_CREATED",
+  "createdAt": "2026-12-17T10:00:00.000Z",
+  "payload": {
+    "type": "konsultacja-w-kancelarii",
+    "title": "Konsultacja w kancelarii – Jan Przykładowy",
+    "startTime": "2027-01-12T13:00:00.000Z",
+    "endTime": "2027-01-12T14:00:00.000Z",
+    "uid": "uid-office-1",
+    "status": "ACCEPTED",
+    "location": "ul. Przykładowa 1, 40-000 Katowice",
+    "price": 36900,
+    "paid": true,
+    "attendees": [
+      { "name": "Jan Przykładowy", "email": "jan@example.com", "timeZone": "Europe/Warsaw" }
+    ],
+    "responses": {
+      "name": { "value": { "firstName": "Jan", "lastName": "Przykładowy" } },
+      "email": { "value": "jan@example.com" },
+      "attendeePhoneNumber": { "value": "+48 600 700 800" },
+      "notes": { "value": "Podział majątku po rozwodzie" }
+    }
+  }
+}

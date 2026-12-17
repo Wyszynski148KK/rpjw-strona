@@ -101,21 +101,22 @@ Pełna lista w `.env.example`. Sekrety tylko w zmiennych środowiskowych, nigdy 
 
 ## Komendy
 
-| Komenda                         | Opis                                                           |
-| ------------------------------- | -------------------------------------------------------------- |
-| `pnpm dev`                      | serwer deweloperski                                            |
-| `pnpm build`                    | build produkcyjny                                              |
-| `pnpm start`                    | uruchomienie buildu produkcyjnego                              |
-| `pnpm lint`                     | ESLint (next, TypeScript, jsx-a11y, import/order) i Stylelint  |
-| `pnpm typecheck`                | sprawdzenie typów TypeScript                                   |
-| `pnpm test` / `pnpm test:watch` | testy jednostkowe (Vitest)                                     |
-| `pnpm test:e2e`                 | testy end-to-end (Playwright + axe-core)                       |
-| `pnpm test:e2e:seed`            | e2e pierwszego seeda na pustej bazie (`E2E_SEED_DATABASE_URL`) |
-| `pnpm format`                   | formatowanie Prettierem                                        |
-| `pnpm seed`                     | dane startowe                                                  |
-| `pnpm generate:types`           | generowanie typów Payload do `src/types/payload-types.ts`      |
-| `pnpm generate:importmap`       | odświeżenie mapy komponentów panelu                            |
-| `pnpm payload migrate:create`   | nowa migracja bazy (`src/payload/migrations/`)                 |
+| Komenda                         | Opis                                                                |
+| ------------------------------- | ------------------------------------------------------------------- |
+| `pnpm dev`                      | serwer deweloperski                                                 |
+| `pnpm build`                    | build produkcyjny                                                   |
+| `pnpm start`                    | uruchomienie buildu (`.next/standalone/server.js`, jak w Dockerze)  |
+| `pnpm lint`                     | ESLint (next, TypeScript, jsx-a11y, import/order) i Stylelint       |
+| `pnpm typecheck`                | sprawdzenie typów TypeScript                                        |
+| `pnpm test` / `pnpm test:watch` | testy jednostkowe (Vitest)                                          |
+| `pnpm test:e2e`                 | testy end-to-end (Playwright + axe-core)                            |
+| `pnpm test:e2e:external`        | e2e z prawdziwym Cal.com (tag `@external`, tylko Chromium, poza CI) |
+| `pnpm test:e2e:seed`            | e2e pierwszego seeda na pustej bazie (`E2E_SEED_DATABASE_URL`)      |
+| `pnpm format`                   | formatowanie Prettierem                                             |
+| `pnpm seed`                     | dane startowe                                                       |
+| `pnpm generate:types`           | generowanie typów Payload do `src/types/payload-types.ts`           |
+| `pnpm generate:importmap`       | odświeżenie mapy komponentów panelu                                 |
+| `pnpm payload migrate:create`   | nowa migracja bazy (`src/payload/migrations/`)                      |
 
 ## Struktura katalogów
 

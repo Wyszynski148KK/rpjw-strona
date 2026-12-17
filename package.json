@@ -11,12 +11,13 @@
   "scripts": {
     "dev": "cross-env NODE_OPTIONS=--no-deprecation next dev",
     "build": "cross-env NODE_OPTIONS=\"--no-deprecation --max-old-space-size=8000\" next build",
-    "start": "cross-env NODE_OPTIONS=--no-deprecation next start",
+    "start": "cross-env NODE_OPTIONS=--no-deprecation node scripts/start-standalone.mjs",
     "lint": "eslint . && stylelint \"src/**/*.css\"",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
     "test:watch": "vitest",
     "test:e2e": "playwright test",
+    "test:e2e:external": "cross-env E2E_EXTERNAL=1 playwright test",
     "test:e2e:seed": "playwright test -c playwright.seed.config.ts",
     "test:e2e:blog": "playwright test -c playwright.blog.config.ts",
     "test:e2e:forms": "playwright test -c playwright.forms.config.ts",
@@ -34,6 +35,7 @@
     "prelaunch:check": "tsx scripts/prelaunch-check.ts"
   },
   "dependencies": {
+    "@calcom/embed-react": "^1.5.3",
     "@hookform/resolvers": "^7.0.13",
     "@payloadcms/db-postgres": "3.95.0",
     "@payloadcms/email-nodemailer": "3.95.0",

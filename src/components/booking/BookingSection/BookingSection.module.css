@@ -1,0 +1,16 @@
+.section {
+  --booking-dock-clearance: calc(var(--mobile-cta-height) + 64px + env(safe-area-inset-bottom));
+}
+
+.inner {
+  width: 100%;
+  min-width: 0;
+  max-width: 1040px;
+  margin-inline: auto;
+}
+
+@media (width < 641px) {
+  .section {
+    padding-bottom: var(--booking-dock-clearance);
+  }
+}
