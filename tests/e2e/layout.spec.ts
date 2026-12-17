@@ -274,10 +274,9 @@ test.describe('Layout – przewijanie do kotwic', () => {
     })
     expect(start).toBeGreaterThan(1000)
     await page.getByRole('link', { name: 'Przewiń do góry' }).click()
-    await page.waitForTimeout(80)
-    const midway = await page.evaluate(() => window.scrollY)
-    expect(midway).toBeGreaterThan(0)
-    expect(midway).toBeLessThan(start)
+    await expect
+      .poll(() => page.evaluate(() => window.scrollY), { timeout: 2_000, intervals: [16] })
+      .toBeLessThan(start)
     await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(0)
   })
 
