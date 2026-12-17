@@ -1,3 +1,4 @@
+import { isSearchableQuery } from '@/lib/blog/searchParams'
 import { getPayloadClient } from '@/lib/payload/getPayloadClient'
 
 import { cachedQuery } from './cachedQuery'
@@ -26,7 +27,7 @@ export function buildPostsWhere({ categoryId, query, excludeId }: BlogPostsQuery
   const conditions: Where[] = [{ _status: { equals: 'published' } }]
   if (categoryId) conditions.push({ category: { equals: categoryId } })
   if (excludeId) conditions.push({ id: { not_equals: excludeId } })
-  if (query) {
+  if (query && isSearchableQuery(query)) {
     conditions.push({ or: [{ title: { like: query } }, { excerpt: { like: query } }] })
   }
   return { and: conditions }

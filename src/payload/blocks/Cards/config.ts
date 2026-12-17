@@ -1,6 +1,7 @@
 import { settingsTokensHelp } from '@/lib/utils/settingsTokens'
 import { linkField } from '@/payload/fields/link'
 
+import { anchorField } from '../shared/anchorField'
 import { eyebrowField } from '../shared/eyebrowField'
 import { iconField } from '../shared/iconField'
 
@@ -130,5 +131,6 @@ export const CardsBlock: Block = {
       },
     },
     linkField({ name: 'showAllButton', label: 'Przycisk „Zobacz wszystkie” (opcjonalnie)' }),
+    anchorField(),
   ],
 }

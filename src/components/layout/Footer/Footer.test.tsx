@@ -47,11 +47,9 @@ describe('Footer', () => {
 
   it('stopka prawna zawiera rok, numer wpisu, NIP i linki prawne', () => {
     const footer = renderFooter(2030)
-    expect(
-      within(footer).getByText(
-        '© 2030 Kancelaria Testowa · Nr wpisu na listę radców prawnych: KT 1 · NIP: 1234567890',
-      ),
-    ).toBeInTheDocument()
+    expect(within(footer).getByText('© 2030 Kancelaria Testowa').parentElement).toHaveTextContent(
+      '© 2030 Kancelaria Testowa · Nr wpisu na listę radców prawnych: KT 1 · NIP: 1234567890',
+    )
     const legal = within(footer).getByRole('navigation', { name: 'Dokumenty prawne' })
     expect(within(legal).getByRole('link', { name: 'Regulamin' })).toHaveAttribute(
       'href',
@@ -64,5 +62,40 @@ describe('Footer', () => {
     expect(
       within(footer).getByText(new RegExp(`© ${new Date().getFullYear()} `)),
     ).toBeInTheDocument()
+  })
+})
+
+describe('Footer – logo KIRP i wykonawca', () => {
+  it('pokazuje logo KIRP jako link do kirp.pl w nowej karcie', () => {
+    const footer = renderFooter(2030)
+    const logo = within(footer).getByRole('img', { name: 'Krajowa Izba Radców Prawnych' })
+    const link = logo.closest('a')
+    expect(link).toHaveAttribute('href', 'https://kirp.pl')
+    expect(link).toHaveAttribute('target', '_blank')
+    expect(link).toHaveAttribute('rel', 'noopener noreferrer')
+  })
+
+  it('ukrywa logo KIRP, gdy wyłączone w ustawieniach', () => {
+    const { contact, cta, specializations, footer } = layoutDataFixture
+    render(
+      <Footer
+        contact={contact}
+        cta={cta}
+        specializations={specializations}
+        footer={{ ...footer, kirpBadge: null }}
+        year={2030}
+      />,
+    )
+    expect(screen.queryByRole('img', { name: 'Krajowa Izba Radców Prawnych' })).toBeNull()
+  })
+
+  it('grafika wykonawcy jest jedyną treścią linku do mkozdev.com', () => {
+    const footer = renderFooter(2030)
+    const link = within(footer).getByRole('link', { name: 'made by MKOZDev' })
+    expect(link).toHaveAttribute('href', 'https://mkozdev.com')
+    expect(link).toHaveAttribute('target', '_blank')
+    expect(link).toHaveAttribute('rel', 'noopener')
+    expect(link.textContent).toBe('')
+    expect(within(link).getByRole('img')).toHaveAttribute('alt', 'made by MKOZDev')
   })
 })

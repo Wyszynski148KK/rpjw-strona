@@ -1,4 +1,5 @@
 import { SectionHead } from '@/components/ui/Section'
+import { fixOrphans } from '@/lib/typography/fixOrphans'
 import { cx } from '@/lib/utils/cx'
 
 import styles from './BlockHead.module.css'
@@ -23,13 +24,13 @@ export function BlockHead({
   if (!eyebrow && !heading && !subtitle) return null
   return (
     <SectionHead
-      description={subtitle || undefined}
+      description={fixOrphans(subtitle) || undefined}
       className={cx(flush && styles.flush, className)}
     >
-      {eyebrow && <span className="eyebrow">{eyebrow}</span>}
+      {eyebrow && <span className="eyebrow">{fixOrphans(eyebrow)}</span>}
       {heading && (
         <h2 className="h2" id={headingId}>
-          {heading}
+          {fixOrphans(heading)}
         </h2>
       )}
     </SectionHead>

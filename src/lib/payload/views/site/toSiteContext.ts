@@ -38,6 +38,9 @@ export function toSiteContext(settings: SiteSetting): SiteContext {
       administrator,
       'cena-brutto': settings.consultationPriceGross ?? null,
       'cena-netto': settings.consultationPriceNet ?? null,
+      nazwa: contact.officeName,
+      nip: contact.nip,
+      'nr-wpisu': contact.registryNumber,
     },
   }
 }

@@ -1,5 +1,6 @@
 import { Button } from '@/components/ui/Button'
 import { bookingPagePath } from '@/lib/seo/paths'
+import { fixOrphans } from '@/lib/typography/fixOrphans'
 import { cx } from '@/lib/utils/cx'
 
 import styles from './PostCta.module.css'
@@ -20,8 +21,8 @@ export function PostCta({ heading, text, specialization, className }: PostCtaPro
   const ctaText = heading || text ? text : defaultPostCtaText
   return (
     <div className={cx(styles.cta, className)} data-tone="dark">
-      <h2 className={cx('h3', styles.heading)}>{heading || defaultPostCtaHeading}</h2>
-      {ctaText && <p className={styles.text}>{ctaText}</p>}
+      <h2 className={cx('h3', styles.heading)}>{fixOrphans(heading || defaultPostCtaHeading)}</h2>
+      {ctaText && <p className={styles.text}>{fixOrphans(ctaText)}</p>}
       <div className={styles.actions}>
         <Button href={bookingPagePath}>Umów spotkanie</Button>
         {specialization && (

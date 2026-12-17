@@ -11,6 +11,7 @@ import { fillSeoDefaults } from '@/payload/hooks/fillSeoDefaults'
 import { populatePublishedAt } from '@/payload/hooks/populatePublishedAt'
 import { revalidatePage } from '@/payload/hooks/revalidatePage'
 
+import { pageHeaderExtrasFields } from './pageHeaderExtras'
 import { livePreviewFor, previewUrlFor } from '../shared/livePreview'
 import { draftVersions } from '../shared/versions'
 
@@ -96,6 +97,7 @@ export const Pages: CollectionConfig = {
                   type: 'upload',
                   relationTo: 'media',
                 },
+                ...pageHeaderExtrasFields,
               ],
             },
             {

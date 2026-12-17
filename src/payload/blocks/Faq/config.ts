@@ -1,3 +1,4 @@
+import { anchorField } from '../shared/anchorField'
 import { eyebrowField } from '../shared/eyebrowField'
 import { simpleRichTextEditor } from '../shared/richTextEditor'
 
@@ -76,5 +77,6 @@ export const FaqBlock: Block = {
         },
       ],
     },
+    anchorField(),
   ],
 }

@@ -6,6 +6,7 @@ import { Container } from '@/components/ui/Container'
 import { Tag } from '@/components/ui/Tag'
 import { formatPostDate, toIsoDate } from '@/lib/blog'
 import { getSiteUrl } from '@/lib/seo/paths'
+import { fixOrphans } from '@/lib/typography/fixOrphans'
 
 import styles from './PostHeader.module.css'
 
@@ -48,7 +49,7 @@ export function PostHeader({
               {category.name}
             </Tag>
           )}
-          <h1 className="h1">{title}</h1>
+          <h1 className="h1">{fixOrphans(title)}</h1>
           <div className={styles.meta}>
             {authorLine && <span>{authorLine}</span>}
             {date && isoDate && (

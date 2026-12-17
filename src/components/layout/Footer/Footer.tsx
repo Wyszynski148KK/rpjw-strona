@@ -3,6 +3,7 @@ import Link from 'next/link'
 import { SiteLogo } from '@/components/layout/SiteLogo'
 import { Button } from '@/components/ui/Button'
 import { Container } from '@/components/ui/Container'
+import { fixOrphans } from '@/lib/typography/fixOrphans'
 
 import styles from './Footer.module.css'
 import { FooterBottom } from './FooterBottom'
@@ -24,7 +25,9 @@ export function Footer({ contact, cta, specializations, footer, year }: FooterPr
             <Link className={styles.logoLink} href="/" aria-label="Strona główna">
               <SiteLogo width={241} height={40} sizes="241px" className={styles.logo} />
             </Link>
-            {footer.description && <p className={styles.description}>{footer.description}</p>}
+            {footer.description && (
+              <p className={styles.description}>{fixOrphans(footer.description)}</p>
+            )}
             {cta && (
               <Button href={cta.href} size="sm" className={styles.cta}>
                 {cta.label}
@@ -49,6 +52,7 @@ export function Footer({ contact, cta, specializations, footer, year }: FooterPr
         <FooterBottom
           contact={contact}
           legalLinks={footer.legalLinks}
+          kirpBadge={footer.kirpBadge}
           year={year ?? new Date().getFullYear()}
         />
       </Container>

@@ -1,4 +1,5 @@
 import { TextLink } from '@/components/ui/TextLink'
+import { fixOrphans } from '@/lib/typography/fixOrphans'
 
 import styles from './Footer.module.css'
 
@@ -22,7 +23,7 @@ export function FooterLinksColumn({ heading, links }: FooterLinksColumnProps) {
               target={link.newTab ? '_blank' : undefined}
               rel={link.newTab ? 'noopener noreferrer' : undefined}
             >
-              {link.label}
+              {fixOrphans(link.label)}
             </TextLink>
           </li>
         ))}

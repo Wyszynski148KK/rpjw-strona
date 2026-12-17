@@ -5,6 +5,7 @@ import { PostMeta } from '@/components/blog/PostCard'
 import { Icon } from '@/components/ui/Icon'
 import { Reveal } from '@/components/ui/Reveal'
 import { Tag } from '@/components/ui/Tag'
+import { fixOrphans } from '@/lib/typography/fixOrphans'
 import { cx } from '@/lib/utils/cx'
 
 import styles from './FeaturedPost.module.css'
@@ -36,8 +37,8 @@ export function FeaturedPost({ post }: FeaturedPostProps) {
             <Tag className={styles.featuredTag}>Wyróżniony</Tag>
             {post.category && <Tag className={styles.category}>{post.category}</Tag>}
           </span>
-          <h2 className={`h2 ${styles.title}`}>{post.title}</h2>
-          <span className={cx('lineClamp3', styles.excerpt)}>{post.excerpt}</span>
+          <h2 className={`h2 ${styles.title}`}>{fixOrphans(post.title)}</h2>
+          <span className={cx('lineClamp3', styles.excerpt)}>{fixOrphans(post.excerpt)}</span>
           <PostMeta
             publishedAt={post.publishedAt}
             readingTime={post.readingTime}

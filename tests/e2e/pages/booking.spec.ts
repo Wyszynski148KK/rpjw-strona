@@ -67,11 +67,32 @@ test.describe('Strona rezerwacji', () => {
 
     await scrollToCalendar(page)
     await expect(page.getByText('Czego się spodziewać?')).toBeVisible()
-    await expect(page.getByText(/adres podam w mailu/)).toHaveCount(0)
+    await expect(page.getByText(/adres podam w\s+mailu/)).toHaveCount(0)
     const embed = page.getByTestId('cal-embed')
     await expect(embed).toBeVisible()
     await expect(embed).toHaveAttribute('data-state', 'loading')
     await expect(embed.getByRole('status')).toHaveText('Wczytywanie kalendarza rezerwacji…')
+  })
+
+  test('szkielet ma wysokość kalendarza, a ramka Cal.com nie ma własnego przewijania', async ({
+    page,
+  }) => {
+    await blockCalcom(page, 'stub')
+    await page.goto(bookingPath)
+    await scrollToCalendar(page)
+
+    const embed = page.getByTestId('cal-embed')
+    await expect(embed).toHaveAttribute('data-state', 'loading')
+    const minimumHeight = (page.viewportSize()?.width ?? 0) < 641 ? 960 : 900
+    expect((await embed.boundingBox())?.height).toBeGreaterThanOrEqual(minimumHeight)
+    expect(await embed.evaluate((element) => getComputedStyle(element).overflowY)).toBe('visible')
+
+    await embed.evaluate((element) => {
+      const frame = document.createElement('iframe')
+      frame.title = 'Cal.com'
+      element.append(frame)
+    })
+    await expect(embed.locator('iframe')).toHaveAttribute('scrolling', 'no')
   })
 
   test('gdy Cal.com się nie wczyta, pokazuje link do Cal.com i telefon', async ({ page }) => {
@@ -125,7 +146,7 @@ test.describe('Strona rezerwacji', () => {
   test('HTML z serwera zawiera treść sekcji i link zapasowy bez JavaScriptu', async ({
     request,
   }) => {
-    const html = await (await request.get(bookingPath)).text()
+    const html = (await (await request.get(bookingPath)).text()).replace(/\u00A0|&nbsp;/g, ' ')
     expect(html).toContain('Umów konsultację w dogodnym terminie')
     expect(html).toContain('Czego się spodziewać?')
     expect(html).toContain('Zarezerwuj termin w Cal.com')
@@ -170,5 +191,46 @@ test.describe('Prawdziwy embed Cal.com', { tag: '@external' }, () => {
         { timeout: 20_000 },
       )
       .toBeLessThanOrEqual(1)
+    await expect(iframe).toHaveAttribute('scrolling', 'no')
+
+    await calFrame!.getByText('Konsultacja online', { exact: true }).click()
+    await expect
+      .poll(
+        async () =>
+          calFrame!.evaluate(() => window.innerWidth - document.documentElement.clientWidth),
+        { timeout: 20_000 },
+      )
+      .toBe(0)
+    await expect
+      .poll(
+        async () =>
+          calFrame!.evaluate(() => document.documentElement.scrollHeight - window.innerHeight),
+        { timeout: 20_000 },
+      )
+      .toBeLessThanOrEqual(1)
+  })
+
+  test('kalendarz pojawia się bez przesunięcia układu', async ({ page }) => {
+    test.setTimeout(90_000)
+    await page.addInitScript(() => {
+      const shifts: number[] = []
+      Object.assign(window, { __layoutShifts: shifts })
+      new PerformanceObserver((list) => {
+        for (const entry of list.getEntries() as (PerformanceEntry & { value: number })[]) {
+          shifts.push(entry.value)
+        }
+      }).observe({ type: 'layout-shift', buffered: true })
+    })
+    await page.goto(`${bookingPath}#kalendarz`)
+    const embed = page.getByTestId('cal-embed')
+    await expect(embed).toHaveAttribute('data-state', 'ready', { timeout: 45_000 })
+    await page.waitForTimeout(1500)
+    const total = await page.evaluate(() =>
+      ((window as unknown as { __layoutShifts: number[] }).__layoutShifts ?? []).reduce(
+        (sum, value) => sum + value,
+        0,
+      ),
+    )
+    expect(total).toBeLessThan(0.05)
   })
 })

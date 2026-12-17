@@ -6,6 +6,7 @@ import { FramedPhoto } from '@/components/ui/FramedPhoto'
 import { imageSizes } from '@/config/imageSizes'
 import { getImage } from '@/lib/payload/media'
 import { resolveLink } from '@/lib/payload/resolveLink'
+import { fixOrphans } from '@/lib/typography/fixOrphans'
 import { formatPhone, toMailtoHref, toTelHref } from '@/lib/utils/contact'
 
 import styles from './HeroBlock.module.css'
@@ -22,9 +23,9 @@ export function HeroBlock({ block, data, isFirst }: BlockRenderProps<'hero'>) {
     <section className={styles.hero} data-tone="dark">
       <Container className={styles.grid}>
         <div>
-          {block.eyebrow && <span className="eyebrow">{block.eyebrow}</span>}
+          {block.eyebrow && <span className="eyebrow">{fixOrphans(block.eyebrow)}</span>}
           <Title className={`h1 ${styles.title}`}>
-            {block.heading}
+            {fixOrphans(block.heading)}
             {block.headingHighlight && (
               <>
                 {' '}

@@ -4,6 +4,7 @@ import Link from 'next/link'
 import { Icon } from '@/components/ui/Icon'
 import { Tag } from '@/components/ui/Tag'
 import { imageSizes } from '@/config/imageSizes'
+import { fixOrphans } from '@/lib/typography/fixOrphans'
 import { cx } from '@/lib/utils/cx'
 
 import styles from './PostCard.module.css'
@@ -47,8 +48,8 @@ export function PostCard({ post, headingLevel = 'h2' }: PostCardProps) {
       )}
       <span className={styles.body}>
         {post.category && <Tag className={styles.tag}>{post.category}</Tag>}
-        <Title className={`h4 ${styles.title}`}>{post.title}</Title>
-        <span className={cx('lineClamp3', styles.excerpt)}>{post.excerpt}</span>
+        <Title className={`h4 ${styles.title}`}>{fixOrphans(post.title)}</Title>
+        <span className={cx('lineClamp3', styles.excerpt)}>{fixOrphans(post.excerpt)}</span>
         <PostMeta
           publishedAt={post.publishedAt}
           readingTime={post.readingTime}

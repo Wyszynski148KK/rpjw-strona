@@ -1,6 +1,7 @@
 import { render, screen, within } from '@testing-library/react'
 
 import { CardsBlock } from './CardsBlock'
+import { desktopColumns } from './CustomCards'
 import { blockDataFixture, internalLink } from '../../../../tests/fixtures/blockData'
 
 import type { BlockOf } from '@/types/blocks'
@@ -77,7 +78,7 @@ describe('CardsBlock', () => {
       }),
     )
     expect(
-      screen.getByRole('heading', { level: 3, name: 'Koszt porady 369 zł brutto' }),
+      screen.getByRole('heading', { level: 3, name: 'Koszt porady 369\u00A0zł brutto' }),
     ).toBeInTheDocument()
     expect(screen.getByText('300 zł netto')).toBeInTheDocument()
   })
@@ -146,5 +147,11 @@ describe('CardsBlock', () => {
     )
     expect(screen.getByRole('heading', { level: 3, name: 'Konkret' })).toBeInTheDocument()
     expect(screen.queryByText('Dla kogo:')).not.toBeInTheDocument()
+  })
+})
+
+describe('desktopColumns', () => {
+  it('dopasowuje liczbę kolumn do liczby kart', () => {
+    expect([1, 2, 3, 4, 5, 6, 8].map(desktopColumns)).toEqual([1, 2, 3, 4, 4, 3, 4])
   })
 })

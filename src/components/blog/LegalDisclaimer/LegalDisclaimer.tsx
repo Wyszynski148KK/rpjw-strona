@@ -1,3 +1,4 @@
+import { fixOrphans } from '@/lib/typography/fixOrphans'
 import { cx } from '@/lib/utils/cx'
 
 import styles from './LegalDisclaimer.module.css'
@@ -12,7 +13,7 @@ export type LegalDisclaimerProps = {
 export function LegalDisclaimer({ className }: LegalDisclaimerProps) {
   return (
     <p role="note" className={cx(styles.note, className)}>
-      {legalDisclaimerText}
+      {fixOrphans(legalDisclaimerText)}
     </p>
   )
 }

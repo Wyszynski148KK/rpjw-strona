@@ -187,11 +187,115 @@ export interface Page {
       [k: string]: unknown;
     } | null;
     image?: (number | null) | Media;
+    /**
+     * Do 2 przycisków. Pierwszy jest złoty, drugi obramowany.
+     */
+    buttons?:
+      | {
+          /**
+           * E-mail i telefon są pobierane z Ustawień globalnych – nie trzeba ich wpisywać.
+           */
+          type: 'internal' | 'external' | 'email' | 'phone';
+          label?: string | null;
+          /**
+           * Wybierz stronę, specjalizację, wpis lub kategorię. Adres zaktualizuje się sam po zmianie sluga.
+           */
+          reference?:
+            | ({
+                relationTo: 'pages';
+                value: number | Page;
+              } | null)
+            | ({
+                relationTo: 'specializations';
+                value: number | Specialization;
+              } | null)
+            | ({
+                relationTo: 'posts';
+                value: number | Post;
+              } | null)
+            | ({
+                relationTo: 'categories';
+                value: number | Category;
+              } | null);
+          /**
+           * Pełny adres, np. https://www.google.com/maps/…, albo ścieżka zaczynająca się od „/”.
+           */
+          url?: string | null;
+          newTab?: boolean | null;
+          id?: string | null;
+        }[]
+      | null;
+    /**
+     * Pokazuje się zamiast zdjęcia, gdy dodasz co najmniej jedną cenę.
+     */
+    priceCard: {
+      label?: string | null;
+      rows?:
+        | {
+            name: string;
+            detail?: string | null;
+            price: string;
+            priceNote?: string | null;
+            id?: string | null;
+          }[]
+        | null;
+      points?:
+        | {
+            text: string;
+            id?: string | null;
+          }[]
+        | null;
+      link: {
+        /**
+         * E-mail i telefon są pobierane z Ustawień globalnych – nie trzeba ich wpisywać.
+         */
+        type: 'none' | 'internal' | 'external' | 'email' | 'phone';
+        label?: string | null;
+        /**
+         * Wybierz stronę, specjalizację, wpis lub kategorię. Adres zaktualizuje się sam po zmianie sluga.
+         */
+        reference?:
+          | ({
+              relationTo: 'pages';
+              value: number | Page;
+            } | null)
+          | ({
+              relationTo: 'specializations';
+              value: number | Specialization;
+            } | null)
+          | ({
+              relationTo: 'posts';
+              value: number | Post;
+            } | null)
+          | ({
+              relationTo: 'categories';
+              value: number | Category;
+            } | null);
+        /**
+         * Pełny adres, np. https://www.google.com/maps/…, albo ścieżka zaczynająca się od „/”.
+         */
+        url?: string | null;
+        newTab?: boolean | null;
+      };
+    };
   };
   /**
    * Dodawaj bloki przyciskiem „Dodaj blok”, zmieniaj kolejność przeciągając je lub strzałkami w menu bloku.
    */
-  layout?: (HeroBlock | TextBlock | CardsBlock | FaqBlock | CtaBlock | GalleryBlock)[] | null;
+  layout?:
+    | (
+        | HeroBlock
+        | TextBlock
+        | CardsBlock
+        | FaqBlock
+        | CtaBlock
+        | GalleryBlock
+        | ConsultationPlansBlock
+        | FeeFormsBlock
+        | PriceTablesBlock
+        | OfficeDetailsBlock
+      )[]
+    | null;
   showReviews?: boolean | null;
   /**
    * Np. 5 = po piątym bloku. 0 = na samej górze.
@@ -201,7 +305,7 @@ export interface Page {
   legal?: {
     lastUpdated?: string | null;
     /**
-     * Każdy paragraf to nagłówek i lista punktów. Numeracja (§) dodaje się sama. Możesz wpisać w tekście: {telefon}, {email}, {adres}, {ulica}, {administrator}, {cena-brutto}, {cena-netto} – w tych miejscach pojawią się aktualne dane z Ustawień globalnych.
+     * Każdy paragraf to nagłówek i lista punktów. Numeracja (§) dodaje się sama. Możesz wpisać w tekście: {telefon}, {email}, {adres}, {ulica}, {administrator}, {cena-brutto}, {cena-netto}, {nazwa}, {nip}, {nr-wpisu} – w tych miejscach pojawią się aktualne dane z Ustawień globalnych.
      */
     sections?:
       | {
@@ -369,73 +473,6 @@ export interface Media {
       filename?: string | null;
     };
   };
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "HeroBlock".
- */
-export interface HeroBlock {
-  /**
-   * Krótki napis wielkimi literami nad nagłówkiem, np. „Specjalizacje”.
-   */
-  eyebrow?: string | null;
-  /**
-   * Główny nagłówek strony. Na stronie może być tylko jeden taki nagłówek.
-   */
-  heading: string;
-  /**
-   * Dalsza część nagłówka wyświetlana złotą kursywą, zaraz po nagłówku.
-   */
-  headingHighlight?: string | null;
-  lead?: string | null;
-  primaryButton: {
-    /**
-     * E-mail i telefon są pobierane z Ustawień globalnych – nie trzeba ich wpisywać.
-     */
-    type: 'internal' | 'external' | 'email' | 'phone';
-    label?: string | null;
-    /**
-     * Wybierz stronę, specjalizację, wpis lub kategorię. Adres zaktualizuje się sam po zmianie sluga.
-     */
-    reference?:
-      | ({
-          relationTo: 'pages';
-          value: number | Page;
-        } | null)
-      | ({
-          relationTo: 'specializations';
-          value: number | Specialization;
-        } | null)
-      | ({
-          relationTo: 'posts';
-          value: number | Post;
-        } | null)
-      | ({
-          relationTo: 'categories';
-          value: number | Category;
-        } | null);
-    /**
-     * Pełny adres, np. https://www.google.com/maps/…, albo ścieżka zaczynająca się od „/”.
-     */
-    url?: string | null;
-    newTab?: boolean | null;
-  };
-  /**
-   * Numer z Ustawień globalnych.
-   */
-  showPhone?: boolean | null;
-  /**
-   * Adres z Ustawień globalnych.
-   */
-  showEmail?: boolean | null;
-  showCopyEmail?: boolean | null;
-  /**
-   * Zdjęcie pionowe, najlepiej 1040 × 1300 px. Ładuje się jako pierwsze na stronie.
-   */
-  portrait?: (number | null) | Media;
-  id?: string | null;
-  blockName?: string | null;
-  blockType: 'hero';
 }
 /**
  * Przeciągnij uchwyt na liście, aby zmienić kolejność w menu i na stronie. Kolejność zapisuje się od razu.
@@ -736,6 +773,73 @@ export interface User {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "HeroBlock".
+ */
+export interface HeroBlock {
+  /**
+   * Krótki napis wielkimi literami nad nagłówkiem, np. „Specjalizacje”.
+   */
+  eyebrow?: string | null;
+  /**
+   * Główny nagłówek strony. Na stronie może być tylko jeden taki nagłówek.
+   */
+  heading: string;
+  /**
+   * Dalsza część nagłówka wyświetlana złotą kursywą, zaraz po nagłówku.
+   */
+  headingHighlight?: string | null;
+  lead?: string | null;
+  primaryButton: {
+    /**
+     * E-mail i telefon są pobierane z Ustawień globalnych – nie trzeba ich wpisywać.
+     */
+    type: 'internal' | 'external' | 'email' | 'phone';
+    label?: string | null;
+    /**
+     * Wybierz stronę, specjalizację, wpis lub kategorię. Adres zaktualizuje się sam po zmianie sluga.
+     */
+    reference?:
+      | ({
+          relationTo: 'pages';
+          value: number | Page;
+        } | null)
+      | ({
+          relationTo: 'specializations';
+          value: number | Specialization;
+        } | null)
+      | ({
+          relationTo: 'posts';
+          value: number | Post;
+        } | null)
+      | ({
+          relationTo: 'categories';
+          value: number | Category;
+        } | null);
+    /**
+     * Pełny adres, np. https://www.google.com/maps/…, albo ścieżka zaczynająca się od „/”.
+     */
+    url?: string | null;
+    newTab?: boolean | null;
+  };
+  /**
+   * Numer z Ustawień globalnych.
+   */
+  showPhone?: boolean | null;
+  /**
+   * Adres z Ustawień globalnych.
+   */
+  showEmail?: boolean | null;
+  showCopyEmail?: boolean | null;
+  /**
+   * Zdjęcie pionowe, najlepiej 1040 × 1300 px. Ładuje się jako pierwsze na stronie.
+   */
+  portrait?: (number | null) | Media;
+  id?: string | null;
+  blockName?: string | null;
+  blockType: 'hero';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "TextBlock".
  */
 export interface TextBlock {
@@ -797,6 +901,10 @@ export interface TextBlock {
    * Zdjęcie w proporcjach 4:5, wyświetlane obok tekstu.
    */
   image?: (number | null) | Media;
+  /**
+   * Pozwala linkować do tej sekcji, np. /oferta#abonament. Małe litery bez polskich znaków.
+   */
+  anchor?: string | null;
   id?: string | null;
   blockName?: string | null;
   blockType: 'text';
@@ -817,7 +925,7 @@ export interface CardsBlock {
   heading?: string | null;
   subtitle?: string | null;
   /**
-   * Możesz wpisać w tekście: {telefon}, {email}, {adres}, {ulica}, {administrator}, {cena-brutto}, {cena-netto} – w tych miejscach pojawią się aktualne dane z Ustawień globalnych.
+   * Możesz wpisać w tekście: {telefon}, {email}, {adres}, {ulica}, {administrator}, {cena-brutto}, {cena-netto}, {nazwa}, {nip}, {nr-wpisu} – w tych miejscach pojawią się aktualne dane z Ustawień globalnych.
    */
   items?:
     | {
@@ -995,6 +1103,10 @@ export interface CardsBlock {
     url?: string | null;
     newTab?: boolean | null;
   };
+  /**
+   * Pozwala linkować do tej sekcji, np. /oferta#abonament. Małe litery bez polskich znaków.
+   */
+  anchor?: string | null;
   id?: string | null;
   blockName?: string | null;
   blockType: 'cards';
@@ -1043,6 +1155,10 @@ export interface FaqBlock {
         id?: string | null;
       }[]
     | null;
+  /**
+   * Pozwala linkować do tej sekcji, np. /oferta#abonament. Małe litery bez polskich znaków.
+   */
+  anchor?: string | null;
   id?: string | null;
   blockName?: string | null;
   blockType: 'faq';
@@ -1067,7 +1183,7 @@ export interface CtaBlock {
       }[]
     | null;
   /**
-   * Do 4 kafelków z ikoną. Możesz wpisać w tekście: {telefon}, {email}, {adres}, {ulica}, {administrator}, {cena-brutto}, {cena-netto} – w tych miejscach pojawią się aktualne dane z Ustawień globalnych.
+   * Do 4 kafelków z ikoną. Możesz wpisać w tekście: {telefon}, {email}, {adres}, {ulica}, {administrator}, {cena-brutto}, {cena-netto}, {nazwa}, {nip}, {nr-wpisu} – w tych miejscach pojawią się aktualne dane z Ustawień globalnych.
    */
   tiles?:
     | {
@@ -1167,6 +1283,10 @@ export interface CtaBlock {
         id?: string | null;
       }[]
     | null;
+  /**
+   * Pozwala linkować do tej sekcji, np. /oferta#abonament. Małe litery bez polskich znaków.
+   */
+  anchor?: string | null;
   id?: string | null;
   blockName?: string | null;
   blockType: 'cta';
@@ -1184,6 +1304,353 @@ export interface GalleryBlock {
   id?: string | null;
   blockName?: string | null;
   blockType: 'gallery';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "ConsultationPlansBlock".
+ */
+export interface ConsultationPlansBlock {
+  /**
+   * Krótki napis wielkimi literami nad nagłówkiem, np. „Specjalizacje”.
+   */
+  eyebrow?: string | null;
+  heading?: string | null;
+  plans?:
+    | {
+        name: string;
+        featured?: boolean | null;
+        badge?: string | null;
+        /**
+         * Np. „355 zł brutto”.
+         */
+        price: string;
+        /**
+         * Np. „288,62 zł netto · spotkanie do 1 godziny”.
+         */
+        priceNote?: string | null;
+        includes?:
+          | {
+              text: string;
+              id?: string | null;
+            }[]
+          | null;
+        /**
+         * Pierwsza część rozwijanej sekcji „Kiedy wybrać i warunki”.
+         */
+        whenToChoose?:
+          | {
+              text: string;
+              id?: string | null;
+            }[]
+          | null;
+        notes?:
+          | {
+              tone: 'warning' | 'highlight' | 'info';
+              text: {
+                root: {
+                  type: string;
+                  children: {
+                    type: any;
+                    version: number;
+                    [k: string]: unknown;
+                  }[];
+                  direction: ('ltr' | 'rtl') | null;
+                  format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+                  indent: number;
+                  version: number;
+                };
+                [k: string]: unknown;
+              };
+              id?: string | null;
+            }[]
+          | null;
+        button: {
+          /**
+           * E-mail i telefon są pobierane z Ustawień globalnych – nie trzeba ich wpisywać.
+           */
+          type: 'none' | 'internal' | 'external' | 'email' | 'phone';
+          label?: string | null;
+          /**
+           * Wybierz stronę, specjalizację, wpis lub kategorię. Adres zaktualizuje się sam po zmianie sluga.
+           */
+          reference?:
+            | ({
+                relationTo: 'pages';
+                value: number | Page;
+              } | null)
+            | ({
+                relationTo: 'specializations';
+                value: number | Specialization;
+              } | null)
+            | ({
+                relationTo: 'posts';
+                value: number | Post;
+              } | null)
+            | ({
+                relationTo: 'categories';
+                value: number | Category;
+              } | null);
+          /**
+           * Pełny adres, np. https://www.google.com/maps/…, albo ścieżka zaczynająca się od „/”.
+           */
+          url?: string | null;
+          newTab?: boolean | null;
+        };
+        id?: string | null;
+      }[]
+    | null;
+  /**
+   * Informacja wspólna dla wszystkich wariantów.
+   */
+  commonNote?: string | null;
+  /**
+   * Pozwala linkować do tej sekcji, np. /oferta#abonament. Małe litery bez polskich znaków.
+   */
+  anchor?: string | null;
+  id?: string | null;
+  blockName?: string | null;
+  blockType: 'consultationPlans';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "FeeFormsBlock".
+ */
+export interface FeeFormsBlock {
+  /**
+   * Krótki napis wielkimi literami nad nagłówkiem, np. „Specjalizacje”.
+   */
+  eyebrow?: string | null;
+  heading?: string | null;
+  subtitle?: string | null;
+  items?:
+    | {
+        /**
+         * Kliknij ikonę, aby ją wybrać.
+         */
+        icon?:
+          | (
+              | 'chevron-down'
+              | 'chevron-left'
+              | 'chevron-right'
+              | 'arrow-right'
+              | 'arrow-up'
+              | 'check'
+              | 'plus'
+              | 'close'
+              | 'search'
+              | 'alert'
+              | 'copy'
+              | 'cookie'
+              | 'lock'
+              | 'shield'
+              | 'document'
+              | 'pen'
+              | 'phone'
+              | 'mail'
+              | 'map-pin'
+              | 'clock'
+              | 'calendar'
+              | 'calendar-check'
+              | 'video'
+              | 'office'
+              | 'card'
+              | 'message'
+              | 'price-tag'
+              | 'calculator'
+              | 'refresh'
+              | 'confidential'
+              | 'globe'
+              | 'time'
+              | 'lawsuit'
+              | 'seizure'
+              | 'spory-z-firmami-windykacyjnymi'
+              | 'spory-z-bankami'
+              | 'spory-z-firmami-pozyczkowymi'
+              | 'sprawy-cywilne-w-sadzie'
+              | 'egzekucja-komornicza'
+              | 'wpisy-krd-big-infomonitor'
+              | 'zakladanie-i-obsluga-spolek'
+              | 'umowy'
+              | 'rozwody'
+              | 'prawo-rodzinne'
+              | 'spadki'
+              | 'prawo-karne'
+            )
+          | null;
+        /**
+         * Np. „Najczęściej wybierane”.
+         */
+        badge?: string | null;
+        title: string;
+        text?: string | null;
+        /**
+         * Cały tekst, razem z „Dla kogo:”.
+         */
+        audience?: string | null;
+        price?: string | null;
+        priceNote?: string | null;
+        link: {
+          /**
+           * E-mail i telefon są pobierane z Ustawień globalnych – nie trzeba ich wpisywać.
+           */
+          type: 'none' | 'internal' | 'external' | 'email' | 'phone';
+          label?: string | null;
+          /**
+           * Wybierz stronę, specjalizację, wpis lub kategorię. Adres zaktualizuje się sam po zmianie sluga.
+           */
+          reference?:
+            | ({
+                relationTo: 'pages';
+                value: number | Page;
+              } | null)
+            | ({
+                relationTo: 'specializations';
+                value: number | Specialization;
+              } | null)
+            | ({
+                relationTo: 'posts';
+                value: number | Post;
+              } | null)
+            | ({
+                relationTo: 'categories';
+                value: number | Category;
+              } | null);
+          /**
+           * Pełny adres, np. https://www.google.com/maps/…, albo ścieżka zaczynająca się od „/”.
+           */
+          url?: string | null;
+          newTab?: boolean | null;
+        };
+        id?: string | null;
+      }[]
+    | null;
+  /**
+   * Pozwala linkować do tej sekcji, np. /oferta#abonament. Małe litery bez polskich znaków.
+   */
+  anchor?: string | null;
+  id?: string | null;
+  blockName?: string | null;
+  blockType: 'feeForms';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "PriceTablesBlock".
+ */
+export interface PriceTablesBlock {
+  background: 'white' | 'dark';
+  /**
+   * Krótki napis wielkimi literami nad nagłówkiem, np. „Specjalizacje”.
+   */
+  eyebrow?: string | null;
+  heading?: string | null;
+  subtitle?: string | null;
+  tables?:
+    | {
+        heading?: string | null;
+        /**
+         * Pierwsza kolumna to nazwy wierszy, kolejne to kwoty.
+         */
+        columns?:
+          | {
+              label: string;
+              id?: string | null;
+            }[]
+          | null;
+        rows?:
+          | {
+              label: string;
+              /**
+               * Kolejno dla kolumn od drugiej.
+               */
+              values?:
+                | {
+                    value: string;
+                    id?: string | null;
+                  }[]
+                | null;
+              /**
+               * Zajmie miejsce kolumn, dla których nie wpisano wartości.
+               */
+              note?: string | null;
+              id?: string | null;
+            }[]
+          | null;
+        footnote?: string | null;
+        id?: string | null;
+      }[]
+    | null;
+  priceList?: {
+    heading?: string | null;
+    items?:
+      | {
+          title?: string | null;
+          text: string;
+          price: string;
+          priceNote?: string | null;
+          id?: string | null;
+        }[]
+      | null;
+    footnote?: string | null;
+  };
+  /**
+   * Np. „Srebrny:” i „9,1% taniej”.
+   */
+  highlights?:
+    | {
+        label: string;
+        value: string;
+        id?: string | null;
+      }[]
+    | null;
+  infoBox?: {
+    heading?: string | null;
+    text?: string | null;
+    /**
+     * Oznaczane kolejno literami a, b, c.
+     */
+    options?:
+      | {
+          text: string;
+          id?: string | null;
+        }[]
+      | null;
+    note?: string | null;
+    example?: {
+      root: {
+        type: string;
+        children: {
+          type: any;
+          version: number;
+          [k: string]: unknown;
+        }[];
+        direction: ('ltr' | 'rtl') | null;
+        format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+        indent: number;
+        version: number;
+      };
+      [k: string]: unknown;
+    } | null;
+  };
+  /**
+   * Pozwala linkować do tej sekcji, np. /oferta#abonament. Małe litery bez polskich znaków.
+   */
+  anchor?: string | null;
+  id?: string | null;
+  blockName?: string | null;
+  blockType: 'priceTables';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "OfficeDetailsBlock".
+ */
+export interface OfficeDetailsBlock {
+  /**
+   * Możesz wpisać w tekście: {telefon}, {email}, {adres}, {ulica}, {administrator}, {cena-brutto}, {cena-netto}, {nazwa}, {nip}, {nr-wpisu} – w tych miejscach pojawią się aktualne dane z Ustawień globalnych.
+   */
+  text: string;
+  id?: string | null;
+  blockName?: string | null;
+  blockType: 'officeDetails';
 }
 /**
  * Wiadomości z formularzy na stronie. Otwarcie zapytania oznacza je jako przeczytane. Treści nie można zmieniać.
@@ -1488,6 +1955,45 @@ export interface PagesSelect<T extends boolean = true> {
         eyebrow?: T;
         lead?: T;
         image?: T;
+        buttons?:
+          | T
+          | {
+              type?: T;
+              label?: T;
+              reference?: T;
+              url?: T;
+              newTab?: T;
+              id?: T;
+            };
+        priceCard?:
+          | T
+          | {
+              label?: T;
+              rows?:
+                | T
+                | {
+                    name?: T;
+                    detail?: T;
+                    price?: T;
+                    priceNote?: T;
+                    id?: T;
+                  };
+              points?:
+                | T
+                | {
+                    text?: T;
+                    id?: T;
+                  };
+              link?:
+                | T
+                | {
+                    type?: T;
+                    label?: T;
+                    reference?: T;
+                    url?: T;
+                    newTab?: T;
+                  };
+            };
       };
   layout?:
     | T
@@ -1498,6 +2004,10 @@ export interface PagesSelect<T extends boolean = true> {
         faq?: T | FaqBlockSelect<T>;
         cta?: T | CtaBlockSelect<T>;
         gallery?: T | GalleryBlockSelect<T>;
+        consultationPlans?: T | ConsultationPlansBlockSelect<T>;
+        feeForms?: T | FeeFormsBlockSelect<T>;
+        priceTables?: T | PriceTablesBlockSelect<T>;
+        officeDetails?: T | OfficeDetailsBlockSelect<T>;
       };
   showReviews?: T;
   reviewsAfterBlock?: T;
@@ -1583,6 +2093,7 @@ export interface TextBlockSelect<T extends boolean = true> {
         newTab?: T;
       };
   image?: T;
+  anchor?: T;
   id?: T;
   blockName?: T;
 }
@@ -1641,6 +2152,7 @@ export interface CardsBlockSelect<T extends boolean = true> {
         url?: T;
         newTab?: T;
       };
+  anchor?: T;
   id?: T;
   blockName?: T;
 }
@@ -1665,6 +2177,7 @@ export interface FaqBlockSelect<T extends boolean = true> {
             };
         id?: T;
       };
+  anchor?: T;
   id?: T;
   blockName?: T;
 }
@@ -1702,6 +2215,7 @@ export interface CtaBlockSelect<T extends boolean = true> {
         newTab?: T;
         id?: T;
       };
+  anchor?: T;
   id?: T;
   blockName?: T;
 }
@@ -1712,6 +2226,173 @@ export interface CtaBlockSelect<T extends boolean = true> {
 export interface GalleryBlockSelect<T extends boolean = true> {
   heading?: T;
   images?: T;
+  id?: T;
+  blockName?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "ConsultationPlansBlock_select".
+ */
+export interface ConsultationPlansBlockSelect<T extends boolean = true> {
+  eyebrow?: T;
+  heading?: T;
+  plans?:
+    | T
+    | {
+        name?: T;
+        featured?: T;
+        badge?: T;
+        price?: T;
+        priceNote?: T;
+        includes?:
+          | T
+          | {
+              text?: T;
+              id?: T;
+            };
+        whenToChoose?:
+          | T
+          | {
+              text?: T;
+              id?: T;
+            };
+        notes?:
+          | T
+          | {
+              tone?: T;
+              text?: T;
+              id?: T;
+            };
+        button?:
+          | T
+          | {
+              type?: T;
+              label?: T;
+              reference?: T;
+              url?: T;
+              newTab?: T;
+            };
+        id?: T;
+      };
+  commonNote?: T;
+  anchor?: T;
+  id?: T;
+  blockName?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "FeeFormsBlock_select".
+ */
+export interface FeeFormsBlockSelect<T extends boolean = true> {
+  eyebrow?: T;
+  heading?: T;
+  subtitle?: T;
+  items?:
+    | T
+    | {
+        icon?: T;
+        badge?: T;
+        title?: T;
+        text?: T;
+        audience?: T;
+        price?: T;
+        priceNote?: T;
+        link?:
+          | T
+          | {
+              type?: T;
+              label?: T;
+              reference?: T;
+              url?: T;
+              newTab?: T;
+            };
+        id?: T;
+      };
+  anchor?: T;
+  id?: T;
+  blockName?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "PriceTablesBlock_select".
+ */
+export interface PriceTablesBlockSelect<T extends boolean = true> {
+  background?: T;
+  eyebrow?: T;
+  heading?: T;
+  subtitle?: T;
+  tables?:
+    | T
+    | {
+        heading?: T;
+        columns?:
+          | T
+          | {
+              label?: T;
+              id?: T;
+            };
+        rows?:
+          | T
+          | {
+              label?: T;
+              values?:
+                | T
+                | {
+                    value?: T;
+                    id?: T;
+                  };
+              note?: T;
+              id?: T;
+            };
+        footnote?: T;
+        id?: T;
+      };
+  priceList?:
+    | T
+    | {
+        heading?: T;
+        items?:
+          | T
+          | {
+              title?: T;
+              text?: T;
+              price?: T;
+              priceNote?: T;
+              id?: T;
+            };
+        footnote?: T;
+      };
+  highlights?:
+    | T
+    | {
+        label?: T;
+        value?: T;
+        id?: T;
+      };
+  infoBox?:
+    | T
+    | {
+        heading?: T;
+        text?: T;
+        options?:
+          | T
+          | {
+              text?: T;
+              id?: T;
+            };
+        note?: T;
+        example?: T;
+      };
+  anchor?: T;
+  id?: T;
+  blockName?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "OfficeDetailsBlock_select".
+ */
+export interface OfficeDetailsBlockSelect<T extends boolean = true> {
+  text?: T;
   id?: T;
   blockName?: T;
 }
@@ -2170,6 +2851,14 @@ export interface SiteSetting {
    * Link do wizytówki w Mapach Google – używany m.in. przy opiniach.
    */
   googleProfileUrl?: string | null;
+  /**
+   * Logo Krajowej Izby Radców Prawnych przy danych kancelarii.
+   */
+  showKirpLogo?: boolean | null;
+  /**
+   * Otwiera się w nowej karcie. Zostaw puste, aby logo nie było linkiem.
+   */
+  kirpUrl?: string | null;
   defaultSeo?: {
     /**
      * W miejsce %s wstawi się tytuł strony.
@@ -2273,7 +2962,7 @@ export interface Navigation {
     newTab?: boolean | null;
   };
   /**
-   * Możesz wpisać w tekście: {telefon}, {email}, {adres}, {ulica}, {administrator}, {cena-brutto}, {cena-netto} – w tych miejscach pojawią się aktualne dane z Ustawień globalnych.
+   * Możesz wpisać w tekście: {telefon}, {email}, {adres}, {ulica}, {administrator}, {cena-brutto}, {cena-netto}, {nazwa}, {nip}, {nr-wpisu} – w tych miejscach pojawią się aktualne dane z Ustawień globalnych.
    */
   megaMenuFooterText?: string | null;
   megaMenuLink: {
@@ -2456,6 +3145,8 @@ export interface SiteSettingsSelect<T extends boolean = true> {
   facebookUrl?: T;
   linkedinUrl?: T;
   googleProfileUrl?: T;
+  showKirpLogo?: T;
+  kirpUrl?: T;
   defaultSeo?:
     | T
     | {

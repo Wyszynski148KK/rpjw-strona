@@ -6,6 +6,9 @@ export type SettingsTokenValues = {
   administrator?: string | null
   'cena-brutto'?: string | null
   'cena-netto'?: string | null
+  nazwa?: string | null
+  nip?: string | null
+  'nr-wpisu'?: string | null
 }
 
 export type SettingsToken = keyof SettingsTokenValues
@@ -18,6 +21,9 @@ export const settingsTokenDescriptions: Record<SettingsToken, string> = {
   administrator: 'pełne dane kancelarii (nazwa, adres, NIP, e-mail, telefon)',
   'cena-brutto': 'cena konsultacji brutto',
   'cena-netto': 'cena konsultacji netto',
+  nazwa: 'nazwa kancelarii',
+  nip: 'NIP',
+  'nr-wpisu': 'numer wpisu na listę radców prawnych',
 }
 
 export const settingsTokensHelp = `Możesz wpisać w tekście: ${Object.keys(settingsTokenDescriptions)

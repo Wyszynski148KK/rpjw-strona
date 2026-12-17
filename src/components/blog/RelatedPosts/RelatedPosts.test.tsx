@@ -20,7 +20,7 @@ describe('RelatedPosts', () => {
     )
     expect(screen.getByRole('heading', { level: 2, name: 'Powiązane wpisy' })).toBeInTheDocument()
     expect(
-      screen.getByRole('heading', { level: 3, name: 'Rozliczenie z bankiem' }),
+      screen.getByRole('heading', { level: 3, name: 'Rozliczenie z\u00A0bankiem' }),
     ).toBeInTheDocument()
   })
 

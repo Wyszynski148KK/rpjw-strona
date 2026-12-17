@@ -64,3 +64,13 @@ export const authorFixturePost = {
 } as const
 
 export const authorFixturePostPath = `/blog/${authorFixturePost.slug}`
+
+export const typographyFixturePost = {
+  slug: 'wpis-testowy-twarde-spacje',
+  title: 'Wpis testowy – twarde spacje',
+  categorySlug: 'windykacja',
+  publishedAt: '2019-01-15T09:00:00.000Z',
+  paragraph: 'Sprawdź umowę i aneksy w dokumentach z banku, a potem porównaj je z wyciągami.',
+} as const
+
+export const typographyFixturePostPath = `/blog/${typographyFixturePost.slug}`

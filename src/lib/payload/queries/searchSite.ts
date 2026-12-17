@@ -1,3 +1,4 @@
+import { isSearchableQuery } from '@/lib/blog/searchParams'
 import { getPayloadClient } from '@/lib/payload/getPayloadClient'
 import { getDocumentPath } from '@/lib/seo/paths'
 import { collectionTag } from '@/payload/hooks/revalidatePage'
@@ -17,7 +18,7 @@ export type SearchResult = {
 const resultsPerType = 20
 
 export function searchSite(query: string): Promise<SearchResult[]> {
-  if (!query) return Promise.resolve([])
+  if (!isSearchableQuery(query)) return Promise.resolve([])
   return cachedQuery(
     ['search', query.toLowerCase()],
     [collectionTag('posts'), collectionTag('specializations')],

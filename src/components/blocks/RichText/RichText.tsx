@@ -3,6 +3,7 @@ import { LinkJSXConverter, RichText as LexicalRichText } from '@payloadcms/richt
 import { cx } from '@/lib/utils/cx'
 
 import { internalDocToHref } from './internalDocToHref'
+import { withTypography } from './typographyConverters'
 
 import type { SerializedEditorState } from '@payloadcms/richtext-lexical/lexical'
 import type { JSXConvertersFunction } from '@payloadcms/richtext-lexical/react'
@@ -25,10 +26,11 @@ export type RichTextProps = {
   prose?: boolean
 }
 
-const converters: JSXConvertersFunction = ({ defaultConverters }) => ({
-  ...defaultConverters,
-  ...LinkJSXConverter({ internalDocToHref }),
-})
+const converters: JSXConvertersFunction = ({ defaultConverters }) =>
+  withTypography({
+    ...defaultConverters,
+    ...LinkJSXConverter({ internalDocToHref }),
+  })
 
 export function hasRichTextContent(data: RichTextValue | null | undefined): data is RichTextValue {
   return Boolean(data?.root?.children?.length)

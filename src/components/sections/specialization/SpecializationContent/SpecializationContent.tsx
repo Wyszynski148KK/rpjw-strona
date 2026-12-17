@@ -3,6 +3,7 @@ import { JsonLd } from '@/components/seo/JsonLd'
 import { Accordion } from '@/components/ui/Accordion'
 import { CheckList } from '@/components/ui/CheckList'
 import { Reveal } from '@/components/ui/Reveal'
+import { fixOrphans } from '@/lib/typography/fixOrphans'
 
 import { CaseSteps } from './CaseSteps'
 import styles from './SpecializationContent.module.css'
@@ -18,13 +19,13 @@ function toParagraphs(text: string) {
     .split(/\n+/)
     .map((paragraph) => paragraph.trim())
     .filter(Boolean)
-    .map((paragraph) => <p key={paragraph}>{paragraph}</p>)
+    .map((paragraph) => <p key={paragraph}>{fixOrphans(paragraph)}</p>)
 }
 
 export function SpecializationContent({ specialization }: SpecializationContentProps) {
-  const help = (specialization.help ?? []).map((item) => item.text)
+  const help = (specialization.help ?? []).map((item) => fixOrphans(item.text))
   const steps = specialization.steps ?? []
-  const documents = (specialization.documents ?? []).map((item) => item.text)
+  const documents = (specialization.documents ?? []).map((item) => fixOrphans(item.text))
   const faq = (specialization.faq ?? []).filter((item) => item.question && item.answer)
   const faqJsonLd = buildFaqJsonLd(
     faq.map((item) => ({ question: item.question, answer: item.answer ?? '' })),
@@ -32,7 +33,7 @@ export function SpecializationContent({ specialization }: SpecializationContentP
 
   return (
     <>
-      {specialization.intro && <p className={styles.intro}>{specialization.intro}</p>}
+      {specialization.intro && <p className={styles.intro}>{fixOrphans(specialization.intro)}</p>}
       {help.length > 0 && (
         <Reveal as="section" className={styles.part}>
           <h2 className={`h3 ${styles.title}`}>W czym pomagam</h2>
@@ -51,8 +52,9 @@ export function SpecializationContent({ specialization }: SpecializationContentP
           <div className={styles.documents}>
             <CheckList items={documents} icon="document" />
             <p className={styles.documentsNote}>
-              Nie masz wszystkiego? To nie przeszkoda – podczas konsultacji ustalimy, czego brakuje
-              i jak to uzyskać.
+              {fixOrphans(
+                'Nie masz wszystkiego? To nie przeszkoda – podczas konsultacji ustalimy, czego brakuje i jak to uzyskać.',
+              )}
             </p>
           </div>
         </Reveal>
@@ -62,7 +64,7 @@ export function SpecializationContent({ specialization }: SpecializationContentP
           <h2 className={`h3 ${styles.faqTitle}`}>Najczęstsze pytania</h2>
           <Accordion
             items={faq.map((item) => ({
-              question: item.question,
+              question: fixOrphans(item.question),
               answer: toParagraphs(item.answer ?? ''),
             }))}
           />

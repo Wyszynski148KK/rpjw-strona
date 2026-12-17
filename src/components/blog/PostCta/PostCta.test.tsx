@@ -27,7 +27,7 @@ describe('PostCta', () => {
   it('bez pól wpisu pokazuje domyślny nagłówek i tekst', () => {
     render(<PostCta />)
     expect(
-      screen.getByRole('heading', { level: 2, name: 'Umów spotkanie w tej sprawie' }),
+      screen.getByRole('heading', { level: 2, name: 'Umów spotkanie w\u00A0tej sprawie' }),
     ).toBeInTheDocument()
     expect(screen.getByText(/Opowiedz o swojej sytuacji/)).toBeInTheDocument()
     expect(screen.getByRole('link', { name: 'Umów spotkanie' })).toBeInTheDocument()

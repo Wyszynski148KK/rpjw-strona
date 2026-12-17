@@ -3,6 +3,7 @@ import Link from 'next/link'
 import { Icon } from '@/components/ui/Icon'
 import { IconCircle } from '@/components/ui/IconCircle'
 import { Reveal } from '@/components/ui/Reveal'
+import { fixOrphans } from '@/lib/typography/fixOrphans'
 
 import styles from './RelatedContent.module.css'
 
@@ -22,8 +23,8 @@ export function RelatedSpecializations({ items }: RelatedSpecializationsProps) {
           <Reveal key={item.id} className={styles.cell}>
             <Link href={item.href} className={styles.card}>
               <IconCircle name={item.icon} />
-              <h3 className="h4">{item.name}</h3>
-              <p className={styles.text}>{item.shortDescription}</p>
+              <h3 className="h4">{fixOrphans(item.name)}</h3>
+              <p className={styles.text}>{fixOrphans(item.shortDescription)}</p>
               <span className={styles.more}>
                 Dowiedz się więcej
                 <Icon name="arrow-right" size={18} />

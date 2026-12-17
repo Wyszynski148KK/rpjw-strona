@@ -53,7 +53,9 @@ test.describe('Lista wpisów', () => {
     const windykacjaTitles = fixturePosts
       .filter((post) => post.categorySlug === 'windykacja')
       .map((post) => post.title)
-    const titles = await page.locator(postTitleSelector).allTextContents()
+    const titles = (await page.locator(postTitleSelector).allTextContents()).map((title) =>
+      title.replace(/\u00A0/g, ' '),
+    )
     expect(titles.length).toBeGreaterThan(0)
     expect(titles.every((title) => !title.includes('umowa kredytu'))).toBe(true)
     expect(titles.some((title) => windykacjaTitles.includes(title))).toBe(true)

@@ -1,3 +1,4 @@
+import { fixOrphans } from '@/lib/typography/fixOrphans'
 import { replaceSettingsTokens } from '@/lib/utils/settingsTokens'
 
 import { CustomCards } from './CustomCards'
@@ -26,6 +27,6 @@ export type CardsBlockProps = BlockRenderProps<'cards'>
 
 export function CardsBlock(props: CardsBlockProps) {
   const Variant = variants[props.block.source] ?? CustomCards
-  const format = (text: string) => replaceSettingsTokens(text, props.data.site.tokens)
+  const format = (text: string) => fixOrphans(replaceSettingsTokens(text, props.data.site.tokens))
   return <Variant {...props} format={format} />
 }

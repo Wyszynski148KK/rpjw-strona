@@ -40,7 +40,10 @@ describe('PageView', () => {
       <PageView
         page={{
           ...basePage,
-          pageHeader: { lead: paragraphs('Zadzwoń albo napisz.') },
+          pageHeader: {
+            lead: paragraphs('Zadzwoń albo napisz.'),
+            priceCard: { link: { type: 'none' } },
+          },
           showContactSection: true,
         }}
         blockData={blockDataFixture}

@@ -8,8 +8,8 @@ describe('SpecializationsList', () => {
     render(<SpecializationsList items={blockDataFixture.specializations} />)
     expect(
       screen.getAllByRole('heading', { level: 2 }).map((heading) => heading.textContent),
-    ).toEqual(['Spory z bankami', 'Umowy'])
-    expect(screen.getByRole('link', { name: /Spory z bankami/ })).toHaveAttribute(
+    ).toEqual(['Spory z\u00A0bankami', 'Umowy'])
+    expect(screen.getByRole('link', { name: /Spory z\u00A0bankami/ })).toHaveAttribute(
       'href',
       '/specjalizacje/spory-z-bankami',
     )

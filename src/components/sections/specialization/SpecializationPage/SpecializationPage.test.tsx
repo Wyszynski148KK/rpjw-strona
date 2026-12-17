@@ -30,7 +30,7 @@ describe('SpecializationPage', () => {
     )
     expect(
       screen.getAllByRole('heading', { level: 1 }).map((heading) => heading.textContent),
-    ).toEqual(['Spory z bankami'])
+    ).toEqual(['Spory z\u00A0bankami'])
     expect(screen.getByRole('link', { name: 'Specjalizacje' })).toHaveAttribute(
       'href',
       '/specjalizacje',

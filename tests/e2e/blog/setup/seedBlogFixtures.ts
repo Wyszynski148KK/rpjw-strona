@@ -18,6 +18,7 @@ import {
   wideContentLongUrl,
   wideContentLongWord,
 } from './blogFixtures'
+import { seedTypographyFixturePost } from './seedTypographyFixturePost'
 
 import type { FixturePost } from './blogFixtures'
 import type { Payload } from 'payload'
@@ -165,6 +166,7 @@ const payload = await getPayload({ config })
 try {
   await seedFixturePosts(payload)
   await seedAuthorFixturePost(payload)
+  await seedTypographyFixturePost(payload)
   await unpublishOldPost(payload)
   await requestAppRevalidation(payload.logger)
   process.exit(0)

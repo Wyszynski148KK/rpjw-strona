@@ -1,6 +1,7 @@
 import { Reveal } from '@/components/ui/Reveal'
 import { Section } from '@/components/ui/Section'
 import { Tile } from '@/components/ui/Tile'
+import { fixOrphans } from '@/lib/typography/fixOrphans'
 
 import styles from './SpecializationsList.module.css'
 
@@ -19,8 +20,8 @@ export function SpecializationsList({ items }: SpecializationsListProps) {
           <Reveal key={item.id} className={styles.cell}>
             <Tile
               href={item.href}
-              title={item.name}
-              description={item.shortDescription}
+              title={fixOrphans(item.name)}
+              description={fixOrphans(item.shortDescription)}
               icon={item.icon}
               headingLevel={2}
               className={styles.tile}

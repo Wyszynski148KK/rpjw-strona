@@ -6,6 +6,7 @@ import { Section } from '@/components/ui/Section'
 import { imageSizes } from '@/config/imageSizes'
 import { getImage } from '@/lib/payload/media'
 import { resolveLink } from '@/lib/payload/resolveLink'
+import { fixOrphans } from '@/lib/typography/fixOrphans'
 import { cx } from '@/lib/utils/cx'
 
 import styles from './TextBlock.module.css'
@@ -20,10 +21,10 @@ export function TextBlock({ block, data, headingId }: BlockRenderProps<'text'>) 
 
   const content = (
     <div className={styles.content}>
-      {block.eyebrow && <span className="eyebrow">{block.eyebrow}</span>}
+      {block.eyebrow && <span className="eyebrow">{fixOrphans(block.eyebrow)}</span>}
       {block.heading && (
         <h2 className={`h2 ${styles.title}`} id={headingId}>
-          {block.heading}
+          {fixOrphans(block.heading)}
         </h2>
       )}
       <RichText data={block.content} prose={!withImage} className={styles.body} />

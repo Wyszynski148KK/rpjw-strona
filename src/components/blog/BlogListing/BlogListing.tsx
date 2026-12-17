@@ -3,7 +3,8 @@ import { FeaturedPost } from '@/components/blog/FeaturedPost'
 import { PostGrid } from '@/components/blog/PostGrid'
 import { Pagination } from '@/components/ui/Pagination'
 import { Section } from '@/components/ui/Section'
-import { buildListingHref } from '@/lib/blog'
+import { buildListingHref, isSearchableQuery, searchQueryTooShortMessage } from '@/lib/blog'
+import { formatCount } from '@/lib/utils/plural'
 
 import { BlogEmpty } from './BlogEmpty'
 import { BlogHeader } from './BlogHeader'
@@ -23,6 +24,13 @@ export type BlogListingProps = {
   listing: BlogPostsPage
 }
 
+export function blogSearchStatus(query: string, total: number): string | null {
+  if (!query) return null
+  if (!isSearchableQuery(query)) return searchQueryTooShortMessage
+  if (total === 0) return `Brak wyników dla „${query}”`
+  return `Znaleziono ${formatCount(total, ['wpis', 'wpisy', 'wpisów'])} dla „${query}”`
+}
+
 export function BlogListing({
   title,
   breadcrumbs,
@@ -34,11 +42,19 @@ export function BlogListing({
   listing,
 }: BlogListingProps) {
   const isEmpty = !featured && listing.posts.length === 0
-  const emptyTitle = query ? `Brak wyników dla „${query}”` : 'Brak wpisów w tej kategorii'
+  const isSearch = isSearchableQuery(query)
+  const emptyTitle = isSearch ? `Brak wyników dla „${query}”` : 'Brak wpisów w tej kategorii'
+  const searchStatus = blogSearchStatus(query, listing.totalDocs)
 
   return (
     <>
-      <BlogHeader title={title} breadcrumbs={breadcrumbs} searchAction={basePath} query={query} />
+      <BlogHeader
+        title={title}
+        breadcrumbs={breadcrumbs}
+        searchAction={basePath}
+        query={query}
+        searchStatus={searchStatus}
+      />
       <Section tone="navy">
         <CategoryFilter categories={categories} activeSlug={activeCategorySlug} />
         {featured && <FeaturedPost post={featured} />}

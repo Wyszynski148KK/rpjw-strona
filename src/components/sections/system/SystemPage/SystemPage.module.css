@@ -52,3 +52,10 @@
 .phoneLink:hover {
   color: var(--color-gold-dark);
 }
+
+.search {
+  width: 100%;
+  max-width: 560px;
+  margin-top: var(--space-2);
+  text-align: left;
+}

@@ -9,8 +9,8 @@ import { UnorderedListFeatureClient as UnorderedListFeatureClient_e70f5e05f09f93
 import { BoldFeatureClient as BoldFeatureClient_e70f5e05f09f93e00b997edb1ef0c864 } from '@payloadcms/richtext-lexical/client'
 import { ItalicFeatureClient as ItalicFeatureClient_e70f5e05f09f93e00b997edb1ef0c864 } from '@payloadcms/richtext-lexical/client'
 import { ParagraphFeatureClient as ParagraphFeatureClient_e70f5e05f09f93e00b997edb1ef0c864 } from '@payloadcms/richtext-lexical/client'
-import { IconPickerField as IconPickerField_203aee2d86468afe0921580d4389cd02 } from '../../../components/admin/IconPickerField'
 import { ArrayRowControls as ArrayRowControls_5100c81e46568f360ae45d8eeca57e5a } from '../../../components/admin/ArrayRowControls'
+import { IconPickerField as IconPickerField_203aee2d86468afe0921580d4389cd02 } from '../../../components/admin/IconPickerField'
 import { OverviewComponent as OverviewComponent_a8a977ebc872c5d5ea7ee689724c0860 } from '@payloadcms/plugin-seo/client'
 import { SeoMetaField as SeoMetaField_b6c97f8465ce72dfafe166d671e1d0f4 } from '../../../components/admin/SeoMetaField'
 import { MetaImageComponent as MetaImageComponent_a8a977ebc872c5d5ea7ee689724c0860 } from '@payloadcms/plugin-seo/client'
@@ -39,8 +39,8 @@ export const importMap = {
   "@payloadcms/richtext-lexical/client#BoldFeatureClient": BoldFeatureClient_e70f5e05f09f93e00b997edb1ef0c864,
   "@payloadcms/richtext-lexical/client#ItalicFeatureClient": ItalicFeatureClient_e70f5e05f09f93e00b997edb1ef0c864,
   "@payloadcms/richtext-lexical/client#ParagraphFeatureClient": ParagraphFeatureClient_e70f5e05f09f93e00b997edb1ef0c864,
-  "/components/admin/IconPickerField#IconPickerField": IconPickerField_203aee2d86468afe0921580d4389cd02,
   "/components/admin/ArrayRowControls#ArrayRowControls": ArrayRowControls_5100c81e46568f360ae45d8eeca57e5a,
+  "/components/admin/IconPickerField#IconPickerField": IconPickerField_203aee2d86468afe0921580d4389cd02,
   "@payloadcms/plugin-seo/client#OverviewComponent": OverviewComponent_a8a977ebc872c5d5ea7ee689724c0860,
   "/components/admin/SeoMetaField#SeoMetaField": SeoMetaField_b6c97f8465ce72dfafe166d671e1d0f4,
   "@payloadcms/plugin-seo/client#MetaImageComponent": MetaImageComponent_a8a977ebc872c5d5ea7ee689724c0860,

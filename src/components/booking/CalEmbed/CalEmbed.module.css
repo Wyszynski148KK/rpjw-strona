@@ -1,12 +1,19 @@
 .frame {
+  --cal-frame-pad: 0px;
+  --cal-placeholder-height: 965px;
+
   position: relative;
   width: 100%;
   min-width: 0;
   max-width: 100%;
-  min-height: 560px;
   border: 1px solid var(--color-line);
   border-radius: var(--radius-sm);
   background: var(--color-white);
+}
+
+.frame[data-state='waiting'],
+.frame[data-state='loading'] {
+  min-height: calc(var(--cal-placeholder-height) + 2 * var(--cal-frame-pad) + 2px);
 }
 
 .calendar {
@@ -14,6 +21,12 @@
   width: 100%;
   min-width: 0;
   max-width: 100%;
+  opacity: 0;
+  transition: opacity 0.45s var(--ease-default);
+}
+
+.frame[data-state='ready'] .calendar {
+  opacity: 1;
 }
 
 .calendar :global(cal-inline) {
@@ -33,29 +46,71 @@
 
 .skeleton {
   position: absolute;
-  inset: 0;
+  inset: var(--cal-frame-pad);
+  z-index: 1;
   display: flex;
   flex-direction: column;
-  gap: var(--space-4);
+  gap: var(--space-6);
+  overflow: hidden;
+  padding: var(--space-5);
   background: var(--color-white);
+  transition:
+    opacity 0.45s var(--ease-default),
+    visibility 0s linear 0.45s;
 }
 
-.skeletonGrid {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  gap: var(--space-4);
+.frame[data-state='ready'] .skeleton {
+  visibility: hidden;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.skeletonProfile,
+.skeletonEvent {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.skeletonProfile {
+  padding: var(--space-5);
+  border: 1px solid var(--color-line);
+}
+
+.skeletonList {
+  border: 1px solid var(--color-line);
+}
+
+.skeletonEvent {
+  padding: var(--space-5);
+}
+
+.skeletonEvent + .skeletonEvent {
+  border-top: 1px solid var(--color-line);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .calendar,
+  .skeleton {
+    transition: none;
+  }
 }
 
 @media (width >= 641px) {
   .frame {
-    padding: clamp(20px, 4vw, 40px);
+    --cal-frame-pad: clamp(20px, 4vw, 40px);
+    --cal-placeholder-height: 900px;
+
+    padding: var(--cal-frame-pad);
   }
 
   .skeleton {
-    inset: clamp(20px, 4vw, 40px);
+    align-items: center;
+    padding-top: 48px;
   }
 
-  .skeletonGrid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+  .skeletonProfile,
+  .skeletonList {
+    width: min(100%, 736px);
   }
 }

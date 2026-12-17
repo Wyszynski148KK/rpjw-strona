@@ -89,7 +89,7 @@ test.describe('Układ wpisu', () => {
     await page.goto(`/blog/${inheritanceOldPostSlug}`)
     await expect(page.locator('.prose .lead')).toHaveCount(0)
     await expect(
-      page.locator('.prose').getByText(/chciałbym napisać o temacie odrzucenia spadku/),
+      page.locator('.prose').getByText(/chciałbym napisać o\s+temacie odrzucenia spadku/),
     ).toHaveCount(1)
   })
 

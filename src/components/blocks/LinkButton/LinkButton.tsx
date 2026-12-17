@@ -1,4 +1,5 @@
 import { Button } from '@/components/ui/Button'
+import { fixOrphans } from '@/lib/typography/fixOrphans'
 
 import type { ButtonSize, ButtonVariant } from '@/components/ui/Button'
 import type { IconName } from '@/components/ui/Icon'
@@ -32,7 +33,7 @@ export function LinkButton({
       target={link.newTab ? '_blank' : undefined}
       rel={link.newTab ? 'noopener noreferrer' : undefined}
     >
-      {link.label}
+      {fixOrphans(link.label)}
     </Button>
   )
 }
