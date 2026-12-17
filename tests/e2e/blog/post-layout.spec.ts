@@ -138,4 +138,25 @@ test.describe('Układ wpisu', () => {
     )
     expect(Math.abs((box?.width ?? 0) - (prose?.width ?? 0))).toBeLessThanOrEqual(1)
   })
+
+  test('obrazek wpisu jest serwowany z folderu mediów (200)', async ({ page, request }) => {
+    const filePath = `/api/media/file/${authorFixturePost.imageFile}`
+    const file = await request.get(filePath)
+    expect(file.status(), filePath).toBe(200)
+    expect(file.headers()['content-type']).toMatch(/^image\//)
+
+    const response = await page.goto(authorFixturePostPath)
+    expect(response?.status(), `Wpis ${authorFixturePostPath} powinien zwracać 200`).toBe(200)
+    const image = page
+      .locator('main img[src*="api%2Fmedia%2Ffile"], main img[src*="/api/media/file/"]')
+      .first()
+    await image.scrollIntoViewIfNeeded()
+    await expect
+      .poll(() => image.evaluate((element: HTMLImageElement) => element.naturalWidth))
+      .toBeGreaterThan(0)
+    const optimized = await request.get(
+      await image.evaluate((element: HTMLImageElement) => element.currentSrc),
+    )
+    expect(optimized.status()).toBe(200)
+  })
 })

@@ -1,9 +1,5 @@
-import { rm } from 'node:fs/promises'
-import path from 'node:path'
+import { clearDataCacheDirs } from './dataCache'
 
 export default async function clearDataCache(): Promise<void> {
-  await rm(path.join(process.cwd(), '.next', 'cache', 'fetch-cache'), {
-    recursive: true,
-    force: true,
-  })
+  clearDataCacheDirs()
 }

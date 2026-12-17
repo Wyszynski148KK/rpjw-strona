@@ -1,5 +1,5 @@
 import { spawn } from 'node:child_process'
-import { cpSync, existsSync, readFileSync } from 'node:fs'
+import { cpSync, existsSync, readFileSync, rmSync } from 'node:fs'
 import { join, resolve } from 'node:path'
 import { parseEnv } from 'node:util'
 
@@ -33,12 +33,17 @@ function copyStaticAssets() {
   })
 }
 
+function clearDataCache() {
+  rmSync(join(standaloneDir, '.next', 'cache', 'fetch-cache'), { recursive: true, force: true })
+}
+
 if (!existsSync(serverFile)) {
   console.error('Brak .next/standalone/server.js – najpierw uruchom pnpm build.')
   process.exit(1)
 }
 
 copyStaticAssets()
+clearDataCache()
 
 const env = loadEnvFiles({ ...process.env, NODE_ENV: 'production' })
 env.PORT = readPortArgument(process.argv.slice(2)) ?? env.PORT ?? '3000'
