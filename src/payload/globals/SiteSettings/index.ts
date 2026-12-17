@@ -186,6 +186,34 @@ export const SiteSettings: GlobalConfig = {
                 description: 'Link do wizytówki w Mapach Google – używany m.in. przy opiniach.',
               },
             },
+            {
+              type: 'row',
+              fields: [
+                {
+                  name: 'showKirpLogo',
+                  label: 'Pokaż logo KIRP w stopce',
+                  type: 'checkbox',
+                  defaultValue: true,
+                  admin: {
+                    width: '50%',
+                    description: 'Logo Krajowej Izby Radców Prawnych przy danych kancelarii.',
+                  },
+                },
+                {
+                  name: 'kirpUrl',
+                  label: 'Link logo KIRP',
+                  type: 'text',
+                  defaultValue: 'https://kirp.pl',
+                  validate: optionalUrl,
+                  admin: {
+                    width: '50%',
+                    description:
+                      'Otwiera się w nowej karcie. Zostaw puste, aby logo nie było linkiem.',
+                    condition: (data) => data?.showKirpLogo !== false,
+                  },
+                },
+              ],
+            },
           ],
         },
         {

@@ -15,6 +15,11 @@ describe('Accordion', () => {
     expect(screen.getByRole('heading', { level: 3, name: 'Spotkanie' })).toBeInTheDocument()
   })
 
+  it('wariant kompaktowy dodaje klasę do listy', () => {
+    const { container } = render(<Accordion items={items} size="compact" />)
+    expect(container.firstElementChild?.className).toMatch(/compact/)
+  })
+
   it('rozwija pytanie po kliknięciu w summary', () => {
     const { container } = render(<Accordion items={items} />)
     const first = container.querySelector('details')

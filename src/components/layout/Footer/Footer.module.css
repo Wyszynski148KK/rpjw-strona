@@ -77,10 +77,10 @@
 }
 
 .bottom {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: space-between;
-  gap: var(--space-3) var(--space-5);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-items: center;
+  gap: var(--space-4) var(--space-5);
   margin-top: var(--space-9);
   padding: 30px 0 110px;
   border-top: 1px solid rgb(255 255 255 / 8%);
@@ -88,8 +88,61 @@
   font-size: 14px;
 }
 
+.legalGroup {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-4);
+}
+
 .legalInfo {
   margin: 0;
+  line-height: 1.6;
+}
+
+.legalLine {
+  display: block;
+}
+
+.legalSeparator {
+  display: none;
+}
+
+.kirpBadge {
+  display: inline-flex;
+  flex: none;
+  box-sizing: content-box;
+  height: 58px;
+  padding: 5px 7px;
+  border-radius: var(--radius-sm);
+  background: var(--color-white);
+  box-shadow: 0 0 0 1px rgb(255 255 255 / 12%);
+}
+
+.kirpLogo {
+  display: block;
+  width: auto;
+  height: 100%;
+}
+
+.credit {
+  display: inline-flex;
+  justify-self: start;
+  margin-inline: -12px -19px;
+  border-radius: 2px;
+  opacity: 0.85;
+  transition: opacity 0.2s ease;
+}
+
+.credit:hover,
+.credit:focus-visible {
+  opacity: 1;
+}
+
+.creditImage {
+  display: block;
+  width: auto;
+  height: 21px;
 }
 
 .footer .legalLink {
@@ -101,12 +154,39 @@
 }
 
 @media (width >= 641px) {
+  .legalGroup {
+    flex-direction: row;
+    align-items: center;
+    gap: var(--space-5);
+  }
+
   .grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
 
 @media (width >= 1021px) {
+  .bottom {
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas:
+      'legal nav'
+      'legal credit';
+  }
+
+  .legalGroup {
+    grid-area: legal;
+  }
+
+  .legalNav {
+    grid-area: nav;
+    justify-self: end;
+  }
+
+  .credit {
+    grid-area: credit;
+    justify-self: end;
+  }
+
   .grid {
     grid-template-columns: 1.3fr 1.3fr 0.9fr 1.1fr;
     gap: var(--space-9);

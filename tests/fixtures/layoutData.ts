@@ -44,5 +44,6 @@ export const layoutDataFixture: LayoutData = {
       { href: '/regulamin', label: 'Regulamin', newTab: false },
       { href: '/rodo', label: 'RODO', newTab: false },
     ],
+    kirpBadge: { href: 'https://kirp.pl' },
   },
 }

@@ -1,8 +1,14 @@
+import { Fragment } from 'react'
+
 import { CardsBlock } from '@/components/blocks/CardsBlock'
+import { ConsultationPlansBlock } from '@/components/blocks/ConsultationPlansBlock'
 import { CtaBlock } from '@/components/blocks/CtaBlock'
 import { FaqBlock } from '@/components/blocks/FaqBlock'
+import { FeeFormsBlock } from '@/components/blocks/FeeFormsBlock'
 import { GalleryBlock } from '@/components/blocks/GalleryBlock'
 import { HeroBlock } from '@/components/blocks/HeroBlock'
+import { OfficeDetailsBlock } from '@/components/blocks/OfficeDetailsBlock'
+import { PriceTablesBlock } from '@/components/blocks/PriceTablesBlock'
 import { TextBlock } from '@/components/blocks/TextBlock'
 
 import type { BlockData, BlockRenderProps, PageBlock, PageBlockType } from '@/types/blocks'
@@ -21,6 +27,14 @@ export const blockComponents: BlockComponents = {
   faq: FaqBlock,
   cta: CtaBlock,
   gallery: GalleryBlock,
+  consultationPlans: ConsultationPlansBlock,
+  feeForms: FeeFormsBlock,
+  priceTables: PriceTablesBlock,
+  officeDetails: OfficeDetailsBlock,
+}
+
+function getAnchor(block: PageBlock): string | null {
+  return 'anchor' in block && typeof block.anchor === 'string' && block.anchor ? block.anchor : null
 }
 
 export type RenderBlocksProps = {
@@ -50,14 +64,17 @@ export function RenderBlocks({
         const Component = components[block.blockType] as ComponentType<
           BlockRenderProps<PageBlockType>
         >
+        const anchor = getAnchor(block)
         return (
-          <Component
-            key={block.id ?? `${block.blockType}-${index}`}
-            block={block}
-            data={data}
-            isFirst={index === 0 && !hasPageHeading}
-            headingId={`blok-${index + 1}`}
-          />
+          <Fragment key={block.id ?? `${block.blockType}-${index}`}>
+            {anchor && <div id={anchor} />}
+            <Component
+              block={block}
+              data={data}
+              isFirst={index === 0 && !hasPageHeading}
+              headingId={`blok-${index + 1}`}
+            />
+          </Fragment>
         )
       })}
     </>

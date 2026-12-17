@@ -1,5 +1,9 @@
 export const searchQueryMaxLength = 100
 
+export const searchQueryMinLength = 2
+
+export const searchQueryTooShortMessage = `Wpisz co najmniej ${searchQueryMinLength} znaki.`
+
 export const pageParam = 'strona'
 
 export const queryParam = 'q'
@@ -12,6 +16,10 @@ function firstValue(value: string | string[] | undefined): string | undefined {
 
 export function normalizeSearchQuery(value: string | string[] | undefined): string {
   return (firstValue(value) ?? '').replace(/\s+/g, ' ').trim().slice(0, searchQueryMaxLength)
+}
+
+export function isSearchableQuery(query: string): boolean {
+  return query.length >= searchQueryMinLength
 }
 
 export function parsePageParam(value: string | string[] | undefined): number | null {

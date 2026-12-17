@@ -40,10 +40,15 @@ export type FooterColumn = {
   links: LayoutLink[]
 }
 
+export type KirpBadge = {
+  href: string | null
+}
+
 export type FooterContent = {
   description: string | null
   columns: FooterColumn[]
   legalLinks: LayoutLink[]
+  kirpBadge: KirpBadge | null
 }
 
 export type LayoutData = {

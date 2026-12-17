@@ -82,4 +82,45 @@ test.describe('Mapa w sekcji kontakt', () => {
     await expect(page.getByTitle('Mapa dojazdu do kancelarii')).toBeVisible()
     await expect(page.getByRole('button', { name: 'Pokaż mapę' })).toHaveCount(0)
   })
+
+  test('„Wyznacz trasę” jest wyraźny i czytelny po „Pokaż mapę”', async ({ page }, testInfo) => {
+    await page.goto('/kontakt', { waitUntil: 'networkidle' })
+    await scrollToMap(page)
+    const directions = page.getByRole('link', { name: 'Wyznacz trasę' })
+    await expect(directions).toBeVisible()
+
+    await page.getByRole('button', { name: 'Pokaż mapę' }).click()
+    const frame = page.getByTitle('Mapa dojazdu do kancelarii')
+    await expect(frame).toBeVisible()
+    await expect(directions).toBeVisible()
+
+    const style = await directions.evaluate((element) => {
+      const computed = getComputedStyle(element)
+      return {
+        color: computed.color,
+        backgroundImage: computed.backgroundImage,
+        boxShadow: computed.boxShadow,
+        borderStyle: computed.borderTopStyle,
+      }
+    })
+    expect(style.color).toBe('rgb(19, 19, 19)')
+    expect(style.backgroundImage).toContain('linear-gradient')
+    expect(style.boxShadow).not.toBe('none')
+    expect(style.borderStyle).toBe('solid')
+
+    const linkBox = await directions.boundingBox()
+    const frameBox = await frame.boundingBox()
+    if (/iphone|mobile/.test(testInfo.project.name)) {
+      expect(linkBox!.y).toBeGreaterThanOrEqual(frameBox!.y + frameBox!.height - 1)
+      expect(Math.abs(linkBox!.width - frameBox!.width)).toBeLessThanOrEqual(4)
+    } else {
+      const center = { x: linkBox!.x + linkBox!.width / 2, y: linkBox!.y + linkBox!.height / 2 }
+      expect(center.y).toBeLessThan(frameBox!.y + frameBox!.height)
+      const onTop = await page.evaluate(
+        ({ x, y }) => document.elementFromPoint(x, y)?.closest('a')?.textContent?.trim() ?? null,
+        center,
+      )
+      expect(onTop).toBe('Wyznacz trasę')
+    }
+  })
 })

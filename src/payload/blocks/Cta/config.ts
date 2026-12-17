@@ -1,6 +1,7 @@
 import { settingsTokensHelp } from '@/lib/utils/settingsTokens'
 import { linkFields } from '@/payload/fields/link'
 
+import { anchorField } from '../shared/anchorField'
 import { eyebrowField } from '../shared/eyebrowField'
 import { iconField } from '../shared/iconField'
 
@@ -84,5 +85,6 @@ export const CtaBlock: Block = {
       },
       fields: linkFields({ required: true }),
     },
+    anchorField(),
   ],
 }

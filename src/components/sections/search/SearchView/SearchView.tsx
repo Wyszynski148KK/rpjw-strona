@@ -2,6 +2,7 @@ import { SearchBox } from '@/components/blog/SearchBox'
 import { Breadcrumbs } from '@/components/ui/Breadcrumbs'
 import { Container } from '@/components/ui/Container'
 import { Section } from '@/components/ui/Section'
+import { isSearchableQuery } from '@/lib/blog'
 import { getSiteUrl, searchPath } from '@/lib/seo/paths'
 
 import { searchCountLabel } from './searchCountLabel'
@@ -37,7 +38,6 @@ export function SearchView({ query, results }: SearchViewProps) {
             label="Szukana fraza"
             hideLabel
             placeholder="Wpisz frazę, np. zachowek"
-            clearLabel="Wyczyść"
             className={styles.search}
           />
           <p className={styles.count} aria-live="polite">
@@ -48,7 +48,7 @@ export function SearchView({ query, results }: SearchViewProps) {
       <Section>
         <div className={styles.body}>
           {results.length > 0 && <SearchResults results={results} />}
-          {query && results.length === 0 && <SearchEmpty query={query} />}
+          {isSearchableQuery(query) && results.length === 0 && <SearchEmpty query={query} />}
         </div>
       </Section>
     </>

@@ -40,6 +40,7 @@ export const getLayoutData = cache(async (): Promise<LayoutData> => {
         links: resolveLinks(column.links, contact),
       })),
       legalLinks: resolveLinks(footer.legalLinks, contact),
+      kirpBadge: settings.showKirpLogo === false ? null : { href: settings.kirpUrl || null },
     },
   }
 })

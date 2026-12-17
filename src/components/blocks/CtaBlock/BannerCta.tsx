@@ -13,9 +13,9 @@ export function BannerCta({ block, links, headingId, format }: CtaVariantProps) 
     <Section tone={isDark ? 'ink' : 'paper'} className={styles.banner} aria-labelledby={headingId}>
       <Reveal className={styles.bannerInner}>
         <div className={styles.bannerText}>
-          {block.eyebrow && <span className="eyebrow">{block.eyebrow}</span>}
+          {block.eyebrow && <span className="eyebrow">{format(block.eyebrow)}</span>}
           <h2 className={`h2 ${styles.bannerTitle}`} id={headingId}>
-            {block.heading}
+            {format(block.heading)}
           </h2>
           {block.text && <p className={styles.bannerLead}>{format(block.text)}</p>}
         </div>

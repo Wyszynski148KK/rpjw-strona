@@ -3,7 +3,13 @@ import { RichText } from '@/components/blocks/RichText'
 import { PageHeader } from '@/components/layout/PageHeader'
 import { ContactSection } from '@/components/sections/contact/ContactSection'
 import { LegalContent } from '@/components/sections/legal/LegalContent'
+import {
+  HeaderActions,
+  PriceSummary,
+  hasPriceSummary,
+} from '@/components/sections/page/PageHeaderExtras'
 import { getImage } from '@/lib/payload/media'
+import { resolveLink, resolveLinks } from '@/lib/payload/resolveLink'
 import { getDocumentPath } from '@/lib/seo/paths'
 
 import styles from './PageView.module.css'
@@ -44,6 +50,9 @@ export function PageView({
   const showHeader = !hasHeroFirst(page)
   const header = page.pageHeader
   const lastUpdated = page.type === 'legal' ? page.legal?.lastUpdated : null
+  const contact = blockData.site.contact
+  const headerLinks = resolveLinks(header?.buttons, contact)
+  const priceCard = header?.priceCard
 
   return (
     <>
@@ -59,7 +68,13 @@ export function PageView({
           photo={
             withPhoto || header?.image ? { image: getImage(header?.image, 'portrait') } : undefined
           }
+          aside={
+            hasPriceSummary(priceCard) ? (
+              <PriceSummary card={priceCard} link={resolveLink(priceCard?.link, contact)} />
+            ) : undefined
+          }
         >
+          <HeaderActions links={headerLinks} />
           {lastUpdated && (
             <p className={styles.updated}>
               Data aktualizacji:{' '}

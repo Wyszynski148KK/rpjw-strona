@@ -9,6 +9,20 @@ import styles from './CustomCards.module.css'
 import { OfferCard } from './OfferCard'
 
 import type { CardItem, CardsVariantProps } from './types'
+import type { CSSProperties } from 'react'
+
+export function splitParagraphs(text: string | null | undefined): string[] {
+  return (text ?? '')
+    .split(/\n\s*\n/)
+    .map((paragraph) => paragraph.trim())
+    .filter(Boolean)
+}
+
+export function desktopColumns(count: number): number {
+  if (count % 4 === 0) return 4
+  if (count % 3 === 0) return 3
+  return Math.min(count, 4)
+}
 
 export function isOfferItem(item: CardItem): boolean {
   return Boolean(item.points?.length || item.note)
@@ -30,7 +44,10 @@ export function CustomCards({ block, data, headingId, format }: CardsVariantProp
           headingId={headingId}
           className={isOffer ? undefined : styles.valuesHead}
         />
-        <div className={cx(styles.grid, isOffer ? styles.offerGrid : styles.valuesGrid)}>
+        <div
+          className={cx(styles.grid, isOffer ? styles.offerGrid : styles.valuesGrid)}
+          style={isOffer ? undefined : ({ '--cards-columns': desktopColumns(items.length) } as CSSProperties)}
+        >
           {items.map((item) =>
             isOffer ? (
               <OfferCard
@@ -48,7 +65,11 @@ export function CustomCards({ block, data, headingId, format }: CardsVariantProp
                 ) : (
                   <h2 className="h4">{format(item.title)}</h2>
                 )}
-                {item.text && <p className={styles.text}>{format(item.text)}</p>}
+                {splitParagraphs(item.text).map((paragraph, index) => (
+                  <p key={index} className={styles.text}>
+                    {format(paragraph)}
+                  </p>
+                ))}
               </Reveal>
             ),
           )}

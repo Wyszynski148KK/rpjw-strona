@@ -8,11 +8,14 @@ export {
 export type { HeadingLevel, PostHeading } from './headings'
 export {
   buildListingHref,
+  isSearchableQuery,
   normalizeSearchQuery,
   pageParam,
   parsePageParam,
   queryParam,
   searchQueryMaxLength,
+  searchQueryMinLength,
+  searchQueryTooShortMessage,
 } from './searchParams'
 export type { RawSearchParams } from './searchParams'
 export { isPlaceholderText, listingTitle } from './listingMetadata'

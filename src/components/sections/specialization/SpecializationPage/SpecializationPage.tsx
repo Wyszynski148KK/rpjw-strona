@@ -8,6 +8,7 @@ import { Container } from '@/components/ui/Container'
 import { getBookingHref } from '@/lib/calcom/bookingLink'
 import { getDocumentPath, specializationsListPath } from '@/lib/seo/paths'
 import { buildServiceJsonLd } from '@/lib/seo/structuredData'
+import { fixOrphans } from '@/lib/typography/fixOrphans'
 
 import styles from './SpecializationPage.module.css'
 
@@ -35,7 +36,7 @@ export function SpecializationPage({
     <>
       <PageHeader
         title={specialization.name}
-        lead={<p>{specialization.lead}</p>}
+        lead={<p>{fixOrphans(specialization.lead)}</p>}
         icon={specialization.icon}
         breadcrumbs={[
           { label: 'Strona główna', href: '/' },

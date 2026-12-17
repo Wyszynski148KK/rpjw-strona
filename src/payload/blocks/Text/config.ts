@@ -1,5 +1,6 @@
 import { linkField } from '@/payload/fields/link'
 
+import { anchorField } from '../shared/anchorField'
 import { eyebrowField } from '../shared/eyebrowField'
 import { simpleRichTextEditor } from '../shared/richTextEditor'
 
@@ -63,5 +64,6 @@ export const TextBlock: Block = {
         description: 'Zdjęcie w proporcjach 4:5, wyświetlane obok tekstu.',
       },
     },
+    anchorField(),
   ],
 }

@@ -2,6 +2,7 @@ import { act, render, screen } from '@testing-library/react'
 
 import { CalEmbed } from './CalEmbed'
 import { buildCalEmbedConfig, calEmbedUi } from './embedConfig'
+import { disableFrameScrolling } from './useCalEmbed'
 
 const calApi = vi.fn()
 
@@ -75,6 +76,7 @@ describe('CalEmbed', () => {
     act(() => readyCall?.[1].callback())
     expect(screen.getByTestId('cal-embed')).toHaveAttribute('data-state', 'ready')
     expect(screen.queryByRole('status')).not.toBeInTheDocument()
+    expect(screen.queryByText('Wczytywanie kalendarza rezerwacji…')).not.toBeInTheDocument()
   })
 
   it('pokazuje treść zapasową, gdy kalendarz nie wczyta się w czasie', async () => {
@@ -96,5 +98,19 @@ describe('CalEmbed', () => {
     )
     act(() => failedCall?.[1].callback())
     expect(screen.getByText('Zapasowy kontakt')).toBeInTheDocument()
+  })
+})
+
+describe('disableFrameScrolling', () => {
+  it('wyłącza przewijanie w ramce Cal.com, także dodanej później', async () => {
+    const container = document.createElement('div')
+    container.append(document.createElement('iframe'))
+    const stop = disableFrameScrolling(container)
+    expect(container.querySelector('iframe')).toHaveAttribute('scrolling', 'no')
+    const later = document.createElement('iframe')
+    container.append(later)
+    await Promise.resolve()
+    expect(later).toHaveAttribute('scrolling', 'no')
+    stop()
   })
 })

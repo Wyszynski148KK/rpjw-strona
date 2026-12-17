@@ -36,6 +36,14 @@ img {
 
 p {
   margin: 0 0 1em;
+  text-wrap: pretty;
+}
+
+li,
+dd,
+figcaption,
+blockquote {
+  text-wrap: pretty;
 }
 
 button,
@@ -65,6 +73,7 @@ h4 {
   font-weight: 600;
   line-height: var(--line-height-heading);
   letter-spacing: var(--letter-spacing-heading);
+  text-wrap: balance;
 }
 
 .h1,
@@ -77,6 +86,7 @@ h4 {
   font-weight: 600;
   line-height: var(--line-height-heading);
   letter-spacing: var(--letter-spacing-heading);
+  text-wrap: balance;
 }
 
 .h1 {

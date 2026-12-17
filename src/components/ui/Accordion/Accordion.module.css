@@ -3,6 +3,16 @@
   interpolate-size: allow-keywords;
 }
 
+.compact {
+  --accordion-summary-min-height: 0;
+  --accordion-summary-padding: 14px 2px;
+  --accordion-summary-size: 15.5px;
+  --accordion-sign-size: 26px;
+  --accordion-bar-size: 10px;
+  --accordion-answer-width: none;
+  --accordion-answer-padding: 4px 0 var(--space-3-5);
+}
+
 .item {
   --accordion-duration: 0.4s;
 
@@ -26,9 +36,9 @@
   align-items: center;
   justify-content: space-between;
   gap: var(--space-5);
-  min-height: 56px;
-  padding: 22px 4px;
-  font-size: 17px;
+  min-height: var(--accordion-summary-min-height, 56px);
+  padding: var(--accordion-summary-padding, 22px 4px);
+  font-size: var(--accordion-summary-size, 17px);
   font-weight: 700;
   list-style: none;
   cursor: pointer;
@@ -41,8 +51,8 @@
 .sign {
   position: relative;
   flex: none;
-  width: 30px;
-  height: 30px;
+  width: var(--accordion-sign-size, 30px);
+  height: var(--accordion-sign-size, 30px);
   border: 1.5px solid var(--color-gold);
   border-radius: var(--radius-round);
   color: var(--tone-accent);
@@ -54,9 +64,9 @@
   position: absolute;
   top: 50%;
   left: 50%;
-  width: 12px;
+  width: var(--accordion-bar-size, 12px);
   height: 1.5px;
-  margin: -0.75px 0 0 -6px;
+  margin: -0.75px 0 0 calc(var(--accordion-bar-size, 12px) / -2);
   background: currentColor;
   content: '';
   transition: transform var(--accordion-duration) var(--ease-out-soft);
@@ -75,8 +85,8 @@
 }
 
 .answer {
-  max-width: 620px;
-  padding: 0 4px 22px;
+  max-width: var(--accordion-answer-width, 620px);
+  padding: var(--accordion-answer-padding, 0 4px 22px);
   color: var(--tone-answer);
   opacity: 0;
   transform: translateY(-6px);

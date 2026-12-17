@@ -31,30 +31,33 @@ export function MapFacade({ embedUrl, location, address, tone = 'dark' }: MapFac
   }, [isRequested])
 
   return (
-    <div className={cx(styles.map, tone === 'light' && styles.light)}>
-      {isVisible ? (
-        <iframe
-          ref={frameRef}
-          className={styles.frame}
-          src={getMapEmbedUrl({ embedUrl, location, address })}
-          title={mapTitle}
-          loading="lazy"
-          referrerPolicy="strict-origin-when-cross-origin"
-          allowFullScreen
-        />
-      ) : (
-        <div className={styles.placeholder}>
-          <span className={styles.address}>{address}</span>
-          <Button variant="line" size="sm" icon="map-pin" onClick={() => setIsRequested(true)}>
-            Pokaż mapę
-          </Button>
-          <small className={styles.note}>{mapProviderNote}</small>
-        </div>
-      )}
+    <div className={cx(styles.wrapper, tone === 'light' && styles.light)}>
+      <div className={styles.map}>
+        {isVisible ? (
+          <iframe
+            ref={frameRef}
+            className={styles.frame}
+            src={getMapEmbedUrl({ embedUrl, location, address })}
+            title={mapTitle}
+            loading="lazy"
+            referrerPolicy="strict-origin-when-cross-origin"
+            allowFullScreen
+          />
+        ) : (
+          <div className={styles.placeholder}>
+            <span className={styles.address}>{address}</span>
+            <Button variant="line" size="sm" icon="map-pin" onClick={() => setIsRequested(true)}>
+              Pokaż mapę
+            </Button>
+            <small className={styles.note}>{mapProviderNote}</small>
+          </div>
+        )}
+      </div>
       <Button
         href={getDirectionsUrl(location, address)}
-        variant={tone === 'light' ? 'dark' : 'gold'}
+        variant="gold"
         size="sm"
+        icon="map-pin"
         className={styles.directions}
         target="_blank"
         rel="noopener noreferrer"

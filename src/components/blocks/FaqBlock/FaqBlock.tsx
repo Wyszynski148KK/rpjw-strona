@@ -4,6 +4,7 @@ import { JsonLd } from '@/components/seo/JsonLd'
 import { Accordion } from '@/components/ui/Accordion'
 import { Reveal } from '@/components/ui/Reveal'
 import { Section } from '@/components/ui/Section'
+import { fixOrphans } from '@/lib/typography/fixOrphans'
 import { extractPlainText } from '@/lib/utils/readingStats'
 
 import { buildFaqJsonLd } from './buildFaqJsonLd'
@@ -43,7 +44,7 @@ export function FaqBlock({ block, data, headingId }: BlockRenderProps<'faq'>) {
               title={group.name || undefined}
               titleLevel={block.heading ? 3 : 2}
               items={(group.questions ?? []).map((item) => ({
-                question: item.question,
+                question: fixOrphans(item.question),
                 answer: <RichText data={item.answer} />,
               }))}
             />

@@ -4,6 +4,7 @@ import * as migration_20261212_172122_blog_cta_review_note from './20261212_1721
 import * as migration_20261214_102207_forms_inquiry_purge from './20261214_102207_forms_inquiry_purge';
 import * as migration_20261214_112020_site_settings_reply_time from './20261214_112020_site_settings_reply_time';
 import * as migration_20261217_092556_bookings_calcom from './20261217_092556_bookings_calcom';
+import * as migration_20261217_144037_oferta_kirp from './20261217_144037_oferta_kirp';
 
 export const migrations = [
   {
@@ -34,6 +35,11 @@ export const migrations = [
   {
     up: migration_20261217_092556_bookings_calcom.up,
     down: migration_20261217_092556_bookings_calcom.down,
-    name: '20261217_092556_bookings_calcom'
+    name: '20261217_092556_bookings_calcom',
+  },
+  {
+    up: migration_20261217_144037_oferta_kirp.up,
+    down: migration_20261217_144037_oferta_kirp.down,
+    name: '20261217_144037_oferta_kirp'
   },
 ];

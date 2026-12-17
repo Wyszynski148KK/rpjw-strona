@@ -57,4 +57,14 @@ describe('RenderBlocks', () => {
     )
     expect(screen.getByText('Własne FAQ: Najczęstsze pytania')).toBeInTheDocument()
   })
+
+  it('blok z kotwicą dostaje element z identyfikatorem do linkowania', () => {
+    const { container } = render(
+      <RenderBlocks
+        blocks={[{ ...faqBlockFixture, anchor: 'faq' } as PageBlock]}
+        data={blockDataFixture}
+      />,
+    )
+    expect(container.querySelector('#faq')).not.toBeNull()
+  })
 })

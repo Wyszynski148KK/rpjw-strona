@@ -1,4 +1,5 @@
 import { revalidateAllContent, revalidateTargets } from '@/payload/hooks/revalidatePage'
+import { seedOfferPage } from '@/payload/seed/offerPage'
 import { seedOldPosts } from '@/payload/seed/oldBlog/seedOldPosts'
 
 import {
@@ -13,6 +14,10 @@ import type { PayloadRequest } from 'payload'
 
 vi.mock('@/payload/seed/seed', () => ({
   seed: vi.fn(async () => ({ pages: { created: 0, skipped: 9 } })),
+}))
+
+vi.mock('@/payload/seed/offerPage', () => ({
+  seedOfferPage: vi.fn(async () => ({ offerPage: { created: 0, skipped: 0, updated: 1 } })),
 }))
 
 vi.mock('@/payload/seed/oldBlog/seedOldPosts', () => ({
@@ -86,6 +91,8 @@ describe('endpoint /api/seed', () => {
   it('rozpoznaje zakres seeda z parametru target', () => {
     expect(resolveSeedTarget(null)).toBe('all')
     expect(resolveSeedTarget('old-posts')).toBe('old-posts')
+    expect(resolveSeedTarget('oferta')).toBe('oferta')
+    expect(resolveSeedTarget('toString')).toBeNull()
     expect(resolveSeedTarget('users')).toBeNull()
   })
 
@@ -106,6 +113,22 @@ describe('endpoint /api/seed', () => {
       tags: ['collection:posts'],
       paths: ['/blog'],
     })
+  })
+
+  it('z parametrem target=oferta nadpisuje tylko stronę Oferta', async () => {
+    vi.stubEnv('NEXT_PUBLIC_SITE_ENV', 'development')
+    const response = await seedEndpoint.handler({
+      ...request({}, { collection: 'users', role: 'admin' }),
+      searchParams: new URLSearchParams('target=oferta'),
+      payload: { logger: { error: vi.fn() } },
+    } as unknown as PayloadRequest)
+    expect(response.status).toBe(200)
+    expect(await response.json()).toEqual({
+      status: 'ok',
+      summary: { offerPage: { created: 0, skipped: 0, updated: 1 } },
+    })
+    expect(seedOfferPage).toHaveBeenCalledTimes(1)
+    expect(revalidateAllContent).toHaveBeenCalled()
   })
 
   it('odrzuca nieznany zakres seeda', async () => {

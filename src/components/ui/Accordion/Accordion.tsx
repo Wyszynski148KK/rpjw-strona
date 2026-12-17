@@ -14,14 +14,21 @@ export type AccordionProps = {
   title?: string
   titleLevel?: 2 | 3 | 4
   className?: string
+  size?: 'default' | 'compact'
 }
 
-export function Accordion({ items, title, titleLevel = 3, className }: AccordionProps) {
+export function Accordion({
+  items,
+  title,
+  titleLevel = 3,
+  className,
+  size = 'default',
+}: AccordionProps) {
   const Title = `h${titleLevel}` as const
   return (
     <>
       {title && <Title className={styles.groupTitle}>{title}</Title>}
-      <div className={cx(styles.accordion, className)}>
+      <div className={cx(styles.accordion, size === 'compact' && styles.compact, className)}>
         {items.map((item) => (
           <details key={item.question} className={styles.item}>
             <summary className={styles.summary}>

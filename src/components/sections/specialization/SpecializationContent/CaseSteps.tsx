@@ -1,4 +1,5 @@
 import { formatStepNumber } from '@/components/ui/Steps'
+import { fixOrphans } from '@/lib/typography/fixOrphans'
 
 import styles from './SpecializationContent.module.css'
 
@@ -17,8 +18,8 @@ export function CaseSteps({ steps }: CaseStepsProps) {
             {formatStepNumber(index)}
           </span>
           <span>
-            <strong className={styles.stepTitle}>{step.title}</strong>
-            {step.description && <span className="muted">{step.description}</span>}
+            <strong className={styles.stepTitle}>{fixOrphans(step.title)}</strong>
+            {step.description && <span className="muted">{fixOrphans(step.description)}</span>}
           </span>
         </li>
       ))}

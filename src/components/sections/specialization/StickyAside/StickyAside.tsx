@@ -1,4 +1,5 @@
 import { Button } from '@/components/ui/Button'
+import { fixOrphans } from '@/lib/typography/fixOrphans'
 import { formatPhone, toMailtoHref, toTelHref } from '@/lib/utils/contact'
 
 import styles from './StickyAside.module.css'
@@ -15,7 +16,9 @@ export function StickyAside({ contact, bookingHref }: StickyAsideProps) {
     <aside className={styles.aside} aria-label="Szybki kontakt">
       <div className={styles.card} data-tone="light">
         <h2 className="h4">Porozmawiajmy o Twojej sprawie</h2>
-        <p className={styles.text}>Wybierz termin konsultacji online lub w kancelarii.</p>
+        <p className={styles.text}>
+          {fixOrphans('Wybierz termin konsultacji online lub w kancelarii.')}
+        </p>
         <Button href={bookingHref} block>
           Umów spotkanie
         </Button>

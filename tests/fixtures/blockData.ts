@@ -16,6 +16,9 @@ export const blockDataFixture: BlockData = {
       administrator: 'Kancelaria Testowa',
       'cena-brutto': '369 zł brutto',
       'cena-netto': '300 zł netto',
+      nazwa: 'Kancelaria Testowa',
+      nip: '1234567890',
+      'nr-wpisu': 'KT 1',
     },
   },
   specializations: [

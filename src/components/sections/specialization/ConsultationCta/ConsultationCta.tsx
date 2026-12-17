@@ -1,4 +1,5 @@
 import { Button } from '@/components/ui/Button'
+import { fixOrphans } from '@/lib/typography/fixOrphans'
 import { formatPhone, toTelHref } from '@/lib/utils/contact'
 
 import styles from './ConsultationCta.module.css'
@@ -16,8 +17,9 @@ export function ConsultationCta({ phone, bookingHref }: ConsultationCtaProps) {
         Umów spotkanie w tej sprawie
       </h2>
       <p className={styles.text}>
-        Opowiedz o swojej sytuacji – wspólnie sprawdzimy dokumenty i możliwe kroki. Online przez
-        Google Meet albo w kancelarii.
+        {fixOrphans(
+          'Opowiedz o swojej sytuacji – wspólnie sprawdzimy dokumenty i możliwe kroki. Online przez Google Meet albo w kancelarii.',
+        )}
       </p>
       <div className={styles.actions}>
         <Button href={bookingHref}>Umów spotkanie</Button>

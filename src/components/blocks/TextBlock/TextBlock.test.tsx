@@ -36,7 +36,7 @@ describe('TextBlock', () => {
   it('sekcja O mnie: nagłówek, treść i przycisk', () => {
     render(<TextBlock block={block} data={blockDataFixture} isFirst={false} headingId="blok-5" />)
     expect(
-      screen.getByRole('heading', { level: 2, name: 'Rzeczowo i spokojnie' }),
+      screen.getByRole('heading', { level: 2, name: 'Rzeczowo i\u00A0spokojnie' }),
     ).toBeInTheDocument()
     expect(screen.getByText('Nazywam się Jerzy.')).toBeInTheDocument()
     expect(screen.getByRole('link', { name: 'Poznaj mnie' })).toHaveAttribute('href', '/o-mnie')

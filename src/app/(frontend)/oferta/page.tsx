@@ -1,17 +1,15 @@
 import { notFound } from 'next/navigation'
 import { connection } from 'next/server'
 
-import { OfferCta } from '@/components/sections/offer/OfferCta'
-import { PaymentInfo } from '@/components/sections/offer/PaymentInfo'
 import { PageView } from '@/components/sections/page/PageView'
+import { JsonLd } from '@/components/seo/JsonLd'
 import { loadPageView, pageMetadata } from '@/lib/payload/views'
+import { buildOfferJsonLd } from '@/lib/seo/offerJsonLd'
+import { getDocumentPath } from '@/lib/seo/paths'
 
-import type { BlockOverrides } from '@/components/blocks/RenderBlocks'
 import type { Metadata } from 'next'
 
 const offerSlug = 'oferta'
-
-const offerOverrides: BlockOverrides = { text: PaymentInfo, cta: OfferCta }
 
 export async function generateMetadata(): Promise<Metadata> {
   await connection()
@@ -24,6 +22,17 @@ export default async function OfferPage() {
   await connection()
   const view = await loadPageView(offerSlug)
   if (!view) notFound()
+  const offerJsonLd = buildOfferJsonLd({
+    page: view.page,
+    path: getDocumentPath('pages', view.page.slug),
+    description: view.page.meta?.description,
+    site: view.blockData.site,
+  })
 
-  return <PageView page={view.page} blockData={view.blockData} overrides={offerOverrides} />
+  return (
+    <>
+      {offerJsonLd && <JsonLd data={offerJsonLd} />}
+      <PageView page={view.page} blockData={view.blockData} />
+    </>
+  )
 }

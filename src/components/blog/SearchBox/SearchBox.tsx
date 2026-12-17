@@ -1,22 +1,24 @@
 'use client'
 
 import { useRouter } from 'next/navigation'
-import { useEffect, useId, useRef, useState } from 'react'
+import { useId, useRef, useState, useTransition } from 'react'
 
 import { Button } from '@/components/ui/Button'
+import { Icon } from '@/components/ui/Icon'
 import { Input } from '@/components/ui/Input'
-import { useDebouncedValue } from '@/hooks/useDebouncedValue'
 import {
   buildListingHref,
+  isSearchableQuery,
   normalizeSearchQuery,
   queryParam,
   searchQueryMaxLength,
+  searchQueryTooShortMessage,
 } from '@/lib/blog'
 import { cx } from '@/lib/utils/cx'
 
 import styles from './SearchBox.module.css'
 
-import type { FormEvent } from 'react'
+import type { FormEvent, MouseEvent } from 'react'
 
 export type SearchBoxProps = {
   action: string
@@ -24,8 +26,6 @@ export type SearchBoxProps = {
   label: string
   placeholder: string
   hideLabel?: boolean
-  clearLabel?: string
-  debounceMs?: number
   className?: string
 }
 
@@ -35,34 +35,38 @@ export function SearchBox({
   label,
   placeholder,
   hideLabel = false,
-  clearLabel,
-  debounceMs = 400,
   className,
 }: SearchBoxProps) {
   const router = useRouter()
   const id = useId()
+  const errorId = `${id}-blad`
+  const inputRef = useRef<HTMLInputElement>(null)
   const [value, setValue] = useState(defaultValue)
-  const debounced = useDebouncedValue(value, debounceMs)
-  const lastQuery = useRef(normalizeSearchQuery(defaultValue))
+  const [error, setError] = useState<string | null>(null)
+  const [isPending, startTransition] = useTransition()
 
-  useEffect(() => {
-    const query = normalizeSearchQuery(debounced)
-    if (query === lastQuery.current) return
-    lastQuery.current = query
-    router.replace(buildListingHref(action, { query }), { scroll: false })
-  }, [action, debounced, router])
+  const navigate = (href: string) => {
+    startTransition(() => router.push(href, { scroll: false }))
+  }
 
   const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault()
     const query = normalizeSearchQuery(value)
-    lastQuery.current = query
-    router.replace(buildListingHref(action, { query }), { scroll: false })
+    if (!isSearchableQuery(query)) {
+      setError(searchQueryTooShortMessage)
+      inputRef.current?.focus()
+      return
+    }
+    setError(null)
+    navigate(buildListingHref(action, { query }))
   }
 
-  const handleClear = () => {
+  const handleClear = (event: MouseEvent<HTMLAnchorElement>) => {
+    event.preventDefault()
     setValue('')
-    lastQuery.current = ''
-    router.replace(action, { scroll: false })
+    setError(null)
+    inputRef.current?.focus()
+    if (normalizeSearchQuery(defaultValue)) navigate(action)
   }
 
   return (
@@ -70,33 +74,55 @@ export function SearchBox({
       role="search"
       action={action}
       method="get"
+      noValidate
       onSubmit={handleSubmit}
       className={cx(styles.form, className)}
+      aria-busy={isPending || undefined}
     >
       <label htmlFor={id} className={cx(styles.label, hideLabel && 'srOnly')}>
         {label}
       </label>
       <div className={styles.row}>
-        <Input
-          id={id}
-          type="search"
-          name={queryParam}
-          value={value}
-          onChange={(event) => setValue(event.target.value)}
-          placeholder={placeholder}
-          maxLength={searchQueryMaxLength}
-          autoComplete="off"
-          className={styles.input}
-        />
-        {clearLabel && (
-          <Button type="button" variant="line" onClick={handleClear}>
-            {clearLabel}
-          </Button>
-        )}
-        <button type="submit" className="srOnly">
+        <div className={styles.field}>
+          <Input
+            ref={inputRef}
+            id={id}
+            type="search"
+            name={queryParam}
+            value={value}
+            onChange={(event) => setValue(event.target.value)}
+            placeholder={placeholder}
+            maxLength={searchQueryMaxLength}
+            autoComplete="off"
+            enterKeyHint="search"
+            invalid={Boolean(error)}
+            aria-describedby={error ? errorId : undefined}
+            className={styles.input}
+          />
+          {value && (
+            <a
+              href={action}
+              onClick={handleClear}
+              className={styles.clear}
+              aria-label="Wyczyść wyszukiwanie"
+            >
+              <Icon name="close" size={18} />
+            </a>
+          )}
+        </div>
+        <Button
+          type="submit"
+          icon="search"
+          loading={isPending}
+          loadingLabel="Szukam…"
+          className={styles.submit}
+        >
           Szukaj
-        </button>
+        </Button>
       </div>
+      <p id={errorId} className={styles.error} aria-live="polite">
+        {error}
+      </p>
     </form>
   )
 }

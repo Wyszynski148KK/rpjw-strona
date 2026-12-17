@@ -21,11 +21,29 @@ function watchScriptError(onError: () => void): () => void {
   return () => document.removeEventListener('error', handleError, true)
 }
 
+export function disableFrameScrolling(container: HTMLElement): () => void {
+  const apply = () => {
+    container.querySelectorAll('iframe:not([scrolling])').forEach((frame) => {
+      frame.setAttribute('scrolling', 'no')
+    })
+  }
+  apply()
+  const observer = new MutationObserver(apply)
+  observer.observe(container, { childList: true, subtree: true })
+  return () => observer.disconnect()
+}
+
 export function useCalEmbed(timeoutMs = calcomEmbedLoadTimeoutMs) {
   const containerRef = useRef<HTMLDivElement>(null)
   const isNearViewport = useInView(containerRef, { rootMargin: '600px 0px' })
   const [result, setResult] = useState<'ready' | 'failed' | null>(null)
   const state: CalEmbedState = result ?? (isNearViewport ? 'loading' : 'waiting')
+
+  useEffect(() => {
+    const container = containerRef.current
+    if (!isNearViewport || !container) return
+    return disableFrameScrolling(container)
+  }, [isNearViewport, result])
 
   useEffect(() => {
     if (!isNearViewport) return

@@ -1,5 +1,6 @@
 import { Container } from '@/components/ui/Container'
 import { IconCircle } from '@/components/ui/IconCircle'
+import { fixOrphans } from '@/lib/typography/fixOrphans'
 import { formatPhone, toTelHref } from '@/lib/utils/contact'
 
 import styles from './SystemPage.module.css'
@@ -13,10 +14,11 @@ export type SystemPageProps = {
   title: string
   lead: string
   actions: ReactNode
+  search?: ReactNode
   phone?: string | null
 }
 
-export function SystemPage({ code, icon, title, lead, actions, phone }: SystemPageProps) {
+export function SystemPage({ code, icon, title, lead, actions, search, phone }: SystemPageProps) {
   return (
     <>
       <header className={styles.header} data-tone="dark">
@@ -27,8 +29,9 @@ export function SystemPage({ code, icon, title, lead, actions, phone }: SystemPa
             </span>
           )}
           {icon && <IconCircle name={icon.name} status={icon.status} size="xl" />}
-          <h1 className="h1">{title}</h1>
-          <p className={`lead ${styles.lead}`}>{lead}</p>
+          <h1 className="h1">{fixOrphans(title)}</h1>
+          <p className={`lead ${styles.lead}`}>{fixOrphans(lead)}</p>
+          {search && <div className={styles.search}>{search}</div>}
         </Container>
       </header>
       <section className={styles.links} aria-label="Przydatne strony">

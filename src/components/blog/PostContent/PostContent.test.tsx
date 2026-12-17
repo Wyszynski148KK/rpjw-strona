@@ -63,7 +63,7 @@ describe('PostContent', () => {
     const external = screen.getByRole('link', { name: 'ustawę' })
     expect(external).toHaveAttribute('href', 'https://isap.sejm.gov.pl')
     expect(external).toHaveAttribute('rel', 'noopener noreferrer')
-    expect(screen.getByRole('link', { name: 'spory z bankami' })).toHaveAttribute(
+    expect(screen.getByRole('link', { name: 'spory z\u00A0bankami' })).toHaveAttribute(
       'href',
       '/specjalizacje/spory-z-bankami',
     )
@@ -96,7 +96,7 @@ describe('PostContent', () => {
     expect(region).toHaveAttribute('tabindex', '0')
     expect(region.querySelector('table')).not.toBeNull()
     expect(screen.getByRole('columnheader', { name: 'Opłata' })).toBeInTheDocument()
-    expect(screen.getByRole('cell', { name: '1000 zł' })).toBeInTheDocument()
+    expect(screen.getByRole('cell', { name: '1000\u00A0zł' })).toBeInTheDocument()
   })
 
   it('bez treści pokazuje tylko lead', () => {

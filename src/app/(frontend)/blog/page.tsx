@@ -4,6 +4,7 @@ import { blogLead, BlogListing } from '@/components/blog/BlogListing'
 import {
   buildListingHref,
   listingTitle,
+  isSearchableQuery,
   normalizeSearchQuery,
   pageParam,
   parsePageParam,
@@ -46,7 +47,7 @@ export default async function BlogPage({ searchParams }: PageProps) {
   const page = parsePageParam(params[pageParam])
   if (!page) notFound()
   const query = normalizeSearchQuery(params[queryParam])
-  const featured = query ? null : await getFeaturedPost()
+  const featured = isSearchableQuery(query) ? null : await getFeaturedPost()
   const [categories, listing] = await Promise.all([
     getCategories(),
     getBlogPosts({ page, query, excludeId: featured?.id }),
