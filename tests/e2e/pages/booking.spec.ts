@@ -17,6 +17,10 @@ async function blockCalcom(page: Page, mode: 'stub' | 'abort') {
   )
 }
 
+async function hangCalcom(page: Page) {
+  await page.route(calcomHosts, () => new Promise<void>(() => undefined))
+}
+
 async function scrollToCalendar(page: Page) {
   await page.locator('#kalendarz').scrollIntoViewIfNeeded()
 }
@@ -87,6 +91,20 @@ test.describe('Strona rezerwacji', () => {
     await expectNoAxeViolations(page)
   })
 
+  test('gdy Cal.com nie odpowiada, po ok. 15 s pokazuje komunikat zastępczy', async ({ page }) => {
+    await hangCalcom(page)
+    await page.goto(bookingPath)
+    await scrollToCalendar(page)
+
+    await expect(page.getByTestId('cal-embed')).toHaveAttribute('data-state', 'loading')
+    const fallback = page.getByTestId('booking-fallback')
+    await expect(fallback).toBeVisible({ timeout: 25_000 })
+    await expect(
+      fallback.getByRole('link', { name: 'Zarezerwuj termin w Cal.com' }),
+    ).toHaveAttribute('href', /^https:\/\/cal\.com\/[a-z0-9-]+$/)
+    await expect(page.getByTestId('cal-embed')).toHaveCount(0)
+  })
+
   test('temat ze specjalizacji trafia do pola „Krótki opis sprawy” (notes)', async ({ page }) => {
     await blockCalcom(page, 'stub')
     await page.goto(`${bookingPath}?temat=${encodeURIComponent('Spory z bankami')}`)
@@ -115,12 +133,7 @@ test.describe('Strona rezerwacji', () => {
   })
 })
 
-test.describe('Prawdziwy embed Cal.com', () => {
-  test.skip(
-    ({ browserName }) => browserName === 'webkit' && process.platform === 'win32',
-    'Playwright WebKit na Windows zawiesza się na każdym iframe app.cal.com – sprawdzane w CI (Linux)',
-  )
-
+test.describe('Prawdziwy embed Cal.com', { tag: '@external' }, () => {
   test('iframe zajmuje pełną szerokość kontenera i dopasowuje wysokość do treści', async ({
     page,
   }, testInfo) => {
