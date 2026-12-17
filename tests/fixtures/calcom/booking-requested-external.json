@@ -1,0 +1,20 @@
+{
+  "triggerEvent": "BOOKING_REQUESTED",
+  "createdAt": "2026-12-17T12:00:00.000Z",
+  "payload": {
+    "type": "spotkanie-zewnetrzne",
+    "title": "Spotkanie zewnętrzne – Piotr Partner",
+    "startTime": "2027-01-20T15:00:00.000Z",
+    "endTime": "2027-01-20T16:00:00.000Z",
+    "uid": "uid-external-1",
+    "status": "PENDING",
+    "location": "integrations:google:meet",
+    "attendees": [
+      { "name": "Piotr Partner", "email": "piotr@example.com", "phoneNumber": "+48 700 800 900" }
+    ],
+    "responses": {
+      "name": { "value": "Piotr Partner" },
+      "email": { "value": "piotr@example.com" }
+    }
+  }
+}

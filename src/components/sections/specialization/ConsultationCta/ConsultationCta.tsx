@@ -1,14 +1,14 @@
 import { Button } from '@/components/ui/Button'
-import { bookingPagePath } from '@/lib/seo/paths'
 import { formatPhone, toTelHref } from '@/lib/utils/contact'
 
 import styles from './ConsultationCta.module.css'
 
 export type ConsultationCtaProps = {
   phone: string
+  bookingHref: string
 }
 
-export function ConsultationCta({ phone }: ConsultationCtaProps) {
+export function ConsultationCta({ phone, bookingHref }: ConsultationCtaProps) {
   return (
     <section className={styles.cta} data-tone="dark" aria-labelledby="konsultacja-naglowek">
       <span className={`eyebrow ${styles.eyebrow}`}>Konsultacja</span>
@@ -20,7 +20,7 @@ export function ConsultationCta({ phone }: ConsultationCtaProps) {
         Google Meet albo w kancelarii.
       </p>
       <div className={styles.actions}>
-        <Button href={bookingPagePath}>Umów spotkanie</Button>
+        <Button href={bookingHref}>Umów spotkanie</Button>
         {phone && (
           <Button href={toTelHref(phone)} variant="goldline">
             Zadzwoń: {formatPhone(phone)}

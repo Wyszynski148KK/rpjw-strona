@@ -16,6 +16,7 @@ import { healthEndpoint } from './payload/endpoints/health'
 import { redirectsMapEndpoint } from './payload/endpoints/redirectsMap'
 import { revalidateEndpoint } from './payload/endpoints/revalidate'
 import { seedEndpoint } from './payload/endpoints/seed'
+import { calcomWebhookEndpoint } from './payload/endpoints/webhooks/calcom'
 import { globals } from './payload/globals'
 import { tasks } from './payload/jobs'
 import { migrations } from './payload/migrations'
@@ -47,6 +48,7 @@ export default buildConfig({
     revalidateEndpoint,
     generateSeoEndpoint,
     redirectsMapEndpoint,
+    calcomWebhookEndpoint,
   ],
   editor: lexicalEditor(),
   i18n: {

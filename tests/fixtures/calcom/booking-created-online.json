@@ -1,0 +1,43 @@
+{
+  "triggerEvent": "BOOKING_CREATED",
+  "createdAt": "2026-12-17T09:00:05.000Z",
+  "payload": {
+    "type": "konsultacja-online",
+    "title": "Konsultacja online – Anna Testowa",
+    "startTime": "2027-01-11T09:00:00.000Z",
+    "endTime": "2027-01-11T10:00:00.000Z",
+    "uid": "uid-online-1",
+    "bookingId": 101,
+    "status": "ACCEPTED",
+    "location": "integrations:google:meet",
+    "additionalNotes": "Sprawa: kredyty frankowe",
+    "price": 36900,
+    "currency": "pln",
+    "paid": false,
+    "organizer": {
+      "name": "Jerzy Wyszyński",
+      "email": "kancelaria@example.com",
+      "timeZone": "Europe/Warsaw"
+    },
+    "attendees": [
+      {
+        "name": "Anna Testowa",
+        "email": "anna@example.com",
+        "timeZone": "Europe/Warsaw",
+        "phoneNumber": "+48500600700"
+      }
+    ],
+    "responses": {
+      "name": { "label": "Imię i nazwisko", "value": "Anna Testowa" },
+      "email": { "label": "E-mail", "value": "anna@example.com" },
+      "attendeePhoneNumber": { "label": "Telefon", "value": "+48500600700" },
+      "notes": { "label": "Krótki opis sprawy", "value": "Sprawa: kredyty frankowe" },
+      "location": {
+        "label": "Miejsce",
+        "value": { "value": "integrations:google:meet", "optionValue": "" }
+      }
+    },
+    "metadata": { "videoCallUrl": "https://meet.google.com/abc-defg-hij" },
+    "videoCallData": { "type": "google_video", "url": "https://meet.google.com/abc-defg-hij" }
+  }
+}

@@ -212,6 +212,6 @@ h4 {
 
 @media (width < 641px) {
   body {
-    padding-bottom: var(--mobile-cta-height);
+    padding-bottom: calc(var(--mobile-cta-height) + env(safe-area-inset-bottom));
   }
 }

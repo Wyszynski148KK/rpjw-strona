@@ -1207,7 +1207,7 @@ export interface Inquiry {
   createdAt: string;
 }
 /**
- * Spotkania zarezerwowane w Cal.com. Dane przychodzą automatycznie – w panelu można je tylko przeglądać.
+ * Spotkania zarezerwowane w Cal.com. Dane przychodzą automatycznie – w panelu można je przeglądać i zatwierdzać spotkania o statusie „Do zatwierdzenia”.
  *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "bookings".
@@ -1227,7 +1227,7 @@ export interface Booking {
    */
   location?: string | null;
   paymentStatus: 'paid' | 'pending' | 'none' | 'refunded';
-  status: 'confirmed' | 'pending' | 'cancelled' | 'rescheduled';
+  status: 'confirmed' | 'pending' | 'cancelled' | 'rescheduled' | 'rejected';
   calUid: string;
   updatedAt: string;
   createdAt: string;

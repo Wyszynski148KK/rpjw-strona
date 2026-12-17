@@ -1,0 +1,5 @@
+{
+  "triggerEvent": "PING",
+  "createdAt": "2026-12-17T08:00:00.000Z",
+  "payload": { "type": "Test", "title": "Test trigger event" }
+}

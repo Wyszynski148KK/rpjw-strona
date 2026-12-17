@@ -16,7 +16,7 @@ for (const route of ['/', '/specjalizacje/spory-z-bankami', '/oferta', '/specjal
     for (const href of await links.evaluateAll((items) =>
       items.map((item) => item.getAttribute('href')),
     )) {
-      expect(href).toMatch(/^\/umow-spotkanie(#[a-z-]+)?$/)
+      expect(href).toMatch(/^\/umow-spotkanie(#[a-z-]+|\?temat=[^#]+)?$/)
     }
   })
 }
@@ -32,5 +32,7 @@ test('CTA na stronie specjalizacji otwiera stronę rezerwacji', async ({ page })
   await page.goto('/specjalizacje/spory-z-bankami')
   await expect(page.getByRole('heading', { name: 'Umów spotkanie w tej sprawie' })).toBeVisible()
   await page.locator('article').getByRole('link', { name: 'Umów spotkanie' }).click()
-  await expect(page).toHaveURL(new RegExp(`${bookingPath}$`), { timeout: navigationTimeout })
+  await expect(page).toHaveURL(new RegExp(`${bookingPath}\\?temat=Spory%20z%20bankami$`), {
+    timeout: navigationTimeout,
+  })
 })

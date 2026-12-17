@@ -50,7 +50,7 @@ docker build --target tools -t ghcr.io/wyszynski148kk/rpjw-strona:tools-prod .
 docker push ghcr.io/wyszynski148kk/rpjw-strona:tools-prod
 ```
 
-Dodatkowe argumenty builda, gdy będą znane: `NEXT_PUBLIC_CALCOM_EVENT_ONLINE`, `NEXT_PUBLIC_CALCOM_EVENT_OFFICE`.
+Opcjonalne argumenty builda Cal.com: `NEXT_PUBLIC_CALCOM_USERNAME`, `NEXT_PUBLIC_CALCOM_EVENT_ONLINE`, `NEXT_PUBLIC_CALCOM_EVENT_OFFICE`, `NEXT_PUBLIC_CALCOM_EVENT_CLIENT_PLACE`. Puste oznaczają wartości domyślne z `src/config/calcom.ts` (konto `rprjerzywyszynski`).
 
 Obraz `tools` zawiera źródła i zależności (bez builda) i służy do jednorazowych zadań, których nie da się wykonać w obrazie standalone, np. `pnpm seed`. Po skonfigurowaniu GitHub Actions każde wdrożenie buduje go samo (`tools-staging`, `tools-prod`, z tego samego commita co aplikacja), a `deploy.sh` pobiera go na serwer – ręczny build potrzebny jest tylko przy pierwszym uruchomieniu.
 
@@ -549,17 +549,21 @@ Sekrety aplikacji (`DATABASE_URL`, `PAYLOAD_SECRET`, SMTP, Turnstile, Cal.com, A
 
 Ta sama strona, zakładka **Variables** → New repository variable. Zmienne `NEXT_PUBLIC_*` są jawne (trafiają do kodu w przeglądarce) i wkompilowywane w obraz – każde środowisko ma osobny build, więc mają prefiks środowiska; workflow przekazuje je do builda bez prefiksu.
 
-| Zmienna                                   | Staging / produkcja                          |
-| ----------------------------------------- | -------------------------------------------- |
-| `SSH_USER`                                | `deploy` (wspólna dla obu środowisk)         |
-| `STAGING_NEXT_PUBLIC_SITE_URL`            | `https://test.rpjw.pl`                       |
-| `STAGING_NEXT_PUBLIC_SITE_ENV`            | `staging`                                    |
-| `STAGING_NEXT_PUBLIC_CALCOM_EVENT_ONLINE` | (pusta do etapu Cal.com – można nie dodawać) |
-| `STAGING_NEXT_PUBLIC_CALCOM_EVENT_OFFICE` | (pusta do etapu Cal.com – można nie dodawać) |
-| `PROD_NEXT_PUBLIC_SITE_URL`               | `https://rpjw.pl`                            |
-| `PROD_NEXT_PUBLIC_SITE_ENV`               | `production`                                 |
-| `PROD_NEXT_PUBLIC_CALCOM_EVENT_ONLINE`    | (pusta do etapu Cal.com – można nie dodawać) |
-| `PROD_NEXT_PUBLIC_CALCOM_EVENT_OFFICE`    | (pusta do etapu Cal.com – można nie dodawać) |
+| Zmienna                                         | Staging / produkcja                                          |
+| ----------------------------------------------- | ------------------------------------------------------------ |
+| `SSH_USER`                                      | `deploy` (wspólna dla obu środowisk)                         |
+| `STAGING_NEXT_PUBLIC_SITE_URL`                  | `https://test.rpjw.pl`                                       |
+| `STAGING_NEXT_PUBLIC_SITE_ENV`                  | `staging`                                                    |
+| `STAGING_NEXT_PUBLIC_CALCOM_EVENT_ONLINE`       | (opcjonalna, domyślnie `konsultacja-online`)                 |
+| `STAGING_NEXT_PUBLIC_CALCOM_EVENT_OFFICE`       | (opcjonalna, domyślnie `konsultacja-w-kancelarii`)           |
+| `STAGING_NEXT_PUBLIC_CALCOM_USERNAME`           | (opcjonalna, domyślnie `rprjerzywyszynski`)                  |
+| `STAGING_NEXT_PUBLIC_CALCOM_EVENT_CLIENT_PLACE` | (opcjonalna, domyślnie `spotkanie-w-miejscu-ktore-wskazesz`) |
+| `PROD_NEXT_PUBLIC_SITE_URL`                     | `https://rpjw.pl`                                            |
+| `PROD_NEXT_PUBLIC_SITE_ENV`                     | `production`                                                 |
+| `PROD_NEXT_PUBLIC_CALCOM_EVENT_ONLINE`          | (opcjonalna, jak na stagingu)                                |
+| `PROD_NEXT_PUBLIC_CALCOM_EVENT_OFFICE`          | (opcjonalna, jak na stagingu)                                |
+| `PROD_NEXT_PUBLIC_CALCOM_USERNAME`              | (opcjonalna, jak na stagingu)                                |
+| `PROD_NEXT_PUBLIC_CALCOM_EVENT_CLIENT_PLACE`    | (opcjonalna, jak na stagingu)                                |
 
 Workflow przerywa build, jeśli adres nie ma postaci `https://domena` albo `*_SITE_ENV` nie odpowiada środowisku (zabezpieczenie przed produkcją z `noindex`). Nowa zmienna `NEXT_PUBLIC_*` w kolejnych etapach: dodaj ją w obu wersjach (`STAGING_`, `PROD_`), jako `ARG`/`ENV` w `Dockerfile` i w `build-args` w `build-and-deploy.yml`.
 

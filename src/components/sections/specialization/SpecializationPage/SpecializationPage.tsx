@@ -5,6 +5,7 @@ import { SpecializationContent } from '@/components/sections/specialization/Spec
 import { StickyAside } from '@/components/sections/specialization/StickyAside'
 import { JsonLd } from '@/components/seo/JsonLd'
 import { Container } from '@/components/ui/Container'
+import { getBookingHref } from '@/lib/calcom/bookingLink'
 import { getDocumentPath, specializationsListPath } from '@/lib/seo/paths'
 import { buildServiceJsonLd } from '@/lib/seo/structuredData'
 
@@ -28,6 +29,7 @@ export function SpecializationPage({
   site,
 }: SpecializationPageProps) {
   const path = getDocumentPath('specializations', specialization.slug)
+  const bookingHref = getBookingHref(specialization.name)
 
   return (
     <>
@@ -44,9 +46,9 @@ export function SpecializationPage({
       <Container className={styles.withAside}>
         <article>
           <SpecializationContent specialization={specialization} />
-          <ConsultationCta phone={site.contact.phone} />
+          <ConsultationCta phone={site.contact.phone} bookingHref={bookingHref} />
         </article>
-        <StickyAside contact={site.contact} />
+        <StickyAside contact={site.contact} bookingHref={bookingHref} />
       </Container>
       <RelatedContent specializations={related} posts={posts} />
       <JsonLd
