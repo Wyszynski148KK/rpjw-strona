@@ -1,3 +1,4 @@
+import type { AnalyticsSource } from '@/lib/consent'
 import type { Specialization } from '@/types/payload-types'
 
 export type LayoutLink = {
@@ -58,4 +59,5 @@ export type LayoutData = {
   megaMenu: MegaMenuFooter
   specializations: SpecializationLink[]
   footer: FooterContent
+  analytics: AnalyticsSource | null
 }

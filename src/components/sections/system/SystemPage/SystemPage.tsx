@@ -31,11 +31,11 @@ export function SystemPage({ code, icon, title, lead, actions, search, phone }: 
           {icon && <IconCircle name={icon.name} status={icon.status} size="xl" />}
           <h1 className="h1">{fixOrphans(title)}</h1>
           <p className={`lead ${styles.lead}`}>{fixOrphans(lead)}</p>
-          {search && <div className={styles.search}>{search}</div>}
         </Container>
       </header>
       <section className={styles.links} aria-label="Przydatne strony">
         <Container className={styles.inner}>
+          {search && <div className={styles.search}>{search}</div>}
           <div className={styles.actions}>{actions}</div>
           {phone && (
             <p className={styles.phone}>

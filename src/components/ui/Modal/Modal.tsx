@@ -22,6 +22,8 @@ export type ModalProps = {
   closeLabel?: string
   showCloseButton?: boolean
   closeOnBackdrop?: boolean
+  icon?: ReactNode
+  initialFocus?: 'firstControl' | 'dialog'
   className?: string
 }
 
@@ -34,6 +36,8 @@ export function Modal({
   closeLabel = 'Zamknij',
   showCloseButton = true,
   closeOnBackdrop = true,
+  icon,
+  initialFocus = 'firstControl',
   className,
 }: ModalProps) {
   const isClient = useIsClient()
@@ -41,7 +45,9 @@ export function Modal({
   const titleId = useId()
 
   useScrollLock(open)
-  useFocusTrap(dialogRef, open && isClient)
+  useFocusTrap(dialogRef, open && isClient, {
+    initialFocus: initialFocus === 'dialog' ? dialogRef : undefined,
+  })
 
   useEffect(() => {
     if (!open) return
@@ -72,7 +78,8 @@ export function Modal({
         data-tone="dark"
         className={cx(styles.modal, className)}
       >
-        <h2 id={titleId} className={cx('h3', styles.title)}>
+        {icon && <div className={styles.icon}>{icon}</div>}
+        <h2 id={titleId} className={cx('h3', styles.title, showCloseButton && styles.titleWithClose)}>
           {title}
         </h2>
         {children}

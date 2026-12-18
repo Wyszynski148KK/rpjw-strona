@@ -29,7 +29,14 @@
 
 .title {
   margin-bottom: var(--space-2);
+}
+
+.titleWithClose {
   padding-right: 40px;
+}
+
+.icon {
+  margin-bottom: var(--space-4);
 }
 
 .close {

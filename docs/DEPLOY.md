@@ -272,6 +272,16 @@ curl -sI https://www.rpjw.pl | grep -i location
 curl -sI https://test.rpjw.pl | grep -iE "^(HTTP|www-authenticate)"
 ```
 
+### Dokumenty prawne
+
+`target=dokumenty-prawne` wgrywa aktualne szablony regulaminu, polityki prywatności, polityki cookies i klauzuli RODO. Nadpisuje tylko dokumenty z zaznaczonym polem „Treść do weryfikacji” – dokument sprawdzony przez klienta (pole odznaczone) zostaje bez zmian.
+
+```bash
+ssh rpjw
+cd /opt/rpjw
+docker compose exec app-staging node -e 'fetch("http://127.0.0.1:3000/api/seed?target=dokumenty-prawne",{method:"POST",headers:{"x-seed-secret":process.env.SEED_SECRET}}).then(async(r)=>{console.log(r.status,await r.text());process.exit(r.ok?0:1)})'
+```
+
 ### Import starych wpisów z jerzywyszynski.pl
 
 8 wpisów ze starego bloga trafia na staging i produkcję tym samym mechanizmem co dane startowe: na stagingu endpoint `POST /api/seed?target=old-posts` chroniony `SEED_SECRET`, na produkcji (endpoint wyłączony) obraz `tools`. Treść i obrazki są w repozytorium (`src/payload/seed/data/oldPosts.json`, `src/payload/seed/assets/old-blog/`), generowane lokalnie poleceniem `pnpm old-posts:generate` z plików w `_design/stary-blog`. JSON jest wkompilowany w kod aplikacji, a obrazki dołączone do obrazu standalone przez `outputFileTracingIncludes` w `next.config.ts` (oraz do obrazu `tools` przez `COPY . .`). Wymaga wcześniejszego seeda (kategorie, specjalizacje, konto administratora jako autor).

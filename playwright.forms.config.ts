@@ -3,6 +3,7 @@ import 'dotenv/config'
 
 import { formsE2eBaseUrl, formsE2eEnv } from './tests/e2e/forms/setup/formsDatabase'
 import { prepareFormsDatabase } from './tests/e2e/forms/setup/prepareFormsDatabase'
+import { rejectedConsentState } from './tests/e2e/helpers/consentState'
 import { chromiumDesktopProject, webkitProjects } from './tests/e2e/helpers/projects'
 
 prepareFormsDatabase()
@@ -23,6 +24,7 @@ export default defineConfig({
   use: {
     baseURL: formsE2eBaseUrl,
     locale: 'pl-PL',
+    storageState: rejectedConsentState,
     contextOptions: { reducedMotion: 'reduce' },
     trace: 'on-first-retry',
   },

@@ -1,0 +1,16 @@
+.lead {
+  margin: 0 0 var(--space-2);
+  color: var(--tone-muted);
+  font-size: 14.5px;
+}
+
+.row {
+  padding: var(--space-4) 0;
+  border-bottom: 1px solid rgb(255 255 255 / 12%);
+}
+
+.note {
+  margin: var(--space-4) 0 0;
+  color: var(--tone-muted);
+  font-size: var(--font-size-note);
+}

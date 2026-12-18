@@ -1,5 +1,5 @@
 import { getSiteSettingsBackfill } from './backfillSiteSettings'
-import { mapEmbedUrlSeed, replyTimeSeed } from './data/siteSettings'
+import { gtmIdSeed, mapEmbedUrlSeed, replyTimeSeed } from './data/siteSettings'
 import { validateMapEmbedUrl } from '../fields/mapEmbedUrl'
 
 import type { SiteSetting } from '@/types/payload-types'
@@ -9,7 +9,9 @@ const filledReplyTime = 'Odpowiem w ciągu dwóch dni roboczych.'
 const settings = (
   mapEmbedUrl: string | null | undefined,
   replyTime: string | null | undefined = filledReplyTime,
-): SiteSetting => ({ id: 1, officeName: 'Kancelaria', mapEmbedUrl, replyTime }) as SiteSetting
+  gtmId: string | null = 'GTM-Z0PANELU',
+): SiteSetting =>
+  ({ id: 1, officeName: 'Kancelaria', mapEmbedUrl, replyTime, gtmId }) as SiteSetting
 
 describe('getSiteSettingsBackfill', () => {
   it.each([null, undefined, '', '   '])('uzupełnia pusty link do mapy (%s)', (value) => {
@@ -20,6 +22,19 @@ describe('getSiteSettingsBackfill', () => {
     expect(
       getSiteSettingsBackfill(settings('https://www.google.com/maps/embed?pb=x', value)),
     ).toEqual({ replyTime: replyTimeSeed })
+  })
+
+  it.each([null, ''])('uzupełnia pusty identyfikator GTM (%s)', (value) => {
+    expect(
+      getSiteSettingsBackfill(
+        settings('https://www.google.com/maps/embed?pb=x', filledReplyTime, value),
+      ),
+    ).toEqual({ gtmId: gtmIdSeed })
+  })
+
+  it('nie włącza GTM, gdy w panelu wybrano bezpośrednie GA4', () => {
+    const current = settings('https://www.google.com/maps/embed?pb=x', filledReplyTime, '')
+    expect(getSiteSettingsBackfill({ ...current, ga4Id: 'G-ABC123DEF4' })).toEqual({})
   })
 
   it('nie nadpisuje wartości ustawionych w panelu', () => {

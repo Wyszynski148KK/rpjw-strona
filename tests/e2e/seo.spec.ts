@@ -84,6 +84,19 @@ test.describe('SEO', () => {
     expect(sitemap).not.toContain('/dziekujemy')
   })
 
+  test('/mapa-strony ma noindex, linki do treści z CMS i nie trafia do sitemapy', async ({
+    page,
+    request,
+  }) => {
+    await page.goto('/mapa-strony')
+    await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', /noindex/)
+    for (const href of ['/oferta', '/specjalizacje/spory-z-bankami', '/regulamin', '/rodo']) {
+      await expect(page.locator(`main a[href="${href}"]`)).toHaveCount(1)
+    }
+    const sitemap = await (await request.get('/sitemap.xml')).text()
+    expect(sitemap).not.toContain('/mapa-strony')
+  })
+
   test('/szukaj i wyniki wyszukiwania na blogu mają noindex', async ({ page }) => {
     await page.goto('/szukaj?q=spadek')
     await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', /noindex/)

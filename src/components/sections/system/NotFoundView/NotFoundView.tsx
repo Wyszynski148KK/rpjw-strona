@@ -14,7 +14,7 @@ export function NotFoundView() {
           action={searchPath}
           label="Szukaj na stronie"
           hideLabel
-          placeholder="Wpisz frazę, np. zachowek"
+          placeholder="Czego szukasz? np. zachowek"
         />
       }
       actions={

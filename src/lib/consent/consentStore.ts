@@ -1,105 +1,77 @@
-import { optionalConsentCategories } from '@/types/consent'
+import { consentEndpoint } from '@/config/consent'
 
-import type { ConsentCategory, ConsentState } from '@/types/consent'
+import { buildConsentCookie, deniedConsent, readConsentCookie } from './consentCookie'
 
-export const consentStorageKey = 'rpjw-consent'
+import type { ConsentSnapshot, ConsentState } from '@/types/consent'
 
-const consentVersion = 1
+const pendingSnapshot: ConsentSnapshot = { status: 'pending', consent: deniedConsent }
 
-export const defaultConsent: ConsentState = {
-  analytics: false,
-  marketing: false,
-  externalMedia: false,
-}
-
-type StoredConsent = {
-  version: number
-  categories: Partial<ConsentState>
-}
+const undecidedSnapshot: ConsentSnapshot = { status: 'undecided', consent: deniedConsent }
 
 const listeners = new Set<() => void>()
 
-let snapshot: ConsentState | null = null
+let snapshot: ConsentSnapshot | null = null
 
-function isStoredConsent(value: unknown): value is StoredConsent {
-  return (
-    typeof value === 'object' &&
-    value !== null &&
-    (value as StoredConsent).version === consentVersion &&
-    typeof (value as StoredConsent).categories === 'object'
-  )
-}
-
-export function parseStoredConsent(raw: string | null): ConsentState {
-  if (!raw) return defaultConsent
-  try {
-    const parsed: unknown = JSON.parse(raw)
-    if (!isStoredConsent(parsed)) return defaultConsent
-    return Object.fromEntries(
-      optionalConsentCategories.map((category) => [category, parsed.categories[category] === true]),
-    ) as ConsentState
-  } catch {
-    return defaultConsent
-  }
-}
-
-function readStorage(): ConsentState {
-  try {
-    return parseStoredConsent(window.localStorage.getItem(consentStorageKey))
-  } catch {
-    return defaultConsent
-  }
+function readSnapshot(): ConsentSnapshot {
+  const consent = readConsentCookie(document.cookie)
+  return consent ? { status: 'decided', consent } : undecidedSnapshot
 }
 
 function notify() {
   listeners.forEach((listener) => listener())
 }
 
-function handleStorage(event: StorageEvent) {
-  if (event.key !== consentStorageKey && event.key !== null) return
-  snapshot = readStorage()
+function isSameConsent(first: ConsentState, second: ConsentState): boolean {
+  return first.analytics === second.analytics && first.marketing === second.marketing
+}
+
+function syncWithOtherTabs() {
+  const stored = readSnapshot()
+  const current = getConsentSnapshot()
+  if (stored.status !== 'decided') return
+  if (current.status === 'decided' && isSameConsent(current.consent, stored.consent)) return
+  snapshot = stored
   notify()
 }
 
 export function subscribeConsent(listener: () => void): () => void {
-  if (listeners.size === 0) window.addEventListener('storage', handleStorage)
+  if (listeners.size === 0) window.addEventListener('focus', syncWithOtherTabs)
   listeners.add(listener)
   return () => {
     listeners.delete(listener)
-    if (listeners.size === 0) window.removeEventListener('storage', handleStorage)
+    if (listeners.size === 0) window.removeEventListener('focus', syncWithOtherTabs)
   }
 }
 
-export function getConsentSnapshot(): ConsentState {
-  snapshot ??= readStorage()
+export function getConsentSnapshot(): ConsentSnapshot {
+  snapshot ??= readSnapshot()
   return snapshot
 }
 
-export function getServerConsentSnapshot(): ConsentState {
-  return defaultConsent
+export function getServerConsentSnapshot(): ConsentSnapshot {
+  return pendingSnapshot
 }
 
-function writeStorage(state: ConsentState): boolean {
+async function persistOnServer(consent: ConsentState): Promise<void> {
   try {
-    const stored: StoredConsent = { version: consentVersion, categories: state }
-    window.localStorage.setItem(consentStorageKey, JSON.stringify(stored))
-    return true
+    await fetch(consentEndpoint, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(consent),
+      keepalive: true,
+    })
   } catch {
-    return false
+    return
   }
 }
 
-export function updateConsent(changes: Partial<ConsentState>): boolean {
-  snapshot = { ...getConsentSnapshot(), ...changes }
-  const isSaved = writeStorage(snapshot)
+export function saveConsent(consent: ConsentState): void {
+  snapshot = { status: 'decided', consent }
+  document.cookie = buildConsentCookie(consent, { secure: window.location.protocol === 'https:' })
+  void persistOnServer(consent)
   notify()
-  return isSaved
 }
 
-export function hasConsent(state: ConsentState, category: ConsentCategory): boolean {
-  return category === 'necessary' || state[category]
-}
-
-export function resetConsentSnapshot() {
+export function resetConsentSnapshot(): void {
   snapshot = null
 }

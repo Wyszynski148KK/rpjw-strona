@@ -52,7 +52,8 @@ export function useFocusTrap(
       const first = focusable[0]
       const last = focusable[focusable.length - 1]
       const current = document.activeElement
-      if (event.shiftKey && (current === first || !container.contains(current))) {
+      const isAtStart = current === first || current === container
+      if (event.shiftKey && (isAtStart || !container.contains(current))) {
         event.preventDefault()
         last.focus()
       } else if (!event.shiftKey && (current === last || !container.contains(current))) {

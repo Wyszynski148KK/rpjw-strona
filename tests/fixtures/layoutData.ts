@@ -46,4 +46,5 @@ export const layoutDataFixture: LayoutData = {
     ],
     kirpBadge: { href: 'https://kirp.pl' },
   },
+  analytics: null,
 }

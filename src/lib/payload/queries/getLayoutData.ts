@@ -1,5 +1,7 @@
 import { cache } from 'react'
 
+import { getSiteEnv } from '@/config/siteEnv'
+import { resolveAnalyticsSource } from '@/lib/consent'
 import { resolveLink, resolveLinks } from '@/lib/payload/resolveLink'
 import { toOfficeContact } from '@/lib/payload/views/site'
 
@@ -42,5 +44,6 @@ export const getLayoutData = cache(async (): Promise<LayoutData> => {
       legalLinks: resolveLinks(footer.legalLinks, contact),
       kirpBadge: settings.showKirpLogo === false ? null : { href: settings.kirpUrl || null },
     },
+    analytics: resolveAnalyticsSource(settings, getSiteEnv()),
   }
 })

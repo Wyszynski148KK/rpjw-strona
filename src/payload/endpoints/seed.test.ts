@@ -1,4 +1,5 @@
 import { revalidateAllContent, revalidateTargets } from '@/payload/hooks/revalidatePage'
+import { seedLegalPages } from '@/payload/seed/legalPages'
 import { seedOfferPage } from '@/payload/seed/offerPage'
 import { seedOldPosts } from '@/payload/seed/oldBlog/seedOldPosts'
 
@@ -18,6 +19,10 @@ vi.mock('@/payload/seed/seed', () => ({
 
 vi.mock('@/payload/seed/offerPage', () => ({
   seedOfferPage: vi.fn(async () => ({ offerPage: { created: 0, skipped: 0, updated: 1 } })),
+}))
+
+vi.mock('@/payload/seed/legalPages', () => ({
+  seedLegalPages: vi.fn(async () => ({ legalPages: { created: 0, skipped: 1, updated: 3 } })),
 }))
 
 vi.mock('@/payload/seed/oldBlog/seedOldPosts', () => ({
@@ -92,6 +97,7 @@ describe('endpoint /api/seed', () => {
     expect(resolveSeedTarget(null)).toBe('all')
     expect(resolveSeedTarget('old-posts')).toBe('old-posts')
     expect(resolveSeedTarget('oferta')).toBe('oferta')
+    expect(resolveSeedTarget('dokumenty-prawne')).toBe('dokumenty-prawne')
     expect(resolveSeedTarget('toString')).toBeNull()
     expect(resolveSeedTarget('users')).toBeNull()
   })
@@ -129,6 +135,21 @@ describe('endpoint /api/seed', () => {
     })
     expect(seedOfferPage).toHaveBeenCalledTimes(1)
     expect(revalidateAllContent).toHaveBeenCalled()
+  })
+
+  it('z parametrem target=dokumenty-prawne odświeża tylko dokumenty prawne', async () => {
+    vi.stubEnv('NEXT_PUBLIC_SITE_ENV', 'development')
+    const response = await seedEndpoint.handler({
+      ...request({}, { collection: 'users', role: 'admin' }),
+      searchParams: new URLSearchParams('target=dokumenty-prawne'),
+      payload: { logger: { error: vi.fn() } },
+    } as unknown as PayloadRequest)
+    expect(response.status).toBe(200)
+    expect(await response.json()).toEqual({
+      status: 'ok',
+      summary: { legalPages: { created: 0, skipped: 1, updated: 3 } },
+    })
+    expect(seedLegalPages).toHaveBeenCalledTimes(1)
   })
 
   it('odrzuca nieznany zakres seeda', async () => {

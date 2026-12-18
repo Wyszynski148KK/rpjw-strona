@@ -1,6 +1,4 @@
-import { act, fireEvent, render, screen } from '@testing-library/react'
-
-import { resetConsentSnapshot, updateConsent } from '@/lib/consent'
+import { fireEvent, render, screen } from '@testing-library/react'
 
 import { MapFacade, mapProviderNote } from './MapFacade'
 import { getDirectionsUrl, getMapEmbedUrl } from './mapUrls'
@@ -9,13 +7,8 @@ const address = 'ul. Testowa 1, 40-001 Katowice'
 const location = { latitude: 50.26, longitude: 19.02 }
 const embedUrl = 'https://www.google.com/maps/embed?pb=!1m18!1m12'
 
-beforeEach(() => {
-  window.localStorage.clear()
-  resetConsentSnapshot()
-})
-
 describe('MapFacade', () => {
-  it('bez zgody pokazuje zaślepkę z informacją o Google i nie ładuje mapy', () => {
+  it('przed kliknięciem pokazuje zaślepkę z informacją o Google i nie ładuje mapy', () => {
     const { container } = render(
       <MapFacade embedUrl={embedUrl} location={location} address={address} />,
     )
@@ -38,21 +31,6 @@ describe('MapFacade', () => {
     expect(frame).toHaveAttribute('allowfullscreen')
     expect(frame).toHaveFocus()
     expect(screen.getByRole('link', { name: 'Wyznacz trasę' })).toBeInTheDocument()
-  })
-
-  it('ze zgodą na treści zewnętrzne ładuje mapę od razu', () => {
-    updateConsent({ externalMedia: true })
-    render(<MapFacade embedUrl={embedUrl} location={location} address={address} />)
-    expect(screen.getByTitle('Mapa dojazdu do kancelarii')).toBeInTheDocument()
-    expect(screen.queryByRole('button', { name: 'Pokaż mapę' })).not.toBeInTheDocument()
-  })
-
-  it('ładuje mapę, gdy zgoda zostanie udzielona po wejściu na stronę', () => {
-    render(<MapFacade embedUrl={embedUrl} location={location} address={address} />)
-    act(() => {
-      updateConsent({ externalMedia: true })
-    })
-    expect(screen.getByTitle('Mapa dojazdu do kancelarii')).toBeInTheDocument()
   })
 })
 

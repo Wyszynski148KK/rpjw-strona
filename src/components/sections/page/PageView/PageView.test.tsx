@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/react'
+import { render, screen, within } from '@testing-library/react'
 
 import { paragraphs } from '@/payload/seed/lexical'
 
@@ -66,14 +66,22 @@ describe('PageView', () => {
           title: 'Regulamin',
           slug: 'regulamin',
           type: 'legal',
+          needsReview: true,
           legal: {
             lastUpdated: '2026-12-01T12:00:00.000Z',
             sections: [{ heading: 'Postanowienia', points: [{ text: 'A' }] }],
           },
         }}
         blockData={blockDataFixture}
+        legalDocuments={[
+          { id: 1, title: 'Regulamin', href: '/regulamin' },
+          { id: 2, title: 'Klauzula informacyjna RODO', href: '/rodo' },
+        ]}
       />,
     )
+    expect(screen.getByText('[DO WERYFIKACJI PRZEZ KLIENTA]')).toBeInTheDocument()
+    const others = screen.getByRole('navigation', { name: 'Inne dokumenty' })
+    expect(within(others).getAllByRole('link')).toHaveLength(1)
     expect(screen.getByText('1 grudnia 2026')).toHaveAttribute('dateTime', '2026-12-01')
     expect(
       screen.getByRole('heading', { level: 2, name: '§ 1. Postanowienia' }),

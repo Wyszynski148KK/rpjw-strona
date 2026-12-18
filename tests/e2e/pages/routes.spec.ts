@@ -40,4 +40,8 @@ test('nieistniejąca strona zwraca 404 z jednym H1', async ({ page }) => {
   await expect(
     page.getByRole('heading', { level: 1, name: 'Tej strony nie ma w aktach' }),
   ).toBeVisible()
+  await expect(page.getByRole('search')).toBeVisible()
+  await expect(page.locator('main a[href="/specjalizacje"]')).toBeVisible()
+  await expect(page.locator('main a[href="/umow-spotkanie"]')).toBeVisible()
+  await expectNoAxeViolations(page)
 })

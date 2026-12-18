@@ -38,7 +38,9 @@ test.beforeEach(async ({ page }, testInfo) => {
 })
 
 test.describe('Mapa w sekcji kontakt', () => {
-  test('bez zgody nie wysyła żadnych żądań do Google przy wejściu na stronę', async ({ page }) => {
+  test('przed kliknięciem nie wysyła żadnych żądań do Google przy wejściu na stronę', async ({
+    page,
+  }) => {
     const googleRequests = trackGoogleRequests(page)
     await page.goto('/kontakt', { waitUntil: 'networkidle' })
     await scrollToMap(page)
@@ -67,20 +69,6 @@ test.describe('Mapa w sekcji kontakt', () => {
     await expect.poll(() => googleRequests.length).toBeGreaterThan(0)
     await expect(page.getByRole('link', { name: 'Wyznacz trasę' })).toBeVisible()
     await expectNoAxeViolations(page)
-  })
-
-  test('ze zgodą na treści zewnętrzne mapa ładuje się od razu', async ({ page }) => {
-    await page.addInitScript(() => {
-      window.localStorage.setItem(
-        'rpjw-consent',
-        JSON.stringify({ version: 1, categories: { externalMedia: true } }),
-      )
-    })
-    await page.goto('/kontakt')
-    await scrollToMap(page)
-
-    await expect(page.getByTitle('Mapa dojazdu do kancelarii')).toBeVisible()
-    await expect(page.getByRole('button', { name: 'Pokaż mapę' })).toHaveCount(0)
   })
 
   test('„Wyznacz trasę” jest wyraźny i czytelny po „Pokaż mapę”', async ({ page }, testInfo) => {

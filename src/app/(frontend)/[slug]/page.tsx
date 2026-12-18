@@ -24,5 +24,7 @@ export default async function CmsPage({ params }: PageProps) {
   const view = await loadPageView(slug)
   if (!view) notFound()
 
-  return <PageView page={view.page} blockData={view.blockData} />
+  return (
+    <PageView page={view.page} blockData={view.blockData} legalDocuments={view.legalDocuments} />
+  )
 }

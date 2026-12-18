@@ -1,4 +1,5 @@
 import { anyone, isAdmin } from '@/payload/access'
+import { validateContainerId, validateMeasurementId } from '@/payload/fields/analyticsIds'
 import { mapEmbedUrlField } from '@/payload/fields/mapEmbedUrl'
 import { revalidateGlobal } from '@/payload/hooks/revalidatePage'
 
@@ -262,17 +263,25 @@ export const SiteSettings: GlobalConfig = {
                   name: 'ga4Id',
                   label: 'Identyfikator GA4',
                   type: 'text',
+                  validate: validateMeasurementId,
                   admin: {
                     width: '50%',
                     placeholder: 'G-XXXXXXXXXX',
-                    description: 'Uruchamiany dopiero po zgodzie na cookies.',
+                    description:
+                      'Zostaw puste, gdy używasz GTM. Działa tylko bez GTM, po zgodzie na cookies.',
                   },
                 },
                 {
                   name: 'gtmId',
                   label: 'Identyfikator GTM',
                   type: 'text',
-                  admin: { width: '50%', placeholder: 'GTM-XXXXXXX' },
+                  validate: validateContainerId,
+                  admin: {
+                    width: '50%',
+                    placeholder: 'GTM-XXXXXXX',
+                    description:
+                      'Uruchamiany tylko na stronie produkcyjnej, dopiero po zgodzie na cookies.',
+                  },
                 },
               ],
             },

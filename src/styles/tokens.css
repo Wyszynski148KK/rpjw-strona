@@ -35,6 +35,8 @@
   --color-danger-bg: #fbe9e7;
   --color-danger-line: #e9b4ae;
   --color-danger: #9a1f17;
+  --color-review-bg: #fff3c4;
+  --color-review: #6b4f00;
   --gradient-gold: linear-gradient(135deg, #cba36d, #e2ac6b);
   --gradient-photo: linear-gradient(160deg, var(--color-photo-from), var(--color-photo-to));
   --gradient-hero: radial-gradient(1000px 500px at 85% 0%, rgb(203 163 109 / 12%), transparent 60%);

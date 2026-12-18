@@ -3,6 +3,7 @@ import 'dotenv/config'
 
 import { blogE2eBaseUrl, blogE2eEnv } from './tests/e2e/blog/setup/blogDatabase'
 import { prepareBlogDatabase } from './tests/e2e/blog/setup/prepareBlogDatabase'
+import { rejectedConsentState } from './tests/e2e/helpers/consentState'
 import { chromiumDesktopProject, webkitProjects } from './tests/e2e/helpers/projects'
 
 prepareBlogDatabase()
@@ -23,6 +24,7 @@ export default defineConfig({
   use: {
     baseURL: blogE2eBaseUrl,
     locale: 'pl-PL',
+    storageState: rejectedConsentState,
     contextOptions: { reducedMotion: 'reduce' },
     trace: 'on-first-retry',
   },
