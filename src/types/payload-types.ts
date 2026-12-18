@@ -71,6 +71,7 @@ export interface Config {
     specializations: Specialization;
     posts: Post;
     categories: Category;
+    reviews: Review;
     media: Media;
     inquiries: Inquiry;
     bookings: Booking;
@@ -88,6 +89,7 @@ export interface Config {
     specializations: SpecializationsSelect<false> | SpecializationsSelect<true>;
     posts: PostsSelect<false> | PostsSelect<true>;
     categories: CategoriesSelect<false> | CategoriesSelect<true>;
+    reviews: ReviewsSelect<false> | ReviewsSelect<true>;
     media: MediaSelect<false> | MediaSelect<true>;
     inquiries: InquiriesSelect<false> | InquiriesSelect<true>;
     bookings: BookingsSelect<false> | BookingsSelect<true>;
@@ -298,7 +300,7 @@ export interface Page {
     | null;
   showReviews?: boolean | null;
   /**
-   * Np. 5 = po piątym bloku. 0 = na samej górze.
+   * Np. 5 = po piątym bloku. 0 = na samej górze. Sekcję włączasz i wyłączasz w: Treści → Opinie Google (strona główna, O mnie, Kontakt).
    */
   reviewsAfterBlock?: number | null;
   showContactSection?: boolean | null;
@@ -1653,6 +1655,34 @@ export interface OfficeDetailsBlock {
   blockType: 'officeDetails';
 }
 /**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "reviews".
+ */
+export interface Review {
+  id: number;
+  /**
+   * Imię i inicjał nazwiska, np. „Anna K.”.
+   */
+  author: string;
+  rating: number;
+  /**
+   * Wklej treść dokładnie tak, jak w Google – nie zmieniaj jej ani nie poprawiaj.
+   */
+  text: string;
+  date: string;
+  /**
+   * W Mapach Google: ⋮ przy opinii → Udostępnij
+   */
+  reviewUrl?: string | null;
+  visible?: boolean | null;
+  featured?: boolean | null;
+  source: 'manual' | 'google';
+  externalId?: string | null;
+  seedKey?: string | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
  * Wiadomości z formularzy na stronie. Otwarcie zapytania oznacza je jako przeczytane. Treści nie można zmieniać.
  *
  * This interface was referenced by `Config`'s JSON-Schema
@@ -1879,6 +1909,10 @@ export interface PayloadLockedDocument {
     | ({
         relationTo: 'categories';
         value: number | Category;
+      } | null)
+    | ({
+        relationTo: 'reviews';
+        value: number | Review;
       } | null)
     | ({
         relationTo: 'media';
@@ -2511,6 +2545,24 @@ export interface CategoriesSelect<T extends boolean = true> {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "reviews_select".
+ */
+export interface ReviewsSelect<T extends boolean = true> {
+  author?: T;
+  rating?: T;
+  text?: T;
+  date?: T;
+  reviewUrl?: T;
+  visible?: T;
+  featured?: T;
+  source?: T;
+  externalId?: T;
+  seedKey?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "media_select".
  */
 export interface MediaSelect<T extends boolean = true> {
@@ -2848,10 +2900,6 @@ export interface SiteSetting {
   facebookUrl?: string | null;
   linkedinUrl?: string | null;
   /**
-   * Link do wizytówki w Mapach Google – używany m.in. przy opiniach.
-   */
-  googleProfileUrl?: string | null;
-  /**
    * Logo Krajowej Izby Radców Prawnych przy danych kancelarii.
    */
   showKirpLogo?: boolean | null;
@@ -2859,6 +2907,33 @@ export interface SiteSetting {
    * Otwiera się w nowej karcie. Zostaw puste, aby logo nie było linkiem.
    */
   kirpUrl?: string | null;
+  /**
+   * Link do wizytówki kancelarii w Mapach Google. Używany przy opiniach i w danych dla Google.
+   */
+  googleProfileUrl?: string | null;
+  reviews?: {
+    /**
+     * Skopiuj z Profilu Firmy w Google: Poproś o opinie.
+     */
+    writeReviewUrl?: string | null;
+    showOnHome?: boolean | null;
+    showOnAbout?: boolean | null;
+    showOnContact?: boolean | null;
+    /**
+     * Od 3 do 6.
+     */
+    limit?: number | null;
+    /**
+     * Puste = nie jest pokazywana.
+     */
+    averageRating?: number | null;
+    /**
+     * Puste = nie jest pokazywana.
+     */
+    reviewCount?: number | null;
+    eyebrow?: string | null;
+    heading?: string | null;
+  };
   defaultSeo?: {
     /**
      * W miejsce %s wstawi się tytuł strony.
@@ -3147,9 +3222,22 @@ export interface SiteSettingsSelect<T extends boolean = true> {
   logo?: T;
   facebookUrl?: T;
   linkedinUrl?: T;
-  googleProfileUrl?: T;
   showKirpLogo?: T;
   kirpUrl?: T;
+  googleProfileUrl?: T;
+  reviews?:
+    | T
+    | {
+        writeReviewUrl?: T;
+        showOnHome?: T;
+        showOnAbout?: T;
+        showOnContact?: T;
+        limit?: T;
+        averageRating?: T;
+        reviewCount?: T;
+        eyebrow?: T;
+        heading?: T;
+      };
   defaultSeo?:
     | T
     | {

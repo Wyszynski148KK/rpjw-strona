@@ -122,27 +122,21 @@ export const Pages: CollectionConfig = {
               },
               fields: [
                 {
-                  type: 'row',
-                  fields: [
-                    {
-                      name: 'showReviews',
-                      label: 'Pokaż sekcję „Opinie Google”',
-                      type: 'checkbox',
-                      defaultValue: false,
-                      admin: { width: '50%' },
-                    },
-                    {
-                      name: 'reviewsAfterBlock',
-                      label: 'Pokaż opinie po bloku nr',
-                      type: 'number',
-                      min: 0,
-                      admin: {
-                        width: '50%',
-                        condition: (_, siblingData) => Boolean(siblingData?.showReviews),
-                        description: 'Np. 5 = po piątym bloku. 0 = na samej górze.',
-                      },
-                    },
-                  ],
+                  name: 'showReviews',
+                  label: 'Pokaż sekcję „Opinie Google”',
+                  type: 'checkbox',
+                  defaultValue: false,
+                  admin: { hidden: true },
+                },
+                {
+                  name: 'reviewsAfterBlock',
+                  label: 'Miejsce sekcji „Opinie Google” – po bloku nr',
+                  type: 'number',
+                  min: 0,
+                  admin: {
+                    description:
+                      'Np. 5 = po piątym bloku. 0 = na samej górze. Sekcję włączasz i wyłączasz w: Treści → Opinie Google (strona główna, O mnie, Kontakt).',
+                  },
                 },
                 {
                   name: 'showContactSection',

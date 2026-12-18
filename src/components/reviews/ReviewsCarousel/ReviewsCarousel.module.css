@@ -1,0 +1,146 @@
+.carousel {
+  position: relative;
+}
+
+.head {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--space-4-5);
+  margin-bottom: 34px;
+}
+
+.nav {
+  display: flex;
+  flex: none;
+  gap: var(--space-2-5);
+}
+
+.arrow {
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  padding: 0;
+  border: 1.5px solid var(--color-gold-dark);
+  border-radius: var(--radius-round);
+  background: transparent;
+  color: var(--color-gold-dark);
+  cursor: pointer;
+  transition:
+    background var(--dur-base),
+    color var(--dur-base);
+}
+
+.arrow svg {
+  stroke-width: 2;
+}
+
+.arrow:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+
+.arrow:hover:not(:disabled) {
+  background: var(--color-gold-dark);
+  color: var(--color-white);
+}
+
+.track {
+  overflow-x: auto;
+  padding: 8px 0 14px;
+  scroll-behavior: smooth;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+}
+
+.track::-webkit-scrollbar {
+  display: none;
+}
+
+.list {
+  display: flex;
+  gap: var(--gap-grid);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.slide {
+  position: relative;
+  display: flex;
+  flex: 0 0 88%;
+  min-width: 0;
+  scroll-snap-align: start;
+}
+
+.dots {
+  display: flex;
+  justify-content: center;
+  gap: var(--space-2);
+  margin: var(--space-3) 0 var(--space-2);
+}
+
+.dot {
+  width: 8px;
+  height: 8px;
+  border-radius: var(--radius-round);
+  background: var(--color-line);
+  transition:
+    background var(--dur-base),
+    width var(--dur-base);
+}
+
+.active {
+  width: 22px;
+  border-radius: var(--radius-dot);
+  background: var(--color-gold-dark);
+}
+
+.carousel[data-count='1'] .nav,
+.carousel[data-count='1'] .dots {
+  display: none;
+}
+
+.carousel[data-count='1'] .slide {
+  flex-basis: 100%;
+}
+
+@media (width >= 641px) {
+  .head {
+    flex-direction: row;
+    align-items: flex-end;
+  }
+
+  .slide,
+  .carousel[data-count='1'] .slide {
+    flex-basis: calc((100% - var(--gap-grid)) / 2);
+  }
+
+  .carousel[data-count='2'] .nav,
+  .carousel[data-count='2'] .dots,
+  .dot:last-child {
+    display: none;
+  }
+}
+
+@media (width >= 1021px) {
+  .slide,
+  .carousel[data-count='1'] .slide {
+    flex-basis: calc((100% - 2 * var(--gap-grid)) / 3);
+  }
+
+  .carousel[data-count='3'] .nav,
+  .carousel[data-count='3'] .dots,
+  .dot:nth-last-child(-n + 2) {
+    display: none;
+  }
+}
+
+@media (scripting: none) {
+  .nav,
+  .dots {
+    display: none;
+  }
+}

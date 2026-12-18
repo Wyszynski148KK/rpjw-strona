@@ -4,6 +4,7 @@ import { Inquiries } from './Inquiries'
 import { Media } from './Media'
 import { Pages } from './Pages'
 import { Posts } from './Posts'
+import { Reviews } from './Reviews'
 import { Specializations } from './Specializations'
 import { Users } from './Users'
 
@@ -12,10 +13,11 @@ export const collections = [
   Specializations,
   Posts,
   Categories,
+  Reviews,
   Media,
   Inquiries,
   Bookings,
   Users,
 ]
 
-export { Bookings, Categories, Inquiries, Media, Pages, Posts, Specializations, Users }
+export { Bookings, Categories, Inquiries, Media, Pages, Posts, Reviews, Specializations, Users }

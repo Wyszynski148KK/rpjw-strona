@@ -20,5 +20,5 @@ export default async function AboutPage() {
   const view = await loadPageView(aboutSlug)
   if (!view) notFound()
 
-  return <PageView page={view.page} blockData={view.blockData} withPhoto />
+  return <PageView page={view.page} blockData={view.blockData} reviews={view.reviews} withPhoto />
 }

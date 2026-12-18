@@ -1,0 +1,1 @@
+export { ReviewsSettings } from './ReviewsSettings'

@@ -1,0 +1,122 @@
+.card {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  align-items: flex-start;
+  min-width: 0;
+  padding: 26px 26px 22px;
+  border: 2px solid var(--color-gold);
+  background: var(--color-white);
+  transition:
+    background var(--dur-base),
+    border-color var(--dur-base),
+    box-shadow var(--dur-base),
+    transform var(--dur-base);
+}
+
+.card:focus-within {
+  border-color: var(--color-hover-line);
+}
+
+.top {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  margin-bottom: var(--space-3-5);
+}
+
+.avatar {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 42px;
+  height: 42px;
+  border-radius: var(--radius-round);
+  background: var(--gradient-gold);
+  color: var(--color-ink);
+  font:
+    600 17px var(--font-heading),
+    system-ui,
+    sans-serif;
+}
+
+.author {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 700;
+  line-height: 1.25;
+}
+
+.date {
+  display: block;
+  color: var(--tone-muted);
+  font-size: var(--font-size-note);
+  font-weight: 500;
+}
+
+.stars {
+  margin-bottom: var(--space-2-5);
+}
+
+.text {
+  margin: 0;
+  color: var(--color-body-soft);
+  font-size: 15.5px;
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}
+
+.clamped {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 6;
+  line-clamp: 6;
+}
+
+.more,
+.link {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  min-height: 28px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--tone-inline-link);
+  font-size: var(--font-size-small);
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+
+.more {
+  margin-top: var(--space-2);
+}
+
+.link {
+  margin-top: auto;
+  padding-top: var(--space-3-5);
+}
+
+.more:hover,
+.link:hover {
+  color: var(--tone-inline-link-hover);
+}
+
+@media (hover: hover) {
+  .card:hover {
+    border-color: var(--color-hover-line);
+    background: var(--color-hover);
+    box-shadow: var(--shadow-review-hover);
+    transform: translateY(-3px);
+  }
+}
+
+@media (scripting: none) {
+  .clamped {
+    display: block;
+    overflow: visible;
+  }
+}

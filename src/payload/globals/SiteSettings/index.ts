@@ -3,6 +3,8 @@ import { validateContainerId, validateMeasurementId } from '@/payload/fields/ana
 import { mapEmbedUrlField } from '@/payload/fields/mapEmbedUrl'
 import { revalidateGlobal } from '@/payload/hooks/revalidatePage'
 
+import { reviewsTab } from './reviewsTab'
+
 import type { GlobalConfig } from 'payload'
 
 const optionalUrl = (value: unknown) =>
@@ -179,15 +181,6 @@ export const SiteSettings: GlobalConfig = {
             { name: 'facebookUrl', label: 'Facebook', type: 'text', validate: optionalUrl },
             { name: 'linkedinUrl', label: 'LinkedIn', type: 'text', validate: optionalUrl },
             {
-              name: 'googleProfileUrl',
-              label: 'Profil Google (wizytówka)',
-              type: 'text',
-              validate: optionalUrl,
-              admin: {
-                description: 'Link do wizytówki w Mapach Google – używany m.in. przy opiniach.',
-              },
-            },
-            {
               type: 'row',
               fields: [
                 {
@@ -217,6 +210,7 @@ export const SiteSettings: GlobalConfig = {
             },
           ],
         },
+        reviewsTab,
         {
           label: 'Domyślne SEO',
           fields: [

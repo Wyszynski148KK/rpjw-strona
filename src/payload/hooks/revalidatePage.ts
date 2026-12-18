@@ -117,6 +117,15 @@ export function revalidateTagsAfterChange(tags: string[]): CollectionAfterChange
   }
 }
 
+export function revalidateTags(tags: string[]) {
+  const afterDelete: CollectionAfterDeleteHook = ({ doc, req, context }) => {
+    if (shouldSkip(context)) return doc
+    safely(req, () => tags.forEach((tag) => revalidateTag(tag, immediateExpiry)))
+    return doc
+  }
+  return { afterChange: [revalidateTagsAfterChange(tags)], afterDelete: [afterDelete] }
+}
+
 export function revalidateAllContent(): void {
   revalidateTag(contentTag, immediateExpiry)
   revalidatePath('/', 'layout')

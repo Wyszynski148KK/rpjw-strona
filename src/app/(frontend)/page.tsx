@@ -23,7 +23,7 @@ export default async function HomePage() {
 
   return (
     <>
-      <PageView page={view.page} blockData={view.blockData} />
+      <PageView page={view.page} blockData={view.blockData} reviews={view.reviews} />
       <JsonLd data={buildLegalServiceJsonLd(view.blockData.site, view.page.meta?.description)} />
     </>
   )

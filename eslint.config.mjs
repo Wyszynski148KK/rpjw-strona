@@ -13,6 +13,7 @@ const eslintConfig = [
       'playwright-report/',
       'playwright-report-seed/',
       'playwright-report-consent/',
+      'playwright-report-reviews/',
       'playwright-report-coming-soon/',
       'test-results/',
       'next-env.d.ts',
