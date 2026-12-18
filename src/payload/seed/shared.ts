@@ -1,6 +1,11 @@
 import type { Payload, RequestContext } from 'payload'
 
-export type SeedStepSummary = { created: number; skipped: number; updated?: number }
+export type SeedStepSummary = {
+  created: number
+  skipped: number
+  updated?: number
+  removed?: number
+}
 export type SeedSummary = Record<string, SeedStepSummary>
 
 export const seedContext: RequestContext = {

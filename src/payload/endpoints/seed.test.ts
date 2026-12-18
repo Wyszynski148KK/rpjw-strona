@@ -25,6 +25,10 @@ vi.mock('@/payload/seed/legalPages', () => ({
   seedLegalPages: vi.fn(async () => ({ legalPages: { created: 0, skipped: 1, updated: 3 } })),
 }))
 
+vi.mock('@/payload/seed/reviews', () => ({
+  seedReviews: vi.fn(async () => ({ reviews: { created: 5, skipped: 0 } })),
+}))
+
 vi.mock('@/payload/seed/oldBlog/seedOldPosts', () => ({
   seedOldPosts: vi.fn(async () => ({ oldPosts: { created: 8, skipped: 0 } })),
   loadOldPosts: vi.fn(() => []),
@@ -98,6 +102,7 @@ describe('endpoint /api/seed', () => {
     expect(resolveSeedTarget('old-posts')).toBe('old-posts')
     expect(resolveSeedTarget('oferta')).toBe('oferta')
     expect(resolveSeedTarget('dokumenty-prawne')).toBe('dokumenty-prawne')
+    expect(resolveSeedTarget('reviews')).toBe('reviews')
     expect(resolveSeedTarget('toString')).toBeNull()
     expect(resolveSeedTarget('users')).toBeNull()
   })

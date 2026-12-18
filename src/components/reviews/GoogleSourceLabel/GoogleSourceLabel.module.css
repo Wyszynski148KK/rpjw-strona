@@ -1,0 +1,15 @@
+.label {
+  margin: 0;
+  color: var(--tone-muted);
+  font-size: var(--font-size-note);
+}
+
+.label a {
+  color: var(--tone-inline-link);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.label a:hover {
+  color: var(--tone-inline-link-hover);
+}

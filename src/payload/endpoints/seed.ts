@@ -36,7 +36,7 @@ export const seedEndpoint: Endpoint = {
     const target = resolveSeedTarget(req.searchParams?.get('target'))
     if (!target) {
       return Response.json(
-        { error: 'Nieznany zakres seeda. Dozwolone: old-posts, oferta, dokumenty-prawne' },
+        { error: `Nieznany zakres seeda. Dozwolone: ${Object.keys(seedTargets).join(', ')}` },
         { status: 400, headers: noStoreHeaders },
       )
     }

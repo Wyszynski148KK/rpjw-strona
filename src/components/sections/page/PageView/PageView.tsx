@@ -1,6 +1,7 @@
 import { RenderBlocks } from '@/components/blocks/RenderBlocks'
 import { RichText } from '@/components/blocks/RichText'
 import { PageHeader } from '@/components/layout/PageHeader'
+import { GoogleReviews } from '@/components/reviews/GoogleReviews'
 import { ContactSection } from '@/components/sections/contact/ContactSection'
 import { LegalContent } from '@/components/sections/legal/LegalContent'
 import {
@@ -10,6 +11,7 @@ import {
 } from '@/components/sections/page/PageHeaderExtras'
 import { getImage } from '@/lib/payload/media'
 import { resolveLink, resolveLinks } from '@/lib/payload/resolveLink'
+import { getReviewsPosition } from '@/lib/reviews/placement'
 import { getDocumentPath } from '@/lib/seo/paths'
 
 import styles from './PageView.module.css'
@@ -18,6 +20,7 @@ import type { BlockOverrides } from '@/components/blocks/RenderBlocks'
 import type { DocumentLink } from '@/lib/payload/queries'
 import type { BlockData } from '@/types/blocks'
 import type { Page } from '@/types/payload-types'
+import type { ReviewsSectionData } from '@/types/reviews'
 import type { ReactNode } from 'react'
 
 export type PageViewProps = {
@@ -28,6 +31,7 @@ export type PageViewProps = {
   withPhoto?: boolean
   contactSection?: ReactNode
   afterBlocks?: ReactNode
+  reviews?: ReviewsSectionData | null
 }
 
 export const reviewLabel = '[DO WERYFIKACJI PRZEZ KLIENTA]'
@@ -51,6 +55,7 @@ export function PageView({
   withPhoto = false,
   contactSection,
   afterBlocks,
+  reviews,
 }: PageViewProps) {
   const showHeader = !hasHeroFirst(page)
   const header = page.pageHeader
@@ -58,6 +63,8 @@ export function PageView({
   const contact = blockData.site.contact
   const headerLinks = resolveLinks(header?.buttons, contact)
   const priceCard = header?.priceCard
+  const reviewsSection = reviews ? <GoogleReviews section={reviews} /> : null
+  const reviewsPosition = getReviewsPosition(page)
 
   return (
     <>
@@ -98,6 +105,11 @@ export function PageView({
         data={blockData}
         overrides={overrides}
         hasPageHeading={showHeader}
+        insertion={
+          reviewsSection && reviewsPosition !== null
+            ? { position: reviewsPosition, content: reviewsSection }
+            : undefined
+        }
       />
       {afterBlocks}
       {page.type === 'legal' && page.legal && (
@@ -108,6 +120,7 @@ export function PageView({
         />
       )}
       {page.showContactSection && (contactSection ?? <ContactSection site={blockData.site} />)}
+      {reviewsPosition === null && reviewsSection}
     </>
   )
 }

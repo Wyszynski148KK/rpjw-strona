@@ -29,6 +29,7 @@ export default async function ContactPage() {
     <PageView
       page={view.page}
       blockData={view.blockData}
+      reviews={view.reviews}
       contactSection={
         <ContactPageSection
           site={view.blockData.site}

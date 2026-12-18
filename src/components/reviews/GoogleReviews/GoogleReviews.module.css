@@ -1,0 +1,34 @@
+.head {
+  max-width: 760px;
+}
+
+.summary {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin: var(--space-3-5) 0 0;
+  color: var(--tone-muted);
+  font-size: 18px;
+}
+
+.star {
+  color: var(--color-stars);
+}
+
+.foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-4);
+  margin-top: var(--space-5-5);
+}
+
+.foot .allLink {
+  border-color: var(--color-gold-dark);
+  color: var(--color-gold-dark);
+}
+
+.foot .allLink:hover {
+  background: var(--color-gold-dark);
+  color: var(--color-white);
+}

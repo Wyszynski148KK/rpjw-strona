@@ -5,6 +5,7 @@ import * as migration_20261214_102207_forms_inquiry_purge from './20261214_10220
 import * as migration_20261214_112020_site_settings_reply_time from './20261214_112020_site_settings_reply_time';
 import * as migration_20261217_092556_bookings_calcom from './20261217_092556_bookings_calcom';
 import * as migration_20261217_144037_oferta_kirp from './20261217_144037_oferta_kirp';
+import * as migration_20261218_094532_opinie_google from './20261218_094532_opinie_google';
 
 export const migrations = [
   {
@@ -40,6 +41,11 @@ export const migrations = [
   {
     up: migration_20261217_144037_oferta_kirp.up,
     down: migration_20261217_144037_oferta_kirp.down,
-    name: '20261217_144037_oferta_kirp'
+    name: '20261217_144037_oferta_kirp',
+  },
+  {
+    up: migration_20261218_094532_opinie_google.up,
+    down: migration_20261218_094532_opinie_google.down,
+    name: '20261218_094532_opinie_google'
   },
 ];

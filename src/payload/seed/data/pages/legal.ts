@@ -148,6 +148,13 @@ export const legalPagesSeed = [
         ],
       ],
       [
+        'Opinie z Google',
+        [
+          'Na stronie publikuję wybrane opinie wystawione publicznie w Profilu Firmy kancelarii w Google: imię z inicjałem nazwiska lub nazwę użytkownika, ocenę, datę i treść opinii, bez zdjęcia profilowego.',
+          'Podstawą jest art. 6 ust. 1 lit. f RODO – prawnie uzasadniony interes administratora, polegający na informowaniu o działalności kancelarii. Autor opinii może w każdej chwili wnieść sprzeciw lub poprosić o usunięcie opinii ze strony, pisząc na {email}. [DO WERYFIKACJI PRZEZ KLIENTA]',
+        ],
+      ],
+      [
         'Przekazywanie poza EOG',
         [
           'Część dostawców może przetwarzać dane poza Europejskim Obszarem Gospodarczym na podstawie standardowych klauzul umownych lub decyzji Komisji Europejskiej.',

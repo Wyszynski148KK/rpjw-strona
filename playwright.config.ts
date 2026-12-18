@@ -11,7 +11,14 @@ const runExternalTests = process.env.E2E_EXTERNAL === '1'
 
 export default defineConfig({
   testDir: './tests/e2e',
-  testIgnore: ['seed-cache.spec.ts', 'blog/**', 'forms/**', 'coming-soon/**', 'consent/**'],
+  testIgnore: [
+    'seed-cache.spec.ts',
+    'blog/**',
+    'forms/**',
+    'coming-soon/**',
+    'consent/**',
+    'reviews/**',
+  ],
   grep: runExternalTests ? externalTag : undefined,
   grepInvert: runExternalTests ? undefined : externalTag,
   snapshotPathTemplate:

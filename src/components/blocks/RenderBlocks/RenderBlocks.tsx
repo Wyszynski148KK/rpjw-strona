@@ -12,7 +12,7 @@ import { PriceTablesBlock } from '@/components/blocks/PriceTablesBlock'
 import { TextBlock } from '@/components/blocks/TextBlock'
 
 import type { BlockData, BlockRenderProps, PageBlock, PageBlockType } from '@/types/blocks'
-import type { ComponentType } from 'react'
+import type { ComponentType, ReactNode } from 'react'
 
 export type BlockComponents = {
   [T in PageBlockType]: ComponentType<BlockRenderProps<T>>
@@ -37,11 +37,17 @@ function getAnchor(block: PageBlock): string | null {
   return 'anchor' in block && typeof block.anchor === 'string' && block.anchor ? block.anchor : null
 }
 
+export type BlockInsertion = {
+  position: number
+  content: ReactNode
+}
+
 export type RenderBlocksProps = {
   blocks: readonly PageBlock[] | null | undefined
   data: BlockData
   overrides?: BlockOverrides
   hasPageHeading?: boolean
+  insertion?: BlockInsertion
 }
 
 function isKnownBlockType(type: unknown): type is PageBlockType {
@@ -53,14 +59,23 @@ export function RenderBlocks({
   data,
   overrides,
   hasPageHeading = false,
+  insertion,
 }: RenderBlocksProps) {
-  if (!blocks?.length) return null
+  if (!blocks?.length) return insertion?.content ?? null
   const components: BlockComponents = { ...blockComponents, ...overrides }
+
+  const insertionIndex = insertion ? Math.min(insertion.position, blocks.length) : null
 
   return (
     <>
+      {insertionIndex === 0 && insertion?.content}
       {blocks.map((block, index) => {
-        if (!block || !isKnownBlockType(block.blockType)) return null
+        const insertedAfter = insertionIndex === index + 1 ? insertion?.content : null
+        if (!block || !isKnownBlockType(block.blockType)) {
+          return insertedAfter ? (
+            <Fragment key={`wstawka-${index}`}>{insertedAfter}</Fragment>
+          ) : null
+        }
         const Component = components[block.blockType] as ComponentType<
           BlockRenderProps<PageBlockType>
         >
@@ -74,6 +89,7 @@ export function RenderBlocks({
               isFirst={index === 0 && !hasPageHeading}
               headingId={`blok-${index + 1}`}
             />
+            {insertedAfter}
           </Fragment>
         )
       })}

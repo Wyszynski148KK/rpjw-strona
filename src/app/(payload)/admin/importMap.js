@@ -22,6 +22,10 @@ import { SelectionCountLabel as SelectionCountLabel_14ba5d295f8d8436979d229931c8
 import { UploadFeatureClient as UploadFeatureClient_e70f5e05f09f93e00b997edb1ef0c864 } from '@payloadcms/richtext-lexical/client'
 import { BlockquoteFeatureClient as BlockquoteFeatureClient_e70f5e05f09f93e00b997edb1ef0c864 } from '@payloadcms/richtext-lexical/client'
 import { HeadingFeatureClient as HeadingFeatureClient_e70f5e05f09f93e00b997edb1ef0c864 } from '@payloadcms/richtext-lexical/client'
+import { ReviewRatingCell as ReviewRatingCell_6146eaf442bd85d96c3229e60dd1e753 } from '../../../components/admin/ReviewRatingCell'
+import { StarRatingField as StarRatingField_1aab4908a0128dddb9e56832ad382237 } from '../../../components/admin/StarRatingField'
+import { ReviewToggleCell as ReviewToggleCell_3b8b9362fa446bf9be38445a2f0cbe05 } from '../../../components/admin/ReviewToggleCell'
+import { ReviewsSettings as ReviewsSettings_72d00e3f55efe43adc7d2d82e43931d2 } from '../../../components/admin/ReviewsSettings'
 import { InquiryActions as InquiryActions_ed02d596bc29026002ae04871b04aabe } from '../../../components/admin/InquiryActions'
 import { BookingActions as BookingActions_f14676ba39bbe4de98026691ab4737a2 } from '../../../components/admin/BookingActions'
 import { CollectionCards as CollectionCards_f9c02e79a4aed9a3924487c0cd4cafb1 } from '@payloadcms/next/rsc'
@@ -52,6 +56,10 @@ export const importMap = {
   "@payloadcms/richtext-lexical/client#UploadFeatureClient": UploadFeatureClient_e70f5e05f09f93e00b997edb1ef0c864,
   "@payloadcms/richtext-lexical/client#BlockquoteFeatureClient": BlockquoteFeatureClient_e70f5e05f09f93e00b997edb1ef0c864,
   "@payloadcms/richtext-lexical/client#HeadingFeatureClient": HeadingFeatureClient_e70f5e05f09f93e00b997edb1ef0c864,
+  "/components/admin/ReviewRatingCell#ReviewRatingCell": ReviewRatingCell_6146eaf442bd85d96c3229e60dd1e753,
+  "/components/admin/StarRatingField#StarRatingField": StarRatingField_1aab4908a0128dddb9e56832ad382237,
+  "/components/admin/ReviewToggleCell#ReviewToggleCell": ReviewToggleCell_3b8b9362fa446bf9be38445a2f0cbe05,
+  "/components/admin/ReviewsSettings#ReviewsSettings": ReviewsSettings_72d00e3f55efe43adc7d2d82e43931d2,
   "/components/admin/InquiryActions#InquiryActions": InquiryActions_ed02d596bc29026002ae04871b04aabe,
   "/components/admin/BookingActions#BookingActions": BookingActions_f14676ba39bbe4de98026691ab4737a2,
   "@payloadcms/next/rsc#CollectionCards": CollectionCards_f9c02e79a4aed9a3924487c0cd4cafb1

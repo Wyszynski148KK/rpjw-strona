@@ -1,0 +1,20 @@
+.rating {
+  font-size: 16px;
+  letter-spacing: 1px;
+  white-space: nowrap;
+}
+
+.filled {
+  color: #cba36d;
+}
+
+.empty {
+  color: var(--theme-elevation-200);
+}
+
+.value {
+  margin-left: 6px;
+  color: var(--theme-elevation-600);
+  font-size: 13px;
+  letter-spacing: 0;
+}
