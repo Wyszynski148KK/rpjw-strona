@@ -17,12 +17,14 @@ import { MobileMenuPanel, MobileMenuProvider } from '@/components/layout/MobileM
 import { SkipLink } from '@/components/layout/SkipLink'
 import { StagingRibbon } from '@/components/layout/StagingRibbon'
 import { TopBar } from '@/components/layout/TopBar'
+import { SiteJsonLd } from '@/components/seo/SiteJsonLd'
 import { jost, manrope } from '@/config/fonts'
 import { isStagingSite } from '@/config/siteEnv'
 import { isDraftRequest } from '@/lib/payload/isDraftRequest'
-import { getLayoutData } from '@/lib/payload/queries'
+import { getLayoutData, getSiteSettings } from '@/lib/payload/queries'
 import { getSiteUrl } from '@/lib/seo/paths'
 import { resolveRobotsMeta } from '@/lib/seo/robots'
+import { homePageTitle } from '@/lib/seo/titles'
 import { cx } from '@/lib/utils/cx'
 
 import styles from './layout.module.css'
@@ -32,11 +34,15 @@ import type { ReactNode } from 'react'
 
 import '@/styles/globals.css'
 
-export const metadata: Metadata = {
-  metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL || 'http://localhost:3000'),
-  title: 'Kancelaria Radcy Prawnego Jerzy Wyszyński',
-  description: '[DO UZUPEŁNIENIA]',
-  robots: resolveRobotsMeta(false),
+export async function generateMetadata(): Promise<Metadata> {
+  await connection()
+  const settings = await getSiteSettings()
+  return {
+    metadataBase: new URL(getSiteUrl()),
+    title: homePageTitle,
+    description: settings.defaultSeo?.description || undefined,
+    robots: resolveRobotsMeta(false),
+  }
 }
 
 type RootLayoutProps = {
@@ -45,8 +51,12 @@ type RootLayoutProps = {
 
 export default async function RootLayout({ children }: RootLayoutProps) {
   await connection()
-  const [{ contact, navItems, cta, megaMenu, specializations, footer, analytics }, isDraft] =
-    await Promise.all([getLayoutData(), isDraftRequest()])
+  const [layout, settings, isDraft] = await Promise.all([
+    getLayoutData(),
+    getSiteSettings(),
+    isDraftRequest(),
+  ])
+  const { contact, navItems, cta, megaMenu, specializations, footer, analytics } = layout
 
   return (
     <html lang="pl" className={cx(jost.variable, manrope.variable)} data-scroll-behavior="smooth">
@@ -84,6 +94,10 @@ export default async function RootLayout({ children }: RootLayoutProps) {
         </ConsentProvider>
         <Dock phone={contact.phone} cta={cta} />
         {isStagingSite() && <StagingRibbon />}
+        <SiteJsonLd
+          settings={settings}
+          specializationNames={specializations.map(({ name }) => name)}
+        />
       </body>
     </html>
   )

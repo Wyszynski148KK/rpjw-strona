@@ -3,6 +3,7 @@ import { seedOfferPage } from './offerPage'
 import { seedOldPosts } from './oldBlog/seedOldPosts'
 import { seedReviews } from './reviews'
 import { seed } from './seed'
+import { seedSeoTitles } from './seoTitles'
 
 export const seedTargets = {
   all: seed,
@@ -10,6 +11,7 @@ export const seedTargets = {
   oferta: seedOfferPage,
   'dokumenty-prawne': seedLegalPages,
   reviews: seedReviews,
+  seo: seedSeoTitles,
 } as const
 
 export type SeedTarget = keyof typeof seedTargets

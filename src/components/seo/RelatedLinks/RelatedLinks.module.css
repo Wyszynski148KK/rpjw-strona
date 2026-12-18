@@ -1,0 +1,12 @@
+.related {
+  margin-top: 40px;
+}
+
+.list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px 28px;
+  margin: 14px 0 0;
+  padding: 0;
+  list-style: none;
+}

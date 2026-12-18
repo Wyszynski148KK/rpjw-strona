@@ -1,9 +1,10 @@
 import { notFound } from 'next/navigation'
 
-import { blogLead, BlogListing } from '@/components/blog/BlogListing'
+import { BlogListing } from '@/components/blog/BlogListing'
 import {
   buildListingHref,
-  isPlaceholderText,
+  categoryDescription,
+  listingDescription,
   listingTitle,
   normalizeSearchQuery,
   pageParam,
@@ -14,10 +15,12 @@ import {
   getBlogPosts,
   getCategories,
   getCategoryBySlug,
+  getCategorySpecializations,
   getSiteSettings,
 } from '@/lib/payload/queries'
-import { buildMetadata } from '@/lib/seo/buildMetadata'
+import { buildMetadata } from '@/lib/seo/metadata'
 import { blogPath, getDocumentPath } from '@/lib/seo/paths'
+import { withoutPlaceholder } from '@/lib/utils/placeholder'
 
 import type { RawSearchParams } from '@/lib/blog'
 import type { Metadata } from 'next'
@@ -36,14 +39,14 @@ export async function generateMetadata({ params, searchParams }: PageProps): Pro
   const [category, settings] = await Promise.all([getCategoryBySlug(slug), getSiteSettings()])
   if (!category) notFound()
   const page = parsePageParam(query[pageParam]) ?? 1
-  const description = isPlaceholderText(category.description) ? blogLead : category.description
+  const { totalDocs } = await getBlogPosts({ page: 1, categoryId: category.id })
   return buildMetadata({
     path: buildListingHref(getDocumentPath('categories', category.slug), { page }),
     fallbackTitle: listingTitle(categoryTitle(category.name), page),
-    fallbackDescription: description,
-    meta: page > 1 ? { ...category.meta, title: null } : category.meta,
+    fallbackDescription: listingDescription(categoryDescription(category), page),
+    meta: page > 1 ? { ...category.meta, title: null, description: null } : category.meta,
     settings,
-    noindex: Boolean(normalizeSearchQuery(query[queryParam])),
+    noindex: totalDocs === 0 || Boolean(normalizeSearchQuery(query[queryParam])),
   })
 }
 
@@ -55,8 +58,9 @@ export default async function BlogCategoryPage({ params, searchParams }: PagePro
   if (!category) notFound()
   const search = normalizeSearchQuery(query[queryParam])
   const basePath = getDocumentPath('categories', category.slug)
-  const [categories, listing] = await Promise.all([
+  const [categories, specializations, listing] = await Promise.all([
     getCategories(),
+    getCategorySpecializations(category.id),
     getBlogPosts({ page, query: search, categoryId: category.id }),
   ])
   if (page > Math.max(1, listing.totalPages)) notFound()
@@ -64,6 +68,8 @@ export default async function BlogCategoryPage({ params, searchParams }: PagePro
   return (
     <BlogListing
       title={categoryTitle(category.name)}
+      lead={withoutPlaceholder(category.description)}
+      relatedSpecializations={specializations}
       breadcrumbs={[
         { label: 'Strona główna', href: '/' },
         { label: 'Blog', href: blogPath },

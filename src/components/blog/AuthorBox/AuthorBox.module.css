@@ -32,6 +32,12 @@
   font-size: 18px;
 }
 
+.role {
+  color: var(--color-gold);
+  font-size: 14px;
+  font-weight: 600;
+}
+
 .bio {
   color: var(--color-on-dark-soft);
   font-size: 15px;

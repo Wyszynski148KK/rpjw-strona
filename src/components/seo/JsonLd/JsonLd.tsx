@@ -1,6 +1,6 @@
-import { serializeJsonLd } from '@/lib/seo/jsonLd'
+import { serializeJsonLd } from '@/lib/seo/schema/jsonLd'
 
-import type { JsonLdValue } from '@/lib/seo/jsonLd'
+import type { JsonLdValue } from '@/lib/seo/schema/jsonLd'
 
 export type JsonLdProps = {
   data: JsonLdValue

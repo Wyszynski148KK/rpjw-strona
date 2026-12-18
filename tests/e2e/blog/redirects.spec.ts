@@ -4,9 +4,9 @@ import { draftOldPostSlug, publishedOldPostSlug } from './setup/blogFixtures'
 
 import type { APIRequestContext } from '@playwright/test'
 
-async function expectRedirect(request: APIRequestContext, from: string, to: string, status = 301) {
+async function expectRedirect(request: APIRequestContext, from: string, to: string) {
   const response = await request.get(from, { maxRedirects: 0 })
-  expect(response.status(), from).toBe(status)
+  expect(response.status(), from).toBe(301)
   expect(new URL(response.headers().location ?? '', 'http://x').pathname, from).toBe(to)
 }
 
@@ -26,8 +26,8 @@ test.describe('Przekierowania ze starej strony', () => {
   })
 
   test('końcowy ukośnik bez przekierowania z panelu → adres bez ukośnika', async ({ request }) => {
-    await expectRedirect(request, '/blog/', '/blog', 308)
-    await expectRedirect(request, '/kontakt/', '/kontakt', 308)
+    await expectRedirect(request, '/blog/', '/blog')
+    await expectRedirect(request, '/kontakt/', '/kontakt')
   })
 
   test('stary adres wpisu w szkicu nie przekierowuje', async ({ request }) => {

@@ -2,6 +2,8 @@ import { revalidatePath, revalidateTag } from 'next/cache'
 
 import { getDocumentPath } from '@/lib/seo/paths'
 
+import { previousPublishedVersion } from './publishedVersion'
+
 import type { RoutableCollection } from '@/lib/seo/paths'
 import type {
   CollectionAfterChangeHook,
@@ -78,8 +80,9 @@ function isPublished(doc: RoutableDoc | null | undefined): boolean {
 export function revalidatePageAfterChange(
   collection: RoutableCollection,
 ): CollectionAfterChangeHook<RoutableDoc> {
-  return ({ doc, previousDoc, req, context }) => {
+  return ({ doc, previousDoc: latestVersion, req, context }) => {
     if (shouldSkip(context)) return doc
+    const previousDoc = previousPublishedVersion(collection, latestVersion, context)
     const wasPublished = isPublished(previousDoc)
     const nowPublished = isPublished(doc)
     if (nowPublished) revalidateDocument(collection, doc, req)

@@ -1,6 +1,5 @@
 import { render, screen } from '@testing-library/react'
 
-import { buildFaqJsonLd } from './buildFaqJsonLd'
 import { FaqBlock } from './FaqBlock'
 import { blockDataFixture, faqBlockFixture } from '../../../../tests/fixtures/blockData'
 
@@ -44,14 +43,5 @@ describe('FaqBlock', () => {
       />,
     )
     expect(container).toBeEmptyDOMElement()
-  })
-})
-
-describe('buildFaqJsonLd', () => {
-  it('pomija pytania bez odpowiedzi i zwraca null bez pytań', () => {
-    expect(buildFaqJsonLd([{ question: 'A?', answer: '' }])).toBeNull()
-    expect(buildFaqJsonLd([{ question: 'A?', answer: 'Tak.' }])).toMatchObject({
-      mainEntity: [{ name: 'A?', acceptedAnswer: { text: 'Tak.' } }],
-    })
   })
 })

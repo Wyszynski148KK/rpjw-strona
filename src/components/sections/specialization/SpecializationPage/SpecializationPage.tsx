@@ -7,7 +7,7 @@ import { JsonLd } from '@/components/seo/JsonLd'
 import { Container } from '@/components/ui/Container'
 import { getBookingHref } from '@/lib/calcom/bookingLink'
 import { getDocumentPath, specializationsListPath } from '@/lib/seo/paths'
-import { buildServiceJsonLd } from '@/lib/seo/structuredData'
+import { buildServiceJsonLd } from '@/lib/seo/schema'
 import { fixOrphans } from '@/lib/typography/fixOrphans'
 
 import styles from './SpecializationPage.module.css'
@@ -57,7 +57,7 @@ export function SpecializationPage({
           name: specialization.name,
           description: specialization.lead,
           path,
-          site,
+          providerName: site.contact.officeName,
         })}
       />
     </>

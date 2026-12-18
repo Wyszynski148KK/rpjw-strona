@@ -1,12 +1,12 @@
 import Link from 'next/link'
 
-import { buildBreadcrumbJsonLd } from '@/lib/seo/breadcrumbs'
-import { serializeJsonLd } from '@/lib/seo/jsonLd'
+import { buildBreadcrumbJsonLd } from '@/lib/seo/schema/breadcrumbs'
+import { serializeJsonLd } from '@/lib/seo/schema/jsonLd'
 import { cx } from '@/lib/utils/cx'
 
 import styles from './Breadcrumbs.module.css'
 
-import type { BreadcrumbItem } from '@/lib/seo/breadcrumbs'
+import type { BreadcrumbItem } from '@/lib/seo/schema/breadcrumbs'
 
 export type BreadcrumbsProps = {
   items: BreadcrumbItem[]
@@ -22,7 +22,11 @@ export function Breadcrumbs({ items, siteUrl, label = 'Okruszki', className }: B
     <nav aria-label={label} className={className}>
       <ol className={cx(styles.list)}>
         {items.map((item, index) => (
-          <li key={item.href} className={styles.item} aria-current={index === lastIndex ? 'page' : undefined}>
+          <li
+            key={item.href}
+            className={styles.item}
+            aria-current={index === lastIndex ? 'page' : undefined}
+          >
             {index === lastIndex ? (
               item.label
             ) : (
@@ -36,7 +40,9 @@ export function Breadcrumbs({ items, siteUrl, label = 'Okruszki', className }: B
       {siteUrl && (
         <script
           type="application/ld+json"
-          dangerouslySetInnerHTML={{ __html: serializeJsonLd(buildBreadcrumbJsonLd(items, siteUrl)) }}
+          dangerouslySetInnerHTML={{
+            __html: serializeJsonLd(buildBreadcrumbJsonLd(items, siteUrl)),
+          }}
         />
       )}
     </nav>

@@ -2,7 +2,7 @@ import { redirectsPlugin } from '@payloadcms/plugin-redirects'
 import { seoPlugin } from '@payloadcms/plugin-seo'
 
 import { isAdminOrEditor } from '@/payload/access'
-import { revalidateTagsAfterChange } from '@/payload/hooks/revalidatePage'
+import { revalidateTags } from '@/payload/hooks/revalidatePage'
 
 import type { Field, Plugin } from 'payload'
 
@@ -33,7 +33,7 @@ export const plugins: Plugin[] = [
         delete: isAdminOrEditor,
       },
       hooks: {
-        afterChange: [revalidateTagsAfterChange([redirectsTag])],
+        ...revalidateTags([redirectsTag]),
       },
       fields: ({ defaultFields }) =>
         defaultFields.map((field) =>

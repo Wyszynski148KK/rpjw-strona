@@ -1,6 +1,8 @@
 import { expect, test } from '@playwright/test'
 
 import { isBuildServer, isStagingSite } from './helpers/environment'
+import { sitemapUrls } from './helpers/sitemap'
+import { checkJsonLd } from '../../src/lib/seo/audit/checkJsonLd'
 
 const siteUrl = (process.env.NEXT_PUBLIC_SITE_URL || 'http://localhost:3000').replace(/\/$/, '')
 
@@ -57,6 +59,7 @@ test.describe('SEO', () => {
   test('sitemap zawiera opublikowane strony i specjalizacje, bez tras technicznych', async ({
     request,
   }) => {
+    test.skip(isStagingSite, 'Na stagingu nie ma sitemapy')
     const response = await request.get('/sitemap.xml')
     expect(response.status()).toBe(200)
     const xml = await response.text()
@@ -69,7 +72,9 @@ test.describe('SEO', () => {
     ]) {
       expect(xml).toContain(`<loc>${siteUrl}${route}</loc>`)
     }
-    expect(xml).not.toMatch(/\/(dev|admin|api|next|strona-glowna|szukaj)[/<?]/)
+    for (const url of await sitemapUrls(request)) {
+      expect(url).not.toMatch(/\/(dev|admin|api|next|strona-glowna|szukaj)(\/|$)|\?/)
+    }
   })
 
   test('/dziekujemy ma noindex i nie trafia do sitemapy', async ({ page, request }) => {
@@ -80,21 +85,21 @@ test.describe('SEO', () => {
       'href',
       `${siteUrl}/dziekujemy`,
     )
-    const sitemap = await (await request.get('/sitemap.xml')).text()
-    expect(sitemap).not.toContain('/dziekujemy')
+    expect(await sitemapUrls(request)).not.toContain(`${siteUrl}/dziekujemy`)
   })
 
-  test('/mapa-strony ma noindex, linki do treści z CMS i nie trafia do sitemapy', async ({
+  test('/mapa-strony jest indeksowana, ma linki do treści z CMS i trafia do sitemapy', async ({
     page,
     request,
   }) => {
     await page.goto('/mapa-strony')
-    await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', /noindex/)
+    if (!isStagingSite) {
+      await expect(page.locator('meta[name="robots"][content*="noindex"]')).toHaveCount(0)
+      expect(await sitemapUrls(request)).toContain(`${siteUrl}/mapa-strony`)
+    }
     for (const href of ['/oferta', '/specjalizacje/spory-z-bankami', '/regulamin', '/rodo']) {
       await expect(page.locator(`main a[href="${href}"]`)).toHaveCount(1)
     }
-    const sitemap = await (await request.get('/sitemap.xml')).text()
-    expect(sitemap).not.toContain('/mapa-strony')
   })
 
   test('/szukaj i wyniki wyszukiwania na blogu mają noindex', async ({ page }) => {
@@ -106,7 +111,7 @@ test.describe('SEO', () => {
 
   test('adres z końcowym ukośnikiem przekierowuje na adres bez ukośnika', async ({ request }) => {
     const response = await request.get('/oferta/', { maxRedirects: 0 })
-    expect([301, 308]).toContain(response.status())
+    expect(response.status()).toBe(301)
     expect(new URL(response.headers().location ?? '', siteUrl).pathname).toBe('/oferta')
   })
 
@@ -161,5 +166,106 @@ test.describe('SEO – robots', () => {
       )
     }
     await expect(page.getByRole('note')).toHaveText('Wersja testowa')
+  })
+})
+
+test.describe('SEO – dane strukturalne i grafiki', () => {
+  for (const route of [...indexedRoutes, '/umow-spotkanie', '/regulamin']) {
+    test(`${route} ma kompletne dane strukturalne`, async ({ request }) => {
+      const html = await (await request.get(route)).text()
+      const scripts = [
+        ...html.matchAll(/<script[^>]*type="application\/ld\+json"[^>]*>([\s\S]*?)<\/script>/g),
+      ].map(([, json]) => json)
+      expect(checkJsonLd(route, scripts)).toEqual([])
+    })
+  }
+
+  test('dane kancelarii w JSON-LD są takie same jak w stopce', async ({ page }) => {
+    await page.goto('/')
+    const scripts = await page.locator('script[type="application/ld+json"]').allTextContents()
+    const graph = scripts.flatMap((json) => JSON.parse(json)['@graph'] ?? [])
+    const office = graph.find((node) => [node['@type']].flat().includes('LegalService'))
+    const footer = (await page.locator('footer').innerText()).replace(/\s+/g, ' ')
+    for (const value of [
+      office.telephone,
+      office.email,
+      office.address.streetAddress,
+      office.address.postalCode,
+    ]) {
+      expect(footer).toContain(value)
+    }
+  })
+
+  test('grafika Open Graph jest obrazem PNG 1200 × 630', async ({ page, request }) => {
+    for (const route of ['/', '/specjalizacje/spory-z-bankami', '/kontakt']) {
+      await page.goto(route)
+      const url = await page.locator('meta[property="og:image"]').getAttribute('content')
+      const response = await request.get(new URL(url ?? '').pathname)
+      expect(response.status(), route).toBe(200)
+      expect(response.headers()['content-type'], route).toBe('image/png')
+      const body = await response.body()
+      expect([body.readUInt32BE(16), body.readUInt32BE(20)], route).toEqual([1200, 630])
+    }
+  })
+})
+
+test.describe('SEO – sitemapa i llms.txt', () => {
+  test('każdy adres z sitemapy zwraca 200, jest indeksowany i zgodny z canonical', async ({
+    page,
+    request,
+  }) => {
+    test.skip(isStagingSite, 'Na stagingu nie ma sitemapy')
+    test.setTimeout(180_000)
+    const xml = await (await request.get('/sitemap.xml')).text()
+    const parserErrors = await page.evaluate(
+      (source) =>
+        new DOMParser().parseFromString(source, 'application/xml').querySelectorAll('parsererror')
+          .length,
+      xml,
+    )
+    expect(parserErrors).toBe(0)
+    const urls = await sitemapUrls(request)
+    expect(new Set(urls).size).toBe(urls.length)
+    expect(urls.length).toBeGreaterThan(20)
+    for (const url of urls) {
+      const { pathname } = new URL(url)
+      const response = await request.get(pathname, { maxRedirects: 0 })
+      expect(response.status(), url).toBe(200)
+      const html = await response.text()
+      expect(html.match(/<link rel="canonical" href="([^"]+)"/)?.[1], url).toBe(url)
+      expect(html, url).not.toMatch(/<meta name="robots" content="[^"]*noindex/)
+    }
+  })
+
+  test('llms.txt i llms-full.txt są plikami tekstowymi z działającymi linkami', async ({
+    request,
+  }) => {
+    test.skip(isStagingSite, 'Na stagingu pliki nie istnieją')
+    test.setTimeout(120_000)
+    for (const path of ['/llms.txt', '/llms-full.txt']) {
+      const response = await request.get(path)
+      expect(response.status(), path).toBe(200)
+      expect(response.headers()['content-type'], path).toBe('text/plain; charset=utf-8')
+      const body = await response.text()
+      expect(body, path).toMatch(/^# \S/)
+      expect(body, path).toContain('nie są poradą prawną')
+      expect(body, path).not.toContain('DO UZUPEŁNIENIA')
+    }
+    const llms = await (await request.get('/llms.txt')).text()
+    expect(llms).toMatch(/^> \S/m)
+    expect(llms).toContain('## Specjalizacje')
+    const links = [...llms.matchAll(/\]\((https?:[^)]+)\)/g)].map(([, url]) => url)
+    expect(links.length).toBeGreaterThan(5)
+    for (const url of links) {
+      const { pathname } = new URL(url)
+      expect((await request.get(pathname, { maxRedirects: 0 })).status(), url).toBe(200)
+    }
+  })
+
+  test('staging: sitemapa, llms.txt i llms-full.txt zwracają 404', async ({ request }) => {
+    test.skip(!isStagingSite, 'Dotyczy tylko stagingu')
+    for (const path of ['/sitemap.xml', '/llms.txt', '/llms-full.txt']) {
+      expect((await request.get(path)).status(), path).toBe(404)
+    }
   })
 })

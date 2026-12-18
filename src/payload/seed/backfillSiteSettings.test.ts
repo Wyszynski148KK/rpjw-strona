@@ -1,5 +1,7 @@
+import { defaultTitleTemplate } from '@/lib/seo/titles'
+
 import { getSiteSettingsBackfill } from './backfillSiteSettings'
-import { gtmIdSeed, mapEmbedUrlSeed, replyTimeSeed } from './data/siteSettings'
+import { gtmIdSeed, legacyTitleTemplate, mapEmbedUrlSeed, replyTimeSeed } from './data/siteSettings'
 import { validateMapEmbedUrl } from '../fields/mapEmbedUrl'
 
 import type { SiteSetting } from '@/types/payload-types'
@@ -35,6 +37,16 @@ describe('getSiteSettingsBackfill', () => {
   it('nie włącza GTM, gdy w panelu wybrano bezpośrednie GA4', () => {
     const current = settings('https://www.google.com/maps/embed?pb=x', filledReplyTime, '')
     expect(getSiteSettingsBackfill({ ...current, ga4Id: 'G-ABC123DEF4' })).toEqual({})
+  })
+
+  it('zamienia tylko stary domyślny szablon tytułu', () => {
+    const current = settings('https://www.google.com/maps/embed?pb=x')
+    const withTemplate = (titleTemplate: string) =>
+      getSiteSettingsBackfill({ ...current, defaultSeo: { titleTemplate, description: 'Opis' } })
+    expect(withTemplate(legacyTitleTemplate)).toEqual({
+      defaultSeo: { titleTemplate: defaultTitleTemplate, description: 'Opis' },
+    })
+    expect(withTemplate('%s | Własny')).toEqual({})
   })
 
   it('nie nadpisuje wartości ustawionych w panelu', () => {

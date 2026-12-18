@@ -9,7 +9,7 @@ import {
   getSiteContext,
   getSiteSettings,
 } from '@/lib/payload/queries'
-import { buildMetadata } from '@/lib/seo/buildMetadata'
+import { buildMetadata } from '@/lib/seo/metadata'
 import { getDocumentPath } from '@/lib/seo/paths'
 
 import type { Metadata } from 'next'
@@ -29,28 +29,17 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   const { slug } = await params
   const [post, settings] = await Promise.all([loadPost(slug), getSiteSettings()])
   if (!post) notFound()
-  const metadata = buildMetadata({
+  return buildMetadata({
     path: getDocumentPath('posts', post.slug),
     fallbackTitle: post.title,
     fallbackDescription: post.excerpt,
-    meta: { ...post.meta, image: post.meta?.image ?? post.featuredImage },
+    meta: post.meta,
     settings,
+    article: {
+      publishedTime: post.publishedAt,
+      modifiedTime: post.contentUpdatedAt ?? post.publishedAt,
+    },
   })
-  return {
-    ...metadata,
-    openGraph: {
-      ...metadata.openGraph,
-      type: 'article',
-      publishedTime: post.publishedAt ?? undefined,
-      modifiedTime: post.updatedAt,
-    },
-    twitter: {
-      card: 'summary_large_image',
-      title: metadata.openGraph?.title,
-      description: metadata.openGraph?.description,
-      images: metadata.openGraph?.images,
-    },
-  }
 }
 
 export default async function BlogPostPage({ params }: PageProps) {

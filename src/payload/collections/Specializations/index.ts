@@ -6,6 +6,8 @@ import { seoTab } from '@/payload/fields/seo'
 import { slugField } from '@/payload/fields/slug'
 import { createRedirectOnSlugChange } from '@/payload/hooks/createRedirectOnSlugChange'
 import { fillSeoDefaults } from '@/payload/hooks/fillSeoDefaults'
+import { notifyIndexNow } from '@/payload/hooks/notifyIndexNow'
+import { rememberPublishedVersion } from '@/payload/hooks/publishedVersion'
 import { revalidatePage } from '@/payload/hooks/revalidatePage'
 
 import { countedArray } from '../shared/countedArray'
@@ -16,6 +18,8 @@ import { maxRelatedSpecializations, validateRelated } from './hooks/validateRela
 import type { CollectionConfig } from 'payload'
 
 const revalidation = revalidatePage('specializations')
+
+const indexNow = notifyIndexNow('specializations')
 
 const pointForms = ['pkt', 'pkt', 'pkt'] as const
 
@@ -41,9 +45,13 @@ export const Specializations: CollectionConfig = {
   },
   versions: draftVersions,
   hooks: {
-    beforeChange: [fillSeoDefaults('specializations')],
-    afterChange: [...revalidation.afterChange, createRedirectOnSlugChange('specializations')],
-    afterDelete: revalidation.afterDelete,
+    beforeChange: [rememberPublishedVersion, fillSeoDefaults('specializations')],
+    afterChange: [
+      ...revalidation.afterChange,
+      createRedirectOnSlugChange('specializations'),
+      ...indexNow.afterChange,
+    ],
+    afterDelete: [...revalidation.afterDelete, ...indexNow.afterDelete],
   },
   fields: [
     {

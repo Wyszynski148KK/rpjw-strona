@@ -4,10 +4,10 @@ import { JsonLd } from '@/components/seo/JsonLd'
 import { Accordion } from '@/components/ui/Accordion'
 import { Reveal } from '@/components/ui/Reveal'
 import { Section } from '@/components/ui/Section'
+import { buildFaqJsonLd } from '@/lib/seo/schema'
 import { fixOrphans } from '@/lib/typography/fixOrphans'
 import { extractPlainText } from '@/lib/utils/readingStats'
 
-import { buildFaqJsonLd } from './buildFaqJsonLd'
 import styles from './FaqBlock.module.css'
 import { HelperText } from './HelperText'
 

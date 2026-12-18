@@ -1,6 +1,7 @@
 import Link from 'next/link'
 
 import { FramedPhoto } from '@/components/ui/FramedPhoto'
+import { lawyerJobTitle } from '@/config/lawyer'
 import { aboutPath } from '@/lib/seo/paths'
 import { cx } from '@/lib/utils/cx'
 
@@ -13,11 +14,12 @@ export const authorBio =
 
 export type AuthorBoxProps = {
   name: string
+  registryNumber?: string | null
   photo?: ImageData | null
   className?: string
 }
 
-export function AuthorBox({ name, photo, className }: AuthorBoxProps) {
+export function AuthorBox({ name, registryNumber, photo, className }: AuthorBoxProps) {
   return (
     <aside className={cx(styles.box, className)} aria-label="O autorze" data-tone="dark">
       <FramedPhoto
@@ -29,6 +31,10 @@ export function AuthorBox({ name, photo, className }: AuthorBoxProps) {
       />
       <div className={styles.text}>
         <strong className={styles.name}>{name}</strong>
+        <span className={styles.role}>
+          {lawyerJobTitle}
+          {registryNumber && `, nr wpisu ${registryNumber}`}
+        </span>
         <span className={styles.bio}>{authorBio}</span>
         <Link href={aboutPath} className={styles.more}>
           Więcej o mnie

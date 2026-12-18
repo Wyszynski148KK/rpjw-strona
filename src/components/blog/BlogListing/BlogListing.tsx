@@ -1,6 +1,7 @@
 import { CategoryFilter } from '@/components/blog/CategoryFilter'
 import { FeaturedPost } from '@/components/blog/FeaturedPost'
 import { PostGrid } from '@/components/blog/PostGrid'
+import { RelatedLinks } from '@/components/seo/RelatedLinks'
 import { Pagination } from '@/components/ui/Pagination'
 import { Section } from '@/components/ui/Section'
 import { buildListingHref, isSearchableQuery, searchQueryTooShortMessage } from '@/lib/blog'
@@ -10,11 +11,13 @@ import { BlogEmpty } from './BlogEmpty'
 import { BlogHeader } from './BlogHeader'
 
 import type { BlogPostsPage, CategoryLink } from '@/lib/payload/queries'
-import type { BreadcrumbItem } from '@/lib/seo/breadcrumbs'
+import type { SpecializationReference } from '@/lib/payload/specializationReferences'
+import type { BreadcrumbItem } from '@/lib/seo/schema/breadcrumbs'
 import type { PostCard } from '@/types/blocks'
 
 export type BlogListingProps = {
   title: string
+  lead?: string | null
   breadcrumbs: BreadcrumbItem[]
   basePath: string
   categories: CategoryLink[]
@@ -22,6 +25,7 @@ export type BlogListingProps = {
   query: string
   featured?: PostCard | null
   listing: BlogPostsPage
+  relatedSpecializations?: SpecializationReference[]
 }
 
 export function blogSearchStatus(query: string, total: number): string | null {
@@ -33,6 +37,7 @@ export function blogSearchStatus(query: string, total: number): string | null {
 
 export function BlogListing({
   title,
+  lead,
   breadcrumbs,
   basePath,
   categories,
@@ -40,6 +45,7 @@ export function BlogListing({
   query,
   featured = null,
   listing,
+  relatedSpecializations = [],
 }: BlogListingProps) {
   const isEmpty = !featured && listing.posts.length === 0
   const isSearch = isSearchableQuery(query)
@@ -50,6 +56,7 @@ export function BlogListing({
     <>
       <BlogHeader
         title={title}
+        lead={lead}
         breadcrumbs={breadcrumbs}
         searchAction={basePath}
         query={query}
@@ -70,6 +77,7 @@ export function BlogListing({
             />
           </>
         )}
+        <RelatedLinks heading="Powiązane specjalizacje" links={relatedSpecializations} />
       </Section>
     </>
   )

@@ -3,7 +3,7 @@ import { connection } from 'next/server'
 import { SearchView } from '@/components/sections/search/SearchView'
 import { normalizeSearchQuery, queryParam } from '@/lib/blog'
 import { getSiteSettings, searchSite } from '@/lib/payload/queries'
-import { buildMetadata } from '@/lib/seo/buildMetadata'
+import { buildMetadata } from '@/lib/seo/metadata'
 import { searchPath } from '@/lib/seo/paths'
 
 import type { RawSearchParams } from '@/lib/blog'

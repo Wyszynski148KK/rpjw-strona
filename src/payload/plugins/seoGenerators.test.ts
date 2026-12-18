@@ -1,21 +1,23 @@
-import {
-  applyTitleTemplate,
-  buildMetaDescription,
-  defaultTitleTemplate,
-  metaDescriptionLimit,
-  specializationMetaTitle,
-} from './seoGenerators'
+import { buildMetaDescription, buildMetaTitle, metaDescriptionLimit } from './seoGenerators'
+
+import type { PayloadRequest } from 'payload'
 
 describe('seoGenerators', () => {
-  it('tytuł specjalizacji ma stałą końcówkę', () => {
-    expect(specializationMetaTitle('Spadki')).toBe('Spadki – radca prawny Jerzy Wyszyński')
+  const req = {
+    payload: { findGlobal: async () => ({ defaultSeo: { titleTemplate: '%s | Kancelaria' } }) },
+  } as unknown as PayloadRequest
+
+  it('tytuł powstaje z szablonu, a strona główna ma własny', async () => {
+    expect(await buildMetaTitle('specializations', { name: 'Spadki' }, req)).toBe(
+      'Spadki | Kancelaria',
+    )
+    expect(
+      await buildMetaTitle('pages', { title: 'Strona główna', slug: 'strona-glowna' }, req),
+    ).toBe('Jerzy Wyszyński Radca Prawny Kancelaria Radcy Prawnego')
   })
 
-  it('stosuje szablon tytułu, a bez %s używa domyślnego', () => {
-    expect(applyTitleTemplate('Kontakt', '%s | RPJW')).toBe('Kontakt | RPJW')
-    expect(applyTitleTemplate('Kontakt', 'bez znacznika')).toBe(
-      defaultTitleTemplate.replace('%s', 'Kontakt'),
-    )
+  it('nie tworzy opisu z tekstu do uzupełnienia', () => {
+    expect(buildMetaDescription('categories', { description: '[DO UZUPEŁNIENIA]' })).toBe('')
   })
 
   it('opis bierze z właściwego pola i skraca do limitu', () => {

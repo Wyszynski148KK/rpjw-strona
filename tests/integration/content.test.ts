@@ -83,7 +83,7 @@ describe('seed', () => {
       depth: 0,
     })
     expect(docs[0].relatedSpecializations).toHaveLength(3)
-    expect(docs[0].meta?.title).toBe('Umowy – radca prawny Jerzy Wyszyński')
+    expect(docs[0].meta?.title).toBe('Umowy | Jerzy Wyszyński – radca prawny')
     expect((docs[0].meta?.description ?? '').length).toBeLessThanOrEqual(155)
   })
 })

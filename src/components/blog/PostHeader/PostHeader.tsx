@@ -10,7 +10,7 @@ import { fixOrphans } from '@/lib/typography/fixOrphans'
 
 import styles from './PostHeader.module.css'
 
-import type { BreadcrumbItem } from '@/lib/seo/breadcrumbs'
+import type { BreadcrumbItem } from '@/lib/seo/schema/breadcrumbs'
 import type { ImageData } from '@/types/blocks'
 
 export type PostHeaderProps = {
@@ -19,6 +19,7 @@ export type PostHeaderProps = {
   category?: { name: string; href: string } | null
   authorLine?: string | null
   publishedAt?: string | null
+  updatedAt?: string | null
   readingTime?: number | null
   image?: ImageData | null
 }
@@ -31,11 +32,14 @@ export function PostHeader({
   category,
   authorLine,
   publishedAt,
+  updatedAt,
   readingTime,
   image,
 }: PostHeaderProps) {
   const date = formatPostDate(publishedAt)
   const isoDate = toIsoDate(publishedAt)
+  const updateDate = formatPostDate(updatedAt)
+  const updateIsoDate = toIsoDate(updatedAt)
 
   return (
     <header className={styles.header} data-tone="dark">
@@ -55,6 +59,11 @@ export function PostHeader({
             {date && isoDate && (
               <span>
                 <time dateTime={isoDate}>{date}</time>
+              </span>
+            )}
+            {updateDate && updateIsoDate && (
+              <span>
+                Aktualizacja: <time dateTime={updateIsoDate}>{updateDate}</time>
               </span>
             )}
             <ReadingTime minutes={readingTime} />

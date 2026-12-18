@@ -6,13 +6,14 @@ import { fixOrphans } from '@/lib/typography/fixOrphans'
 
 import styles from './BlogListing.module.css'
 
-import type { BreadcrumbItem } from '@/lib/seo/breadcrumbs'
+import type { BreadcrumbItem } from '@/lib/seo/schema/breadcrumbs'
 
 export const blogLead =
   'Praktyczne artykuły o kredytach, windykacji, prawie rodzinnym, spadkach i prowadzeniu firmy.'
 
 export type BlogHeaderProps = {
   title: string
+  lead?: string | null
   breadcrumbs: BreadcrumbItem[]
   searchAction: string
   query: string
@@ -21,6 +22,7 @@ export type BlogHeaderProps = {
 
 export function BlogHeader({
   title,
+  lead,
   breadcrumbs,
   searchAction,
   query,
@@ -33,7 +35,7 @@ export function BlogHeader({
         <div className={styles.headerRow}>
           <div className={styles.headerText}>
             <h1 className="h1">{fixOrphans(title)}</h1>
-            <p className="lead">{blogLead}</p>
+            <p className="lead">{lead ?? blogLead}</p>
           </div>
           <div className={styles.search}>
             <SearchBox

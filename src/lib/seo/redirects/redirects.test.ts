@@ -78,3 +78,31 @@ describe('buildRedirectMap', () => {
     expect(map).toEqual({})
   })
 })
+
+describe('łańcuchy przekierowań', () => {
+  const custom = (from: string, url: string): Pick<Redirect, 'from' | 'to'> => ({
+    from,
+    to: { type: 'custom', url },
+  })
+
+  it('skraca łańcuch do jednego skoku, także przez katalog z gwiazdką', () => {
+    const map = buildRedirectMap([
+      custom('/a', '/b'),
+      custom('/b/', '/c'),
+      custom('/c', '/category/x'),
+      custom('/category/*', '/blog'),
+    ])
+    expect(map).toEqual({ '/a': '/blog', '/b': '/blog', '/c': '/blog', '/category/*': '/blog' })
+    for (const target of Object.values(map)) expect(matchRedirect(map, target)).toBeNull()
+  })
+
+  it('pomija pętle i nie rusza adresów zewnętrznych', () => {
+    expect(
+      buildRedirectMap([
+        custom('/x', '/y'),
+        custom('/y', '/x'),
+        custom('/zewn', 'https://example.com/a'),
+      ]),
+    ).toEqual({ '/zewn': 'https://example.com/a' })
+  })
+})

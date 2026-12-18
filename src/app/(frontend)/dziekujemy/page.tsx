@@ -2,7 +2,7 @@ import { connection } from 'next/server'
 
 import { ThankYouView, thankYouTitle } from '@/components/sections/system/ThankYouView'
 import { getSiteSettings } from '@/lib/payload/queries'
-import { buildMetadata } from '@/lib/seo/buildMetadata'
+import { buildMetadata } from '@/lib/seo/metadata'
 import { thankYouPath } from '@/lib/seo/paths'
 
 import type { Metadata } from 'next'

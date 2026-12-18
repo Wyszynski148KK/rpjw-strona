@@ -1,6 +1,6 @@
 import { getDocumentPath, isRoutableCollection } from '@/lib/seo/paths'
 
-import { isWildcardRedirect } from './matchRedirect'
+import { isWildcardRedirect, matchRedirect } from './matchRedirect'
 import { normalizeRedirectPath } from './normalizeRedirectPath'
 
 import type { RedirectMap } from './matchRedirect'
@@ -29,6 +29,29 @@ function normalizeFrom(from: string): string {
     : normalizeRedirectPath(from)
 }
 
+function resolveFinalTarget(map: RedirectMap, from: string): string | null {
+  const visited = new Set([from])
+  let target = map[from]
+  while (target.startsWith('/')) {
+    const path = normalizeRedirectPath(target)
+    if (visited.has(path)) return null
+    visited.add(path)
+    const next = matchRedirect(map, path)
+    if (!next) return target
+    target = next
+  }
+  return target
+}
+
+export function flattenRedirectChains(map: RedirectMap): RedirectMap {
+  return Object.fromEntries(
+    Object.keys(map).flatMap((from) => {
+      const target = resolveFinalTarget(map, from)
+      return target ? [[from, target]] : []
+    }),
+  )
+}
+
 export function buildRedirectMap(redirects: Pick<Redirect, 'from' | 'to'>[]): RedirectMap {
   const map: RedirectMap = {}
   for (const redirect of redirects) {
@@ -38,5 +61,5 @@ export function buildRedirectMap(redirects: Pick<Redirect, 'from' | 'to'>[]): Re
     if (from === normalizeRedirectPath(target)) continue
     map[from] = target
   }
-  return map
+  return flattenRedirectChains(map)
 }

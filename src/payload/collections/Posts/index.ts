@@ -7,17 +7,22 @@ import { seoTab } from '@/payload/fields/seo'
 import { slugField } from '@/payload/fields/slug'
 import { createRedirectOnSlugChange } from '@/payload/hooks/createRedirectOnSlugChange'
 import { fillSeoDefaults } from '@/payload/hooks/fillSeoDefaults'
+import { notifyIndexNow } from '@/payload/hooks/notifyIndexNow'
 import { populatePublishedAt } from '@/payload/hooks/populatePublishedAt'
+import { rememberPublishedVersion } from '@/payload/hooks/publishedVersion'
 import { revalidatePage } from '@/payload/hooks/revalidatePage'
 
 import { livePreviewFor, previewUrlFor } from '../shared/livePreview'
 import { draftVersions } from '../shared/versions'
 import { computeReadingStats } from './hooks/computeReadingStats'
 import { resolvePublicationStatus } from './hooks/resolvePublicationStatus'
+import { trackContentUpdate } from './hooks/trackContentUpdate'
 
 import type { CollectionConfig } from 'payload'
 
 const revalidation = revalidatePage('posts')
+
+const indexNow = notifyIndexNow('posts')
 
 export const Posts: CollectionConfig = {
   slug: 'posts',
@@ -42,9 +47,19 @@ export const Posts: CollectionConfig = {
   versions: draftVersions,
   defaultSort: '-publishedAt',
   hooks: {
-    beforeChange: [populatePublishedAt, computeReadingStats, fillSeoDefaults('posts')],
-    afterChange: [...revalidation.afterChange, createRedirectOnSlugChange('posts')],
-    afterDelete: revalidation.afterDelete,
+    beforeChange: [
+      rememberPublishedVersion,
+      populatePublishedAt,
+      trackContentUpdate,
+      computeReadingStats,
+      fillSeoDefaults('posts'),
+    ],
+    afterChange: [
+      ...revalidation.afterChange,
+      createRedirectOnSlugChange('posts'),
+      ...indexNow.afterChange,
+    ],
+    afterDelete: [...revalidation.afterDelete, ...indexNow.afterDelete],
   },
   fields: [
     {
@@ -137,6 +152,18 @@ export const Posts: CollectionConfig = {
         date: { pickerAppearance: 'dayAndTime', displayFormat: 'd MMMM yyyy, HH:mm' },
         description:
           'Uzupełnia się przy publikacji. Aby zaplanować publikację, użyj przycisku „Zaplanuj publikację”.',
+      },
+    },
+    {
+      name: 'contentUpdatedAt',
+      label: 'Data aktualizacji treści',
+      type: 'date',
+      admin: {
+        position: 'sidebar',
+        readOnly: true,
+        date: { pickerAppearance: 'dayOnly', displayFormat: 'd MMMM yyyy' },
+        description:
+          'Ustawia się sama, gdy zmienisz tytuł, zajawkę lub treść opublikowanego wpisu. Czytelnik widzi ją jako „Aktualizacja”.',
       },
     },
     {

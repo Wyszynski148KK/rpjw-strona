@@ -18,7 +18,7 @@ export {
   searchQueryTooShortMessage,
 } from './searchParams'
 export type { RawSearchParams } from './searchParams'
-export { isPlaceholderText, listingTitle } from './listingMetadata'
+export { categoryDescription, listingDescription, listingTitle } from './listingMetadata'
 export {
   excerptFromContent,
   excerptMaxLength,

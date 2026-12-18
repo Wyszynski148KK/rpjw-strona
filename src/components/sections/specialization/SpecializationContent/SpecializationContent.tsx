@@ -1,8 +1,8 @@
-import { buildFaqJsonLd } from '@/components/blocks/FaqBlock'
 import { JsonLd } from '@/components/seo/JsonLd'
 import { Accordion } from '@/components/ui/Accordion'
 import { CheckList } from '@/components/ui/CheckList'
 import { Reveal } from '@/components/ui/Reveal'
+import { buildFaqJsonLd } from '@/lib/seo/schema'
 import { fixOrphans } from '@/lib/typography/fixOrphans'
 
 import { CaseSteps } from './CaseSteps'
