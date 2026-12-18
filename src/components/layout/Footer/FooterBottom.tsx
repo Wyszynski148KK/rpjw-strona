@@ -1,5 +1,6 @@
 import { Fragment } from 'react'
 
+import { CookieSettingsButton } from '@/components/consent/CookieSettingsButton'
 import { TextLink } from '@/components/ui/TextLink'
 import { fixOrphans } from '@/lib/typography/fixOrphans'
 
@@ -37,18 +38,17 @@ export function FooterBottom({ contact, legalLinks, kirpBadge, year }: FooterBot
         </p>
       </div>
       <FooterCredit />
-      {legalLinks.length > 0 && (
-        <nav className={styles.legalNav} aria-label="Dokumenty prawne">
-          {legalLinks.map((link, index) => (
-            <Fragment key={link.href}>
-              {index > 0 && ' · '}
-              <TextLink className={styles.legalLink} href={link.href} variant="inline">
-                {link.label}
-              </TextLink>
-            </Fragment>
-          ))}
-        </nav>
-      )}
+      <nav className={styles.legalNav} aria-label="Dokumenty prawne">
+        {legalLinks.map((link) => (
+          <Fragment key={link.href}>
+            <TextLink className={styles.legalLink} href={link.href} variant="inline">
+              {link.label}
+            </TextLink>
+            {' · '}
+          </Fragment>
+        ))}
+        <CookieSettingsButton className={styles.legalLink} />
+      </nav>
     </div>
   )
 }

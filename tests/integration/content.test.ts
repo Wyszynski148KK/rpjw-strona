@@ -1,3 +1,5 @@
+import { legalPagesSeed } from '@/payload/seed/data/pages/legal'
+import { seedLegalPages } from '@/payload/seed/legalPages'
 import { seed } from '@/payload/seed/seed'
 
 import { getTestPayload } from './getTestPayload'
@@ -27,6 +29,34 @@ async function countAll(): Promise<Record<string, number>> {
 beforeAll(async () => {
   payload = await getTestPayload()
   await seed(payload)
+})
+
+describe('seed dokumentów prawnych', () => {
+  it('odświeża szablony, ale nie rusza dokumentu zweryfikowanego przez klienta', async () => {
+    const { docs } = await payload.find({
+      collection: 'pages',
+      where: { slug: { equals: 'rodo' } },
+      depth: 0,
+    })
+    const verified = {
+      needsReview: false,
+      legal: { sections: [{ heading: 'Treść klienta', points: [{ text: 'Sprawdzona.' }] }] },
+    }
+    await payload.update({ collection: 'pages', id: docs[0].id, data: verified })
+
+    expect(await seedLegalPages(payload)).toEqual({
+      legalPages: { created: 0, skipped: 1, updated: legalPagesSeed.length - 1 },
+    })
+    const rodo = await payload.findByID({ collection: 'pages', id: docs[0].id, depth: 0 })
+    expect(rodo.legal?.sections?.map(({ heading }) => heading)).toEqual(['Treść klienta'])
+    const privacy = await payload.find({
+      collection: 'pages',
+      where: { slug: { equals: 'polityka-prywatnosci' } },
+      depth: 0,
+    })
+    expect(privacy.docs[0].needsReview).toBe(true)
+    expect(JSON.stringify(privacy.docs[0].legal)).toContain('Hostinger')
+  })
 })
 
 describe('seed', () => {

@@ -10,11 +10,17 @@ export const blogPath = '/blog'
 
 export const searchPath = '/szukaj'
 
+export const offerPath = '/oferta'
+
 export const aboutPath = '/o-mnie'
 
 export const contactPath = '/kontakt'
 
 export const privacyPolicyPath = '/polityka-prywatnosci'
+
+export const cookiePolicyPath = '/polityka-cookies'
+
+export const siteMapPath = '/mapa-strony'
 
 export const thankYouPath = '/dziekujemy'
 

@@ -2874,9 +2874,12 @@ export interface SiteSetting {
     ogImage?: (number | null) | Media;
   };
   /**
-   * Uruchamiany dopiero po zgodzie na cookies.
+   * Zostaw puste, gdy używasz GTM. Działa tylko bez GTM, po zgodzie na cookies.
    */
   ga4Id?: string | null;
+  /**
+   * Uruchamiany tylko na stronie produkcyjnej, dopiero po zgodzie na cookies.
+   */
   gtmId?: string | null;
   /**
    * Wyłączenie ukrywa przyciski asystenta AI w całym panelu.

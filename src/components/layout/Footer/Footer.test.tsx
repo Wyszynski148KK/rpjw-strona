@@ -1,7 +1,13 @@
-import { render, screen, within } from '@testing-library/react'
+import { render as renderWithoutProviders, screen, within } from '@testing-library/react'
+
+import { ConsentProvider } from '@/components/consent/ConsentProvider'
 
 import { Footer } from './Footer'
 import { layoutDataFixture } from '../../../../tests/fixtures/layoutData'
+
+import type { ReactElement } from 'react'
+
+const render = (ui: ReactElement) => renderWithoutProviders(ui, { wrapper: ConsentProvider })
 
 function renderFooter(year?: number) {
   const { contact, cta, specializations, footer } = layoutDataFixture
@@ -55,6 +61,7 @@ describe('Footer', () => {
       'href',
       '/regulamin',
     )
+    expect(within(legal).getByRole('button', { name: 'Ustawienia cookies' })).toBeInTheDocument()
   })
 
   it('bez podanego roku używa bieżącego', () => {

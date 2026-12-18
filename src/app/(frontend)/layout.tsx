@@ -1,5 +1,13 @@
 import { connection } from 'next/server'
 
+import {
+  AnalyticsNoscript,
+  AnalyticsScripts,
+  ConsentModeDefaults,
+} from '@/components/consent/AnalyticsScripts'
+import { ConsentProvider } from '@/components/consent/ConsentProvider'
+import { CookieBanner } from '@/components/consent/CookieBanner'
+import { CookieSettingsModal } from '@/components/consent/CookieSettingsModal'
 import { Dock } from '@/components/layout/Dock'
 import { DraftBanner } from '@/components/layout/DraftBanner'
 import { Footer } from '@/components/layout/Footer'
@@ -37,12 +45,13 @@ type RootLayoutProps = {
 
 export default async function RootLayout({ children }: RootLayoutProps) {
   await connection()
-  const [{ contact, navItems, cta, megaMenu, specializations, footer }, isDraft] =
+  const [{ contact, navItems, cta, megaMenu, specializations, footer, analytics }, isDraft] =
     await Promise.all([getLayoutData(), isDraftRequest()])
 
   return (
     <html lang="pl" className={cx(jost.variable, manrope.variable)} data-scroll-behavior="smooth">
       <body>
+        {analytics && <AnalyticsNoscript source={analytics} />}
         <SkipLink />
         {isDraft && <DraftBanner />}
         {isDraft && <LivePreviewListener serverURL={getSiteUrl()} />}
@@ -66,7 +75,13 @@ export default async function RootLayout({ children }: RootLayoutProps) {
         <main id="tresc" className={styles.main} tabIndex={-1}>
           {children}
         </main>
-        <Footer contact={contact} cta={cta} specializations={specializations} footer={footer} />
+        {analytics && <ConsentModeDefaults />}
+        <ConsentProvider>
+          <Footer contact={contact} cta={cta} specializations={specializations} footer={footer} />
+          <CookieBanner />
+          <CookieSettingsModal />
+          {analytics && <AnalyticsScripts source={analytics} />}
+        </ConsentProvider>
         <Dock phone={contact.phone} cta={cta} />
         {isStagingSite() && <StagingRibbon />}
       </body>

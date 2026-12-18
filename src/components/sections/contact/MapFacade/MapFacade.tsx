@@ -3,7 +3,6 @@
 import { useEffect, useRef, useState } from 'react'
 
 import { Button } from '@/components/ui/Button'
-import { useConsent } from '@/hooks/useConsent'
 import { cx } from '@/lib/utils/cx'
 
 import styles from './MapFacade.module.css'
@@ -21,10 +20,8 @@ export const mapProviderNote =
   'Mapę dostarcza Google. Po jej wyświetleniu Google otrzyma m.in. Twój adres IP.'
 
 export function MapFacade({ embedUrl, location, address, tone = 'dark' }: MapFacadeProps) {
-  const hasExternalMediaConsent = useConsent('externalMedia')
   const [isRequested, setIsRequested] = useState(false)
   const frameRef = useRef<HTMLIFrameElement>(null)
-  const isVisible = hasExternalMediaConsent || isRequested
 
   useEffect(() => {
     if (isRequested) frameRef.current?.focus()
@@ -33,7 +30,7 @@ export function MapFacade({ embedUrl, location, address, tone = 'dark' }: MapFac
   return (
     <div className={cx(styles.wrapper, tone === 'light' && styles.light)}>
       <div className={styles.map}>
-        {isVisible ? (
+        {isRequested ? (
           <iframe
             ref={frameRef}
             className={styles.frame}

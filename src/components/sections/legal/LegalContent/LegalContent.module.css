@@ -19,6 +19,10 @@
   text-transform: uppercase;
 }
 
+.otherTitle {
+  margin-top: var(--space-5-5);
+}
+
 .tocList a {
   display: block;
   padding: 7px 0 7px 14px;

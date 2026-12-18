@@ -1,6 +1,7 @@
 import { defineConfig } from '@playwright/test'
 import 'dotenv/config'
 
+import { rejectedConsentState } from './tests/e2e/helpers/consentState'
 import { chromiumProjects, webkitProjects } from './tests/e2e/helpers/projects'
 
 const baseURL = process.env.PLAYWRIGHT_BASE_URL || 'http://localhost:3000'
@@ -10,7 +11,7 @@ const runExternalTests = process.env.E2E_EXTERNAL === '1'
 
 export default defineConfig({
   testDir: './tests/e2e',
-  testIgnore: ['seed-cache.spec.ts', 'blog/**', 'forms/**', 'coming-soon/**'],
+  testIgnore: ['seed-cache.spec.ts', 'blog/**', 'forms/**', 'coming-soon/**', 'consent/**'],
   grep: runExternalTests ? externalTag : undefined,
   grepInvert: runExternalTests ? undefined : externalTag,
   snapshotPathTemplate:
@@ -25,6 +26,7 @@ export default defineConfig({
   use: {
     baseURL,
     locale: 'pl-PL',
+    storageState: rejectedConsentState,
     trace: 'on-first-retry',
   },
   projects: runExternalTests ? chromiumProjects : [...chromiumProjects, ...webkitProjects],

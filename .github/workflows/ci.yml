@@ -159,6 +159,11 @@ jobs:
           E2E_MAILPIT_URL: http://localhost:8025
         run: pnpm test:e2e:forms
 
+      - name: E2E zgód na cookies (osobna baza z identyfikatorem GTM, żądania do Google podstawione)
+        env:
+          E2E_CONSENT_DATABASE_URL: postgres://postgres:postgres@localhost:5432/rpjw_ci_e2e_consent
+        run: pnpm test:e2e:consent
+
       - name: E2E strony „w przygotowaniu” (Caddy w Dockerze, COMING_SOON true i false)
         run: pnpm test:e2e:coming-soon
 
@@ -185,6 +190,7 @@ jobs:
             playwright-report-seed/
             playwright-report-blog/
             playwright-report-forms/
+            playwright-report-consent/
             playwright-report-coming-soon/
             test-results/
             seo-audit-server.log

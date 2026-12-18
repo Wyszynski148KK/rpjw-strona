@@ -15,13 +15,17 @@ export const pageRoutes = [
   '/umow-spotkanie',
   '/regulamin',
   '/polityka-prywatnosci',
+  '/polityka-cookies',
+  '/rodo',
+  '/mapa-strony',
+  '/dziekujemy',
   '/blog',
   '/szukaj',
 ]
 
 export const bookingPath = '/umow-spotkanie'
 
-const pendingRoutePatterns = [/^\/mapa-strony$/]
+const pendingRoutePatterns: RegExp[] = []
 
 export function isPendingRoute(path: string): boolean {
   return pendingRoutePatterns.some((pattern) => pattern.test(path))

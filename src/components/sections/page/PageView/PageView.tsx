@@ -15,6 +15,7 @@ import { getDocumentPath } from '@/lib/seo/paths'
 import styles from './PageView.module.css'
 
 import type { BlockOverrides } from '@/components/blocks/RenderBlocks'
+import type { DocumentLink } from '@/lib/payload/queries'
 import type { BlockData } from '@/types/blocks'
 import type { Page } from '@/types/payload-types'
 import type { ReactNode } from 'react'
@@ -22,11 +23,14 @@ import type { ReactNode } from 'react'
 export type PageViewProps = {
   page: Page
   blockData: BlockData
+  legalDocuments?: DocumentLink[]
   overrides?: BlockOverrides
   withPhoto?: boolean
   contactSection?: ReactNode
   afterBlocks?: ReactNode
 }
+
+export const reviewLabel = '[DO WERYFIKACJI PRZEZ KLIENTA]'
 
 const dateFormatter = new Intl.DateTimeFormat('pl-PL', {
   day: 'numeric',
@@ -42,6 +46,7 @@ export function hasHeroFirst(page: Page): boolean {
 export function PageView({
   page,
   blockData,
+  legalDocuments,
   overrides,
   withPhoto = false,
   contactSection,
@@ -77,10 +82,13 @@ export function PageView({
           <HeaderActions links={headerLinks} />
           {lastUpdated && (
             <p className={styles.updated}>
-              Data aktualizacji:{' '}
-              <time dateTime={lastUpdated.slice(0, 10)}>
-                {dateFormatter.format(new Date(lastUpdated))}
-              </time>
+              <span>
+                Data aktualizacji:{' '}
+                <time dateTime={lastUpdated.slice(0, 10)}>
+                  {dateFormatter.format(new Date(lastUpdated))}
+                </time>
+              </span>
+              {page.needsReview && <span className={styles.review}>{reviewLabel}</span>}
             </p>
           )}
         </PageHeader>
@@ -93,7 +101,11 @@ export function PageView({
       />
       {afterBlocks}
       {page.type === 'legal' && page.legal && (
-        <LegalContent legal={page.legal} site={blockData.site} />
+        <LegalContent
+          legal={page.legal}
+          site={blockData.site}
+          otherDocuments={legalDocuments?.filter(({ id }) => id !== page.id)}
+        />
       )}
       {page.showContactSection && (contactSection ?? <ContactSection site={blockData.site} />)}
     </>
