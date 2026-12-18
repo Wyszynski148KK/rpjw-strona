@@ -169,12 +169,17 @@ jobs:
           E2E_REVIEWS_DATABASE_URL: postgres://postgres:postgres@localhost:5432/rpjw_ci_e2e_reviews
         run: pnpm test:e2e:reviews
 
+      - name: E2E SEO (osobna baza, publikacja wpisów, przełączniki AI, przekierowania)
+        env:
+          E2E_SEO_DATABASE_URL: postgres://postgres:postgres@localhost:5432/rpjw_ci_e2e_seo
+        run: pnpm test:e2e:seo
+
       - name: E2E strony „w przygotowaniu” (Caddy w Dockerze, COMING_SOON true i false)
         run: pnpm test:e2e:coming-soon
 
       - name: Audyt SEO zbudowanej aplikacji
-        if: ${{ !cancelled() && hashFiles('scripts/seo-audit.ts') != '' }}
         env:
+          DATABASE_URL: postgres://postgres:postgres@localhost:5432/rpjw_ci_e2e_seo
           SEO_AUDIT_BASE_URL: http://localhost:3000
         run: |
           pnpm start > seo-audit-server.log 2>&1 &
@@ -183,7 +188,21 @@ jobs:
             sleep 2
           done
           curl -fsS http://localhost:3000/api/health > /dev/null || { cat seo-audit-server.log; exit 1; }
-          pnpm exec tsx scripts/seo-audit.ts
+          pnpm seo:audit
+
+      - name: Zatrzymanie serwera po audycie
+        if: ${{ !cancelled() }}
+        run: fuser -k 3000/tcp || true
+
+      - name: Build stagingu (noindex, robots i sitemapa)
+        env:
+          NEXT_PUBLIC_SITE_ENV: staging
+        run: pnpm build
+
+      - name: E2E SEO stagingu
+        env:
+          NEXT_PUBLIC_SITE_ENV: staging
+        run: pnpm test:e2e seo.spec.ts --project=desktop-chrome --project=webkit-desktop
 
       - name: Raport Playwright
         if: failure()
@@ -197,6 +216,7 @@ jobs:
             playwright-report-forms/
             playwright-report-consent/
             playwright-report-reviews/
+            playwright-report-seo/
             playwright-report-coming-soon/
             test-results/
             seo-audit-server.log

@@ -10,9 +10,8 @@ import {
   getSpecializationBySlug,
 } from '@/lib/payload/queries'
 import { toSpecializationCard } from '@/lib/payload/queries/getSpecializationCards'
-import { buildMetadata } from '@/lib/seo/buildMetadata'
+import { buildMetadata } from '@/lib/seo/metadata'
 import { getDocumentPath } from '@/lib/seo/paths'
-import { specializationMetaTitle } from '@/payload/plugins/seoGenerators'
 
 import type { Specialization } from '@/types/payload-types'
 import type { Metadata } from 'next'
@@ -43,10 +42,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
     path: getDocumentPath('specializations', specialization.slug),
     fallbackTitle: specialization.name,
     fallbackDescription: specialization.lead,
-    meta: {
-      ...specialization.meta,
-      title: specialization.meta?.title || specializationMetaTitle(specialization.name),
-    },
+    meta: specialization.meta,
     settings,
   })
 }

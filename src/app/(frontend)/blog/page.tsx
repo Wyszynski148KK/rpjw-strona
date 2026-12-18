@@ -3,6 +3,7 @@ import { notFound } from 'next/navigation'
 import { blogLead, BlogListing } from '@/components/blog/BlogListing'
 import {
   buildListingHref,
+  listingDescription,
   listingTitle,
   isSearchableQuery,
   normalizeSearchQuery,
@@ -16,7 +17,7 @@ import {
   getFeaturedPost,
   getSiteSettings,
 } from '@/lib/payload/queries'
-import { buildMetadata } from '@/lib/seo/buildMetadata'
+import { buildMetadata } from '@/lib/seo/metadata'
 import { blogPath } from '@/lib/seo/paths'
 
 import type { RawSearchParams } from '@/lib/blog'
@@ -36,7 +37,7 @@ export async function generateMetadata({ searchParams }: PageProps): Promise<Met
   return buildMetadata({
     path: buildListingHref(blogPath, { page }),
     fallbackTitle: listingTitle(title, page),
-    fallbackDescription: blogLead,
+    fallbackDescription: listingDescription(blogLead, page),
     settings,
     noindex: Boolean(query),
   })

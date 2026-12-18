@@ -1,8 +1,10 @@
+import { defaultTitleTemplate } from '@/lib/seo/titles'
 import { anyone, isAdmin } from '@/payload/access'
 import { validateContainerId, validateMeasurementId } from '@/payload/fields/analyticsIds'
 import { mapEmbedUrlField } from '@/payload/fields/mapEmbedUrl'
 import { revalidateGlobal } from '@/payload/hooks/revalidatePage'
 
+import { aiVisibilityTab } from './aiVisibilityTab'
 import { reviewsTab } from './reviewsTab'
 
 import type { GlobalConfig } from 'payload'
@@ -223,8 +225,11 @@ export const SiteSettings: GlobalConfig = {
                   name: 'titleTemplate',
                   label: 'Szablon tytułu',
                   type: 'text',
-                  defaultValue: '%s | Radca prawny Katowice – Jerzy Wyszyński',
-                  admin: { description: 'W miejsce %s wstawi się tytuł strony.' },
+                  defaultValue: defaultTitleTemplate,
+                  admin: {
+                    description:
+                      'W miejsce %s wstawi się tytuł strony. Gdy całość przekracza 60 znaków, końcówka skraca się sama.',
+                  },
                 },
                 {
                   name: 'description',
@@ -240,13 +245,15 @@ export const SiteSettings: GlobalConfig = {
                   type: 'upload',
                   relationTo: 'media',
                   admin: {
-                    description: 'Obrazek 1200 × 630 px pokazywany przy udostępnianiu strony.',
+                    description:
+                      'Obrazek 1200 × 630 px pokazywany przy udostępnianiu strony. Puste = grafika z tytułem strony tworzona automatycznie.',
                   },
                 },
               ],
             },
           ],
         },
+        aiVisibilityTab,
         {
           label: 'Analityka i AI',
           fields: [

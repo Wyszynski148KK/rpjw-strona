@@ -11,7 +11,7 @@ import { cx } from '@/lib/utils/cx'
 import styles from './PageHeader.module.css'
 
 import type { IconName } from '@/components/ui/Icon'
-import type { BreadcrumbItem } from '@/lib/seo/breadcrumbs'
+import type { BreadcrumbItem } from '@/lib/seo/schema/breadcrumbs'
 import type { ImageData } from '@/types/blocks'
 import type { ReactNode } from 'react'
 

@@ -1,3 +1,6 @@
+import { homePageSlug } from '@/lib/seo/paths'
+import { applyTitleTemplate, defaultTitleTemplate, homePageTitle } from '@/lib/seo/titles'
+import { withoutPlaceholder } from '@/lib/utils/placeholder'
 import { extractPlainText } from '@/lib/utils/readingStats'
 import { truncateAtWord } from '@/lib/utils/truncate'
 
@@ -5,8 +8,6 @@ import type { RichTextValue } from '@/lib/utils/readingStats'
 import type { PayloadRequest } from 'payload'
 
 export const metaDescriptionLimit = 155
-export const defaultTitleTemplate = '%s | Radca prawny Katowice – Jerzy Wyszyński'
-export const specializationTitleSuffix = ' – radca prawny Jerzy Wyszyński'
 
 export type SeoDoc = {
   title?: string | null
@@ -25,15 +26,6 @@ function getPageLead(doc: SeoDoc): string {
   return doc.layout?.find((block) => block.blockType === 'hero')?.lead ?? ''
 }
 
-export function specializationMetaTitle(name: string): string {
-  return `${name}${specializationTitleSuffix}`
-}
-
-export function applyTitleTemplate(title: string, template: string | null | undefined): string {
-  const pattern = template && template.includes('%s') ? template : defaultTitleTemplate
-  return pattern.replace('%s', title)
-}
-
 export async function getTitleTemplate(req: PayloadRequest): Promise<string> {
   try {
     const settings = await req.payload.findGlobal({ slug: 'site-settings', depth: 0, req })
@@ -48,7 +40,7 @@ export async function buildMetaTitle(
   doc: SeoDoc,
   req: PayloadRequest,
 ): Promise<string> {
-  if (collection === 'specializations' && doc.name) return specializationMetaTitle(doc.name)
+  if (collection === 'pages' && doc.slug === homePageSlug) return homePageTitle
   const base = doc.title || doc.name || ''
   if (!base) return ''
   return applyTitleTemplate(base, await getTitleTemplate(req))
@@ -63,5 +55,6 @@ export function buildMetaDescription(collection: string | undefined, doc: SeoDoc
         : collection === 'categories'
           ? doc.description
           : getPageLead(doc)
-  return source ? truncateAtWord(source, metaDescriptionLimit) : ''
+  const text = withoutPlaceholder(source)
+  return text ? truncateAtWord(text, metaDescriptionLimit) : ''
 }

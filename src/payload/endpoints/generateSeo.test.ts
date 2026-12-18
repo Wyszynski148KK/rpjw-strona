@@ -36,7 +36,7 @@ describe('endpoint /api/seo/generate', () => {
     const title = await generateSeoEndpoint.handler(
       request({ collection: 'specializations', field: 'title', doc: { name: 'Umowy' } }),
     )
-    expect(await title.json()).toEqual({ result: 'Umowy – radca prawny Jerzy Wyszyński' })
+    expect(await title.json()).toEqual({ result: 'Umowy | Kancelaria' })
     const description = await generateSeoEndpoint.handler(
       request({
         collection: 'specializations',

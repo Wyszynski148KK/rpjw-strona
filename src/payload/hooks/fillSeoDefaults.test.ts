@@ -21,7 +21,7 @@ describe('fillSeoDefaults', () => {
       lead: 'Pomagam w sprawach spadkowych.',
     })
     expect(result.meta).toEqual({
-      title: 'Spadki – radca prawny Jerzy Wyszyński',
+      title: 'Spadki | Kancelaria',
       description: 'Pomagam w sprawach spadkowych.',
     })
   })

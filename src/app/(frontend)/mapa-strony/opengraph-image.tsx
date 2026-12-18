@@ -1,0 +1,13 @@
+import { renderOgImage } from '@/components/seo/OgImage'
+
+export const size = { width: 1200, height: 630 }
+
+export const contentType = 'image/png'
+
+export const alt = 'Grafika z tytułem strony i logo kancelarii'
+
+export const dynamic = 'force-dynamic'
+
+export default function OpenGraphImage() {
+  return renderOgImage({ title: 'Mapa strony' })
+}

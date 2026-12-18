@@ -166,6 +166,8 @@ Hasła używane w `DATABASE_URL` generuj przez `openssl rand -hex 32` (bez znak�
 - `TURNSTILE_SITE_KEY`, `TURNSTILE_SECRET_KEY` – opcjonalne (Cloudflare Turnstile). Bez nich formularz chroni pole-pułapka, minimalny czas wypełnienia i limit `CONTACT_RATE_LIMIT_PER_HOUR` zapytań na IP (domyślnie 5/godz.). Klucze są czytane w czasie działania – po dopisaniu wystarczy `docker compose up -d app-prod`, bez przebudowy obrazu.
 - `INQUIRY_RETENTION_MONTHS` – po ilu miesiącach zapytania są automatycznie usuwane (zadanie codziennie o 3:00, domyślnie 12). Wartość musi zgadzać się z polityką prywatności.
 
+**IndexNow (etap 12).** Tylko w `.env.prod`: `INDEXNOW_KEY` – losowy klucz (`openssl rand -hex 16`), dzięki któremu po publikacji, zmianie adresu lub usunięciu strony Bing, Yandex i Seznam dostają powiadomienie. Aplikacja sama podaje klucz pod adresem `https://rpjw.pl/<klucz>.txt` – nie trzeba tworzyć pliku. Puste = powiadomienia wyłączone. Na stagingu zostaw puste. Po dopisaniu: `docker compose up -d app-prod`.
+
 **Końce linii LF.** Pliki `.env`, `.env.prod` i `.env.staging` muszą mieć uniksowe końce linii (LF). Edytuj je na serwerze (`nano /opt/rpjw/.env`) albo w edytorze ustawionym na LF (VS Code: kliknij „CRLF” na pasku stanu i wybierz „LF”). Wbudowany edytor WinSCP może zapisać plik z końcami Windows (CRLF) – plik taki dokleja do każdej wartości niewidoczny znak `\r` – Docker zgłasza wtedy np. `invalid reference format`. Po każdej edycji z Windows na wszelki wypadek uruchom na serwerze:
 
 ```bash
@@ -290,6 +292,16 @@ docker compose exec app-staging node -e 'fetch("http://127.0.0.1:3000/api/seed?t
 ssh rpjw
 cd /opt/rpjw
 docker compose exec app-staging node -e 'fetch("http://127.0.0.1:3000/api/seed?target=reviews",{method:"POST",headers:{"x-seed-secret":process.env.SEED_SECRET}}).then(async(r)=>{console.log(r.status,await r.text());process.exit(r.ok?0:1)})'
+```
+
+### Tytuły SEO i link do mapy strony
+
+`target=seo` zamienia tytuły utworzone automatycznie ze starego szablonu na nowy (`%s | Jerzy Wyszyński – radca prawny`), czyści opisy z tekstem „do uzupełnienia” i dodaje link „Mapa strony” na końcu linków prawnych w stopce. Nie rusza tytułów i opisów wpisanych ręcznie. Ponowne uruchomienie niczego nie zmienia. Lokalnie: `pnpm seed:seo`.
+
+```bash
+ssh rpjw
+cd /opt/rpjw
+docker compose exec app-staging node -e 'fetch("http://127.0.0.1:3000/api/seed?target=seo",{method:"POST",headers:{"x-seed-secret":process.env.SEED_SECRET}}).then(async(r)=>{console.log(r.status,await r.text());process.exit(r.ok?0:1)})'
 ```
 
 ### Import starych wpisów z jerzywyszynski.pl
@@ -515,13 +527,13 @@ etap/XX ──PR──▶ develop ──(CI ✔)──▶ automatyczne wdrożeni
 
 ### 10.2. Workflowy
 
-| Plik                                      | Kiedy                                                           | Co robi                                                                                                                                                                                                                                                                                |
-| ----------------------------------------- | --------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `.github/workflows/ci.yml`                | każdy PR do `develop`/`main`, push na `develop`/`main`          | lint, typy, testy jednostkowe i integracyjne; build, migracje, e2e pierwszego seeda na pustej bazie (`pnpm test:e2e:seed`), seed, e2e Playwright na zbudowanej aplikacji (4 urządzenia), audyt SEO (`scripts/seo-audit.ts`, od etapu 12); przy błędzie raport Playwright jako artefakt |
-| `.github/workflows/deploy-staging.yml`    | po udanym CI dla pusha na `develop` (także ręcznie z `develop`) | build obrazu `staging-<sha>` i obrazu narzędzi `tools-staging`, wysłanie do GHCR, SSH na serwer, synchronizacja plików `deploy/`, `deploy.sh staging`                                                                                                                                  |
-| `.github/workflows/deploy-production.yml` | tylko ręcznie (Run workflow) z gałęzi `main`                    | kontrola gałęzi, potwierdzenia „wdrazam” i udanego CI dla commita; build `prod-<sha>` i `tools-prod`, GHCR, SSH, synchronizacja plików `deploy/`, `deploy.sh prod`; jedno wdrożenie naraz                                                                                              |
-| `.github/workflows/build-and-deploy.yml`  | wywoływany przez oba powyższe                                   | wspólne kroki builda i wdrożenia                                                                                                                                                                                                                                                       |
-| `.github/dependabot.yml`                  | raz w miesiącu (npm i GitHub Actions)                           | zgrupowane PR z aktualizacjami minor/patch do `develop`                                                                                                                                                                                                                                |
+| Plik                                      | Kiedy                                                           | Co robi                                                                                                                                                                                                                                                                                                                          |
+| ----------------------------------------- | --------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `.github/workflows/ci.yml`                | każdy PR do `develop`/`main`, push na `develop`/`main`          | lint, typy, testy jednostkowe i integracyjne; build, migracje, e2e pierwszego seeda na pustej bazie (`pnpm test:e2e:seed`), seed, e2e Playwright na zbudowanej aplikacji (4 urządzenia), audyt SEO (`pnpm seo:audit`), build stagingu i sprawdzenie, że nie da się go zaindeksować; przy błędzie raport Playwright jako artefakt |
+| `.github/workflows/deploy-staging.yml`    | po udanym CI dla pusha na `develop` (także ręcznie z `develop`) | build obrazu `staging-<sha>` i obrazu narzędzi `tools-staging`, wysłanie do GHCR, SSH na serwer, synchronizacja plików `deploy/`, `deploy.sh staging`                                                                                                                                                                            |
+| `.github/workflows/deploy-production.yml` | tylko ręcznie (Run workflow) z gałęzi `main`                    | kontrola gałęzi, potwierdzenia „wdrazam” i udanego CI dla commita; build `prod-<sha>` i `tools-prod`, GHCR, SSH, synchronizacja plików `deploy/`, `deploy.sh prod`; jedno wdrożenie naraz                                                                                                                                        |
+| `.github/workflows/build-and-deploy.yml`  | wywoływany przez oba powyższe                                   | wspólne kroki builda i wdrożenia                                                                                                                                                                                                                                                                                                 |
+| `.github/dependabot.yml`                  | raz w miesiącu (npm i GitHub Actions)                           | zgrupowane PR z aktualizacjami minor/patch do `develop`                                                                                                                                                                                                                                                                          |
 
 Push na `main` uruchamia tylko CI – produkcja nie wdraża się sama.
 

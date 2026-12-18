@@ -8,7 +8,9 @@ import { seoTab } from '@/payload/fields/seo'
 import { slugField } from '@/payload/fields/slug'
 import { createRedirectOnSlugChange } from '@/payload/hooks/createRedirectOnSlugChange'
 import { fillSeoDefaults } from '@/payload/hooks/fillSeoDefaults'
+import { notifyIndexNow } from '@/payload/hooks/notifyIndexNow'
 import { populatePublishedAt } from '@/payload/hooks/populatePublishedAt'
+import { rememberPublishedVersion } from '@/payload/hooks/publishedVersion'
 import { revalidatePage } from '@/payload/hooks/revalidatePage'
 
 import { pageHeaderExtrasFields } from './pageHeaderExtras'
@@ -23,6 +25,8 @@ const isType =
     types.includes(data?.type ?? 'standard')
 
 const revalidation = revalidatePage('pages')
+
+const indexNow = notifyIndexNow('pages')
 
 export const Pages: CollectionConfig = {
   slug: 'pages',
@@ -44,9 +48,13 @@ export const Pages: CollectionConfig = {
   },
   versions: draftVersions,
   hooks: {
-    beforeChange: [populatePublishedAt, fillSeoDefaults('pages')],
-    afterChange: [...revalidation.afterChange, createRedirectOnSlugChange('pages')],
-    afterDelete: revalidation.afterDelete,
+    beforeChange: [rememberPublishedVersion, populatePublishedAt, fillSeoDefaults('pages')],
+    afterChange: [
+      ...revalidation.afterChange,
+      createRedirectOnSlugChange('pages'),
+      ...indexNow.afterChange,
+    ],
+    afterDelete: [...revalidation.afterDelete, ...indexNow.afterDelete],
   },
   fields: [
     {

@@ -7,10 +7,11 @@ import { RelatedPosts } from '@/components/blog/RelatedPosts'
 import { ShareButtons } from '@/components/blog/ShareButtons'
 import { TableOfContents } from '@/components/blog/TableOfContents'
 import { JsonLd } from '@/components/seo/JsonLd'
+import { RelatedLinks } from '@/components/seo/RelatedLinks'
 import { Container } from '@/components/ui/Container'
 import { minTableOfContentsItems } from '@/lib/blog'
 import { getAbsoluteUrl } from '@/lib/seo/paths'
-import { buildBlogPostingJsonLd } from '@/lib/seo/structuredData'
+import { buildBlogPostingJsonLd } from '@/lib/seo/schema'
 import { cx } from '@/lib/utils/cx'
 
 import styles from './PostPage.module.css'
@@ -29,6 +30,7 @@ export type PostPageProps = {
 export function PostPage({ post, related, site }: PostPageProps) {
   const view = toPostView(post)
   const url = getAbsoluteUrl(view.path)
+  const [mainSpecialization] = view.specializations
   const hasToc = view.headings.length >= minTableOfContentsItems
 
   return (
@@ -40,6 +42,7 @@ export function PostPage({ post, related, site }: PostPageProps) {
           category={view.category}
           authorLine={view.authorName ? `${view.authorName}, radca prawny` : null}
           publishedAt={post.publishedAt}
+          updatedAt={view.updatedAt}
           readingTime={post.readingTime}
           image={view.image}
         />
@@ -49,12 +52,20 @@ export function PostPage({ post, related, site }: PostPageProps) {
             <PostContent content={view.content} lead={view.lead} />
             <LegalDisclaimer />
             <ShareButtons url={url} title={post.title} />
-            {view.authorName && <AuthorBox name={view.authorName} />}
+            {view.authorName && (
+              <AuthorBox name={view.authorName} registryNumber={site.contact.registryNumber} />
+            )}
             <PostCta
               heading={post.ctaHeading}
               text={post.ctaText}
-              specialization={view.specialization}
+              specialization={
+                mainSpecialization && {
+                  name: mainSpecialization.label,
+                  href: mainSpecialization.href,
+                }
+              }
             />
+            <RelatedLinks heading="Powiązane specjalizacje" links={view.specializations.slice(1)} />
           </div>
         </Container>
       </article>
@@ -65,10 +76,10 @@ export function PostPage({ post, related, site }: PostPageProps) {
           description: post.meta?.description || post.excerpt,
           path: view.path,
           publishedAt: post.publishedAt,
-          modifiedAt: post.updatedAt,
+          modifiedAt: view.updatedAt,
           authorName: view.authorName,
           image: view.image?.src,
-          site,
+          publisherName: site.contact.officeName,
         })}
       />
     </>

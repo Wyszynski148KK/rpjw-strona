@@ -1,4 +1,5 @@
 import { homePageSlug } from '@/lib/seo/paths'
+import { homePageTitle } from '@/lib/seo/titles'
 
 import { paragraphs } from '../../lexical'
 import { internalLink } from '../links'
@@ -7,7 +8,7 @@ import { bookingCta } from './bookingSection'
 export const homePageSeed = {
   title: 'Strona główna',
   slug: homePageSlug,
-  meta: { title: 'Jerzy Wyszyński Radca Prawny Kancelaria Radcy Prawnego' },
+  meta: { title: homePageTitle },
   type: 'standard',
   showReviews: true,
   reviewsAfterBlock: 5,

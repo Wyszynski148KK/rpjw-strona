@@ -125,6 +125,7 @@ export interface Config {
   jobs: {
     tasks: {
       purgeOldInquiries: TaskPurgeOldInquiries;
+      pingIndexNow: TaskPingIndexNow;
       schedulePublish: TaskSchedulePublish;
       inline: {
         input: unknown;
@@ -332,7 +333,7 @@ export interface Page {
      */
     description?: string | null;
     /**
-     * Obrazek 1200 × 630 px pokazywany np. na Facebooku. Puste = obrazek domyślny z ustawień.
+     * Obrazek 1200 × 630 px pokazywany np. na Facebooku. Puste = obrazek domyślny z ustawień albo grafika z tytułem tworzona automatycznie.
      */
     image?: (number | null) | Media;
     /**
@@ -557,7 +558,7 @@ export interface Specialization {
      */
     description?: string | null;
     /**
-     * Obrazek 1200 × 630 px pokazywany np. na Facebooku. Puste = obrazek domyślny z ustawień.
+     * Obrazek 1200 × 630 px pokazywany np. na Facebooku. Puste = obrazek domyślny z ustawień albo grafika z tytułem tworzona automatycznie.
      */
     image?: (number | null) | Media;
     /**
@@ -633,7 +634,7 @@ export interface Post {
      */
     description?: string | null;
     /**
-     * Obrazek 1200 × 630 px pokazywany np. na Facebooku. Puste = obrazek domyślny z ustawień.
+     * Obrazek 1200 × 630 px pokazywany np. na Facebooku. Puste = obrazek domyślny z ustawień albo grafika z tytułem tworzona automatycznie.
      */
     image?: (number | null) | Media;
     /**
@@ -654,6 +655,10 @@ export interface Post {
    * Uzupełnia się przy publikacji. Aby zaplanować publikację, użyj przycisku „Zaplanuj publikację”.
    */
   publishedAt?: string | null;
+  /**
+   * Ustawia się sama, gdy zmienisz tytuł, zajawkę lub treść opublikowanego wpisu. Czytelnik widzi ją jako „Aktualizacja”.
+   */
+  contentUpdatedAt?: string | null;
   category: number | Category;
   /**
    * Wpisz tag i naciśnij Enter.
@@ -706,7 +711,7 @@ export interface Category {
      */
     description?: string | null;
     /**
-     * Obrazek 1200 × 630 px pokazywany np. na Facebooku. Puste = obrazek domyślny z ustawień.
+     * Obrazek 1200 × 630 px pokazywany np. na Facebooku. Puste = obrazek domyślny z ustawień albo grafika z tytułem tworzona automatycznie.
      */
     image?: (number | null) | Media;
     /**
@@ -1838,7 +1843,7 @@ export interface PayloadJob {
     | {
         executedAt: string;
         completedAt: string;
-        taskSlug: 'inline' | 'purgeOldInquiries' | 'schedulePublish';
+        taskSlug: 'inline' | 'purgeOldInquiries' | 'pingIndexNow' | 'schedulePublish';
         taskID: string;
         input?:
           | {
@@ -1871,7 +1876,7 @@ export interface PayloadJob {
         id?: string | null;
       }[]
     | null;
-  taskSlug?: ('inline' | 'purgeOldInquiries' | 'schedulePublish') | null;
+  taskSlug?: ('inline' | 'purgeOldInquiries' | 'pingIndexNow' | 'schedulePublish') | null;
   queue?: string | null;
   waitUntil?: string | null;
   processing?: boolean | null;
@@ -2508,6 +2513,7 @@ export interface PostsSelect<T extends boolean = true> {
   slug?: T;
   publicationStatus?: T;
   publishedAt?: T;
+  contentUpdatedAt?: T;
   category?: T;
   tags?: T;
   relatedSpecializations?: T;
@@ -2936,7 +2942,7 @@ export interface SiteSetting {
   };
   defaultSeo?: {
     /**
-     * W miejsce %s wstawi się tytuł strony.
+     * W miejsce %s wstawi się tytuł strony. Gdy całość przekracza 60 znaków, końcówka skraca się sama.
      */
     titleTemplate?: string | null;
     /**
@@ -2944,9 +2950,23 @@ export interface SiteSetting {
      */
     description?: string | null;
     /**
-     * Obrazek 1200 × 630 px pokazywany przy udostępnianiu strony.
+     * Obrazek 1200 × 630 px pokazywany przy udostępnianiu strony. Puste = grafika z tytułem strony tworzona automatycznie.
      */
     ogImage?: (number | null) | Media;
+  };
+  aiVisibility?: {
+    /**
+     * Asystenci AI mogą odpowiadać na pytania na podstawie strony i podawać link do źródła. Zalecane: włączone.
+     */
+    allowSearchBots?: boolean | null;
+    /**
+     * Wyłączenie prosi firmy AI, aby nie używały tekstów ze strony do trenowania modeli. Nie wpływa na pozycję w Google.
+     */
+    allowTrainingBots?: boolean | null;
+    /**
+     * Pliki /llms.txt i /llms-full.txt ze streszczeniem i treścią strony dla asystentów AI. Tworzą się automatycznie z opublikowanych treści.
+     */
+    llmsTxtEnabled?: boolean | null;
   };
   /**
    * Zostaw puste, gdy używasz GTM. Działa tylko bez GTM, po zgodzie na cookies.
@@ -3245,6 +3265,13 @@ export interface SiteSettingsSelect<T extends boolean = true> {
         description?: T;
         ogImage?: T;
       };
+  aiVisibility?:
+    | T
+    | {
+        allowSearchBots?: T;
+        allowTrainingBots?: T;
+        llmsTxtEnabled?: T;
+      };
   ga4Id?: T;
   gtmId?: T;
   aiEnabled?: T;
@@ -3355,6 +3382,18 @@ export interface TaskPurgeOldInquiries {
   input?: unknown;
   output: {
     deleted: number;
+  };
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "TaskPingIndexNow".
+ */
+export interface TaskPingIndexNow {
+  input: {
+    urls: string[];
+  };
+  output: {
+    submitted: number;
   };
 }
 /**

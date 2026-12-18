@@ -61,7 +61,7 @@ export function seoTab(): Tab {
           describeUploadField(
             MetaImageField({ relationTo: 'media', hasGenerateFn: false }),
             'Obrazek przy udostępnianiu (OG)',
-            'Obrazek 1200 × 630 px pokazywany np. na Facebooku. Puste = obrazek domyślny z ustawień.',
+            'Obrazek 1200 × 630 px pokazywany np. na Facebooku. Puste = obrazek domyślny z ustawień albo grafika z tytułem tworzona automatycznie.',
           ),
           {
             name: 'preview',

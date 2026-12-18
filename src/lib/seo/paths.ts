@@ -24,6 +24,12 @@ export const siteMapPath = '/mapa-strony'
 
 export const thankYouPath = '/dziekujemy'
 
+export const sitemapXmlPath = '/sitemap.xml'
+
+export const llmsTxtPath = '/llms.txt'
+
+export const llmsFullTxtPath = '/llms-full.txt'
+
 export const routePrefixes = {
   pages: '',
   specializations: '/specjalizacje',

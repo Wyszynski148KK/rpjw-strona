@@ -4,8 +4,8 @@ import { connection } from 'next/server'
 import { PageView } from '@/components/sections/page/PageView'
 import { JsonLd } from '@/components/seo/JsonLd'
 import { loadPageView, pageMetadata } from '@/lib/payload/views'
-import { buildOfferJsonLd } from '@/lib/seo/offerJsonLd'
 import { getDocumentPath } from '@/lib/seo/paths'
+import { buildOfferJsonLd } from '@/lib/seo/schema/offer'
 
 import type { Metadata } from 'next'
 

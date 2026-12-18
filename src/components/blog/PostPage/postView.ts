@@ -1,13 +1,19 @@
-import { isLeadRepeatedInContent, tableOfContentsHeadings, withHeadingIds } from '@/lib/blog'
+import {
+  formatPostDate,
+  isLeadRepeatedInContent,
+  tableOfContentsHeadings,
+  withHeadingIds,
+} from '@/lib/blog'
 import { getImage, isMedia } from '@/lib/payload/media'
+import { toSpecializationReferences } from '@/lib/payload/specializationReferences'
 import { blogPath, getDocumentPath } from '@/lib/seo/paths'
 
 import type { RichTextValue } from '@/components/blocks/RichText'
 import type { PostHeading } from '@/lib/blog'
 import type { PostDetail } from '@/lib/payload/queries'
-import type { BreadcrumbItem } from '@/lib/seo/breadcrumbs'
+import type { SpecializationReference } from '@/lib/payload/specializationReferences'
+import type { BreadcrumbItem } from '@/lib/seo/schema/breadcrumbs'
 import type { ImageData } from '@/types/blocks'
-import type { Specialization } from '@/types/payload-types'
 
 export type PostView = {
   path: string
@@ -18,11 +24,13 @@ export type PostView = {
   breadcrumbs: BreadcrumbItem[]
   authorName: string | null
   image: ImageData | null
-  specialization: { name: string; href: string } | null
+  updatedAt: string | null
+  specializations: SpecializationReference[]
 }
 
-function isPublishedSpecialization(value: number | Specialization): value is Specialization {
-  return typeof value === 'object' && value._status !== 'draft'
+function visibleUpdateDate({ publishedAt, contentUpdatedAt }: PostDetail): string | null {
+  if (!publishedAt || !contentUpdatedAt || contentUpdatedAt <= publishedAt) return null
+  return formatPostDate(publishedAt) === formatPostDate(contentUpdatedAt) ? null : contentUpdatedAt
 }
 
 export function toPostView(post: PostDetail): PostView {
@@ -34,7 +42,6 @@ export function toPostView(post: PostDetail): PostView {
     typeof post.category === 'object'
       ? { name: post.category.name, href: getDocumentPath('categories', post.category.slug) }
       : null
-  const specialization = (post.relatedSpecializations ?? []).find(isPublishedSpecialization)
 
   return {
     path,
@@ -51,11 +58,7 @@ export function toPostView(post: PostDetail): PostView {
     authorName:
       post.authorName ?? (typeof post.author === 'object' && post.author ? post.author.name : null),
     image: isMedia(post.featuredImage) ? getImage(post.featuredImage, 'hero') : null,
-    specialization: specialization
-      ? {
-          name: specialization.name,
-          href: getDocumentPath('specializations', specialization.slug),
-        }
-      : null,
+    updatedAt: visibleUpdateDate(post),
+    specializations: toSpecializationReferences(post.relatedSpecializations),
   }
 }

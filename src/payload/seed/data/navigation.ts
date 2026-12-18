@@ -1,4 +1,8 @@
+import { siteMapPath } from '@/lib/seo/paths'
+
 import { internalLink, pathLink } from './links'
+
+export const siteMapLinkSeed = pathLink('Mapa strony', siteMapPath)
 
 export const navigationSeed = {
   menuItems: [
@@ -35,5 +39,6 @@ export const footerSeed = {
     internalLink('Polityka prywatności', 'pages', 'polityka-prywatnosci'),
     internalLink('Polityka cookies', 'pages', 'polityka-cookies'),
     internalLink('RODO', 'pages', 'rodo'),
+    siteMapLinkSeed,
   ],
 }

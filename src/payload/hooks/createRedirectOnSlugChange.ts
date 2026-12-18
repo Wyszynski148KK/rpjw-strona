@@ -1,5 +1,7 @@
 import { getDocumentPath } from '@/lib/seo/paths'
 
+import { previousPublishedVersion } from './publishedVersion'
+
 import type { RoutableCollection } from '@/lib/seo/paths'
 import type { CollectionAfterChangeHook } from 'payload'
 
@@ -14,8 +16,9 @@ export const redirectsCollectionSlug = 'redirects'
 export function createRedirectOnSlugChange(
   collection: RoutableCollection,
 ): CollectionAfterChangeHook<SluggedDoc> {
-  return async ({ doc, previousDoc, operation, req, context }) => {
+  return async ({ doc, previousDoc: latestVersion, operation, req, context }) => {
     if (operation !== 'update' || context.skipRedirectOnSlugChange) return doc
+    const previousDoc = previousPublishedVersion(collection, latestVersion, context)
     const previousSlug = previousDoc?.slug
     if (!previousSlug || !doc.slug || previousSlug === doc.slug) return doc
     if (previousDoc?._status === 'draft' || doc._status === 'draft') return doc

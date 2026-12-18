@@ -1,4 +1,4 @@
-import { buildRobotsTxt, resolveRobotsMeta } from './robots'
+import { aiSearchBots, aiTrainingBots, buildRobotsTxt, resolveRobotsMeta } from './robots'
 
 describe('robots', () => {
   afterEach(() => {
@@ -7,19 +7,41 @@ describe('robots', () => {
 
   it('staging blokuje całą stronę i nie podaje sitemapy', () => {
     vi.stubEnv('NEXT_PUBLIC_SITE_ENV', 'staging')
-    expect(buildRobotsTxt()).toEqual({ rules: { userAgent: '*', disallow: '/' } })
+    expect(buildRobotsTxt({ allowSearchBots: true, allowTrainingBots: true })).toEqual({
+      rules: { userAgent: '*', disallow: '/' },
+    })
   })
 
-  it('produkcja pozwala indeksować stronę i media, blokuje trasy techniczne', () => {
-    vi.stubEnv('NEXT_PUBLIC_SITE_ENV', 'production')
-    vi.stubEnv('NEXT_PUBLIC_SITE_URL', 'https://rpjw.pl')
-    const robots = buildRobotsTxt()
+  describe('produkcja', () => {
+    beforeEach(() => {
+      vi.stubEnv('NEXT_PUBLIC_SITE_ENV', 'production')
+      vi.stubEnv('NEXT_PUBLIC_SITE_URL', 'https://rpjw.pl')
+    })
 
-    expect(robots.sitemap).toBe('https://rpjw.pl/sitemap.xml')
-    expect(robots.rules).toEqual({
-      userAgent: '*',
+    const crawlRules = {
       allow: ['/', '/api/media/'],
-      disallow: ['/admin', '/api/', '/next/', '/dev/'],
+      disallow: ['/admin', '/api', '/next/', '/szukaj', '/dziekujemy', '/dev'],
+    }
+
+    it('pozwala indeksować stronę i media, blokuje trasy techniczne', () => {
+      const robots = buildRobotsTxt()
+      expect(robots.sitemap).toBe('https://rpjw.pl/sitemap.xml')
+      expect(robots.host).toBe('rpjw.pl')
+      expect(robots.rules).toEqual([
+        { userAgent: '*', ...crawlRules },
+        { userAgent: aiSearchBots, ...crawlRules },
+        { userAgent: aiTrainingBots, ...crawlRules },
+      ])
+    })
+
+    it('przełączniki blokują wybraną grupę botów AI', () => {
+      const robots = buildRobotsTxt({ allowSearchBots: true, allowTrainingBots: false })
+      expect(robots.rules).toContainEqual({ userAgent: aiTrainingBots, disallow: '/' })
+      expect(robots.rules).toContainEqual({ userAgent: aiSearchBots, ...crawlRules })
+      expect(buildRobotsTxt({ allowSearchBots: false }).rules).toContainEqual({
+        userAgent: aiSearchBots,
+        disallow: '/',
+      })
     })
   })
 

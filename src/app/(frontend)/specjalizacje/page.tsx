@@ -4,7 +4,7 @@ import { PageHeader } from '@/components/layout/PageHeader'
 import { NotSureCta } from '@/components/sections/specializations/NotSureCta'
 import { SpecializationsList } from '@/components/sections/specializations/SpecializationsList'
 import { getSiteContext, getSiteSettings, getSpecializationCards } from '@/lib/payload/queries'
-import { buildMetadata } from '@/lib/seo/buildMetadata'
+import { buildMetadata } from '@/lib/seo/metadata'
 import { specializationsListPath } from '@/lib/seo/paths'
 import { formatCount } from '@/lib/utils/plural'
 
