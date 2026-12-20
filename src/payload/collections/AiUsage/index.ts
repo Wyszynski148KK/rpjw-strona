@@ -1,5 +1,5 @@
 import { aiActionLabels, aiActions } from '@/lib/ai/types'
-import { isAdmin, nobody } from '@/payload/access'
+import { hiddenFromNonDevelopers, isDeveloper, nobody } from '@/payload/access'
 
 import type { CollectionConfig, NumberField } from 'payload'
 
@@ -12,6 +12,7 @@ export const AiUsage: CollectionConfig = {
   labels: { singular: 'Użycie AI', plural: 'Użycie AI' },
   admin: {
     group: 'System',
+    hidden: hiddenFromNonDevelopers,
     useAsTitle: 'model',
     defaultColumns: ['createdAt', 'action', 'user', 'inputTokens', 'outputTokens', 'model'],
     description: 'Każde użycie asystenta AI w panelu. Lista uzupełnia się sama.',
@@ -22,7 +23,7 @@ export const AiUsage: CollectionConfig = {
   defaultSort: '-createdAt',
   disableDuplicate: true,
   access: {
-    read: isAdmin,
+    read: isDeveloper,
     create: nobody,
     update: nobody,
     delete: nobody,

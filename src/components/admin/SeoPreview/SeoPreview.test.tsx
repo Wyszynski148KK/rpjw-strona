@@ -1,6 +1,6 @@
-import { render, screen } from '@testing-library/react'
+import { fireEvent, render, screen } from '@testing-library/react'
 
-import { buildPreviewUrl, SeoPreview } from './SeoPreview'
+import { buildPreviewUrl, cutDescription, SeoPreview } from './SeoPreview'
 
 const state = {
   collectionSlug: 'specializations',
@@ -42,5 +42,14 @@ describe('SeoPreview', () => {
     render(<SeoPreview />)
     expect(screen.getByText('Tytuł uzupełni się automatycznie przy zapisie')).toBeInTheDocument()
     expect(screen.getByText('Opis uzupełni się automatycznie przy zapisie.')).toBeInTheDocument()
+  })
+
+  it('w widoku Mobile skraca opis', () => {
+    state.fields = { 'meta.description': { value: 'a'.repeat(140) } }
+    render(<SeoPreview />)
+    expect(screen.getByText('a'.repeat(140))).toBeInTheDocument()
+    fireEvent.click(screen.getByRole('button', { name: 'Mobile' }))
+    expect(screen.getByText(`${'a'.repeat(118)}…`)).toBeInTheDocument()
+    expect(cutDescription('krótki', 118)).toBe('krótki')
   })
 })

@@ -1,6 +1,6 @@
 'use client'
 
-import { useId, useState } from 'react'
+import { useEffect, useId, useRef, useState } from 'react'
 
 import { useAiAvailability } from '@/components/admin/ai/AiAvailabilityContext'
 import { AiVerificationNotice } from '@/components/admin/ai/AiFeedback'
@@ -29,6 +29,13 @@ function AssistantPanel() {
   const id = useId()
   const [active, setActive] = useState<TabId>('draft')
   const [topic, setTopic] = useState('')
+  const sectionRef = useRef<HTMLElement>(null)
+
+  useEffect(() => {
+    if (new URLSearchParams(window.location.search).get('ai') !== '1') return
+    sectionRef.current?.scrollIntoView({ block: 'center' })
+    sectionRef.current?.querySelector('input')?.focus({ preventScroll: true })
+  }, [])
 
   const moveFocus = (event: KeyboardEvent<HTMLButtonElement>) => {
     const step = arrowSteps[event.key]
@@ -48,7 +55,7 @@ function AssistantPanel() {
   }
 
   return (
-    <section className={styles.assistant} aria-labelledby={`${id}-title`}>
+    <section ref={sectionRef} className={styles.assistant} aria-labelledby={`${id}-title`}>
       <h2 id={`${id}-title`} className={styles.title}>
         <span aria-hidden="true">✦</span> Asystent AI
       </h2>

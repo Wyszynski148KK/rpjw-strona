@@ -15,6 +15,7 @@ const eslintConfig = [
       'playwright-report-consent/',
       'playwright-report-reviews/',
       'playwright-report-ai/',
+      'playwright-report-panel/',
       'playwright-report-seo/',
       'playwright-report-coming-soon/',
       'test-results/',

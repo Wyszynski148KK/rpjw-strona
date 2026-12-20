@@ -19,6 +19,7 @@ import { revalidateEndpoint } from './payload/endpoints/revalidate'
 import { seedEndpoint } from './payload/endpoints/seed'
 import { calcomWebhookEndpoint } from './payload/endpoints/webhooks/calcom'
 import { globals } from './payload/globals'
+import { panelTranslations } from './payload/i18n/pl'
 import { tasks } from './payload/jobs'
 import { migrations } from './payload/migrations'
 import { plugins } from './payload/plugins'
@@ -36,11 +37,28 @@ export default buildConfig({
       baseDir: path.resolve(dirname),
     },
     meta: {
-      titleSuffix: ' – panel rpjw.pl',
+      titleSuffix: ' | Panel – Kancelaria Jerzy Wyszyński',
+      icons: [
+        { rel: 'icon', type: 'image/svg+xml', url: '/icon.svg' },
+        { rel: 'apple-touch-icon', sizes: '180x180', url: '/apple-icon.png' },
+      ],
     },
+    theme: 'dark',
     dateFormat: 'dd.MM.yyyy, HH:mm',
     components: {
+      Nav: '/components/admin/navigation/AdminNav#AdminNav',
+      actions: ['/components/admin/navigation/HeaderBackButton#HeaderBackButton'],
+      graphics: {
+        Icon: '/components/admin/branding/AdminIconMark#AdminIconMark',
+        Logo: '/components/admin/branding/AdminLogo#AdminLogo',
+      },
       providers: ['/components/admin/ai/AiAvailability#AiAvailabilityProvider'],
+      views: {
+        account: { Component: '/components/admin/account/AccountView#AccountView' },
+        dashboard: { Component: '/components/admin/dashboard/Dashboard#Dashboard' },
+        login: { Component: '/components/admin/auth/LoginView#LoginView' },
+        forgot: { Component: '/components/admin/auth/ForgotPasswordView#ForgotPasswordView' },
+      },
     },
   },
   collections,
@@ -59,6 +77,7 @@ export default buildConfig({
   i18n: {
     supportedLanguages: { pl },
     fallbackLanguage: 'pl',
+    translations: panelTranslations,
   },
   upload: {
     limits: {

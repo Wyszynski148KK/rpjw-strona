@@ -26,20 +26,46 @@
   outline-offset: 1px;
 }
 
+.meter {
+  height: 6px;
+  margin-top: 8px;
+  overflow: hidden;
+  border-radius: 3px;
+  background: rgb(255 255 255 / 10%);
+}
+
+.meter span {
+  display: block;
+  height: 100%;
+  border-radius: 3px;
+  background: #c9a13b;
+}
+
+.meter.good span {
+  background: #2e7d46;
+}
+
+.meter.tooLong span {
+  background: #b3261e;
+}
+
 .counter {
   margin: 6px 0 0;
-  font-size: 0.8125rem;
+  font-size: 13px;
 }
 
 .empty {
-  color: var(--theme-elevation-500);
+  color: var(--adm-muted);
 }
 
-.tooShort,
-.tooLong {
-  color: var(--theme-warning-750);
+.tooShort {
+  color: var(--adm-warning);
 }
 
 .good {
-  color: var(--theme-success-750);
+  color: var(--adm-success);
+}
+
+.tooLong {
+  color: var(--adm-error);
 }

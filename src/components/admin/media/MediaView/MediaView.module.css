@@ -1,0 +1,30 @@
+.columns {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 20px;
+}
+
+.files {
+  flex: 2 1 420px;
+  min-width: 0;
+}
+
+.details {
+  position: sticky;
+  top: 20px;
+  flex: 1 1 300px;
+  min-width: 0;
+}
+
+@media (width <= 820px) {
+  .files,
+  .details {
+    flex-basis: 100%;
+  }
+
+  .details {
+    position: static;
+    order: -1;
+  }
+}

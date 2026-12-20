@@ -18,6 +18,8 @@ export const calcomApiVersion = '2024-08-13'
 
 export const calcomUnconfirmedBookingsUrl = `${calcomAppUrl}/bookings/unconfirmed`
 
+export const calcomUpcomingBookingsUrl = `${calcomAppUrl}/bookings/upcoming`
+
 export const calcomEmbedTheme = {
   brandColor: '#CBA36D',
   brandText: '#131313',

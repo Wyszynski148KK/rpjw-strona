@@ -269,3 +269,35 @@ test.describe('SEO – sitemapa i llms.txt', () => {
     }
   })
 })
+
+test.describe('ikony strony', () => {
+  const icons = [
+    { path: '/favicon.ico', type: /image\/(x-icon|vnd\.microsoft\.icon)/ },
+    { path: '/icon.svg', type: /image\/svg\+xml/ },
+    { path: '/apple-icon.png', type: /image\/png/ },
+    { path: '/brand/ikona-kancelaria-192.png', type: /image\/png/ },
+    { path: '/brand/ikona-kancelaria-512.png', type: /image\/png/ },
+  ]
+
+  for (const { path, type } of icons) {
+    test(`${path} jest dostępna`, async ({ request }) => {
+      const response = await request.get(path)
+      expect(response.status()).toBe(200)
+      expect(response.headers()['content-type']).toMatch(type)
+    })
+  }
+
+  test('strona główna wskazuje ikony i manifest', async ({ page, request }) => {
+    await page.goto('/')
+    await expect(page.locator('link[rel="icon"][href^="/favicon.ico"]')).toHaveCount(1)
+    await expect(page.locator('link[rel="icon"][type="image/svg+xml"]')).toHaveCount(1)
+    await expect(page.locator('link[rel="apple-touch-icon"]')).toHaveAttribute('sizes', '180x180')
+    await expect(page.locator('link[rel="manifest"]')).toHaveAttribute(
+      'href',
+      '/manifest.webmanifest',
+    )
+    const manifest = await (await request.get('/manifest.webmanifest')).json()
+    expect(manifest).toMatchObject({ lang: 'pl', theme_color: expect.stringMatching(/^#/) })
+    expect(manifest.icons.length).toBeGreaterThanOrEqual(2)
+  })
+})

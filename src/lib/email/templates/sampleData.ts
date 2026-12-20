@@ -1,3 +1,4 @@
+import type { AccountAccessData } from './accountAccess'
 import type { InquiryAutoReplyData } from './inquiryAutoReply'
 import type { InquiryNotificationData } from './inquiryNotification'
 import type { OfficeContact } from '@/types/layout'
@@ -41,6 +42,13 @@ export const notificationSample: InquiryNotificationData = {
     'Wyrażam zgodę na przetwarzanie moich danych osobowych w celu udzielenia odpowiedzi na wiadomość, zgodnie z polityką prywatności.',
   consentAt: '2026-12-14T10:15:30.000Z',
   adminUrl: 'https://rpjw.pl/admin/collections/inquiries/42',
+}
+
+export const accountAccessSample: AccountAccessData = {
+  name: 'Anna Nowak',
+  resetUrl: 'https://rpjw.pl/admin/reset/przykladowy-token',
+  siteHost: 'rpjw.pl',
+  validHours: 1,
 }
 
 export const autoReplySample: InquiryAutoReplyData = {

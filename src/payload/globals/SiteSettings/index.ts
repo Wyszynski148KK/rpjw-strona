@@ -4,7 +4,7 @@ import { validateContainerId, validateMeasurementId } from '@/payload/fields/ana
 import { mapEmbedUrlField } from '@/payload/fields/mapEmbedUrl'
 import { revalidateGlobal } from '@/payload/hooks/revalidatePage'
 
-import { aiVisibilityTab } from './aiVisibilityTab'
+import { aiTab } from './aiTab'
 import { reviewsTab } from './reviewsTab'
 
 import type { GlobalConfig } from 'payload'
@@ -34,7 +34,7 @@ export const SiteSettings: GlobalConfig = {
       type: 'tabs',
       tabs: [
         {
-          label: 'Dane kancelarii',
+          label: 'Dane kontaktowe (NAP)',
           fields: [
             { name: 'officeName', label: 'Nazwa kancelarii', type: 'text', required: true },
             {
@@ -177,7 +177,7 @@ export const SiteSettings: GlobalConfig = {
           ],
         },
         {
-          label: 'Logo i media społecznościowe',
+          label: 'Logo i social media',
           fields: [
             { name: 'logo', label: 'Logo', type: 'upload', relationTo: 'media' },
             { name: 'facebookUrl', label: 'Facebook', type: 'text', validate: optionalUrl },
@@ -253,9 +253,9 @@ export const SiteSettings: GlobalConfig = {
             },
           ],
         },
-        aiVisibilityTab,
+        aiTab,
         {
-          label: 'Analityka i AI',
+          label: 'Analityka',
           fields: [
             {
               type: 'row',
@@ -287,13 +287,10 @@ export const SiteSettings: GlobalConfig = {
               ],
             },
             {
-              name: 'aiEnabled',
-              label: 'Asystent AI włączony',
-              type: 'checkbox',
-              defaultValue: false,
+              name: 'analyticsNotice',
+              type: 'ui',
               admin: {
-                description:
-                  'Wyłączenie ukrywa przyciski asystenta AI w całym panelu. Po zapisaniu odśwież stronę panelu (F5).',
+                components: { Field: '/components/admin/AnalyticsNotice#AnalyticsNotice' },
               },
             },
           ],

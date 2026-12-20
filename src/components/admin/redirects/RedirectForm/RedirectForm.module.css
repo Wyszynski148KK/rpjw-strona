@@ -1,0 +1,27 @@
+.form {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 10px;
+  margin-bottom: 16px;
+}
+
+.field {
+  flex: 1 1 220px;
+}
+
+.submit {
+  min-height: 44px;
+  margin-top: 27px;
+}
+
+.error {
+  flex-basis: 100%;
+}
+
+@media (width <= 820px) {
+  .submit {
+    flex: 1 1 100%;
+    margin-top: 0;
+  }
+}

@@ -1,0 +1,12 @@
+.status {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+@media (width > 820px) {
+  .table {
+    min-width: 860px;
+  }
+}

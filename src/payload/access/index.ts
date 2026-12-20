@@ -1,6 +1,7 @@
 export { anyone, nobody } from './anyone'
 export { isAdmin, isAdminField, isAdminOrSelf } from './isAdmin'
 export { isAdminOrEditor } from './isAdminOrEditor'
+export { hiddenFromNonDevelopers, isDeveloper } from './isDeveloper'
 export { publishedOrAuthenticated } from './publishedOrAuthenticated'
 export { fullAccessRoles, hasFullAccess, hasRole, userRoles } from './roles'
 export type { UserRole } from './roles'

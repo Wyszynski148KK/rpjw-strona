@@ -1,6 +1,6 @@
 import { fireEvent, render, screen, waitFor } from '@testing-library/react'
 
-import { describeLength, getLengthStatus } from './getLengthStatus'
+import { describeLength, getLengthStatus, getMeterWidth } from './getLengthStatus'
 import { SeoMetaField } from './SeoMetaField'
 
 import type { SeoMetaFieldProps } from './SeoMetaField'
@@ -38,22 +38,26 @@ const props = {
   path: 'meta.title',
   field: { name: 'title', label: 'Meta title', type: 'text', admin: { description: 'Opis pola' } },
   kind: 'title',
-  minLength: 50,
   maxLength: 60,
 } as unknown as SeoMetaFieldProps
 
 describe('getLengthStatus', () => {
-  it('ocenia długość względem zaleceń', () => {
-    expect(getLengthStatus(0, 50, 60)).toBe('empty')
-    expect(getLengthStatus(20, 50, 60)).toBe('tooShort')
-    expect(getLengthStatus(55, 50, 60)).toBe('good')
-    expect(getLengthStatus(70, 50, 60)).toBe('tooLong')
+  it('zielony od 60% limitu, czerwony powyżej', () => {
+    expect(getLengthStatus(0, 60)).toBe('empty')
+    expect(getLengthStatus(35, 60)).toBe('tooShort')
+    expect(getLengthStatus(36, 60)).toBe('good')
+    expect(getLengthStatus(60, 60)).toBe('good')
+    expect(getLengthStatus(61, 60)).toBe('tooLong')
   })
 
-  it('opisuje długość z polską odmianą', () => {
-    expect(describeLength(1, 50, 60)).toBe('Za krótko: 1 znak (zalecane 50–60)')
-    expect(describeLength(52, 50, 60)).toBe('Dobra długość: 52 znaki (zalecane 50–60)')
-    expect(describeLength(55, 50, 60)).toBe('Dobra długość: 55 znaków (zalecane 50–60)')
+  it('pasek nie wychodzi poza pole', () => {
+    expect(getMeterWidth(30, 60)).toBe('50%')
+    expect(getMeterWidth(90, 60)).toBe('100%')
+  })
+
+  it('opisuje długość', () => {
+    expect(describeLength(52, 60)).toBe('52 / 60 znaków – dobra długość')
+    expect(describeLength(160, 155)).toBe('160 / 155 znaków – za długi – Google go przytnie')
   })
 })
 
@@ -68,7 +72,7 @@ describe('SeoMetaField', () => {
   it('pokazuje pole z etykietą i licznikiem znaków', () => {
     render(<SeoMetaField {...props} />)
     expect(screen.getByLabelText('Meta title')).toHaveValue('Umowy')
-    expect(screen.getByText('Za krótko: 5 znaków (zalecane 50–60)')).toBeInTheDocument()
+    expect(screen.getByText('5 / 60 znaków – może być dłuższy')).toBeInTheDocument()
     expect(screen.getByText('Opis pola')).toBeInTheDocument()
   })
 
@@ -106,7 +110,7 @@ describe('SeoMetaField', () => {
   })
 
   it('opis renderuje jako wielowierszowe pole', () => {
-    render(<SeoMetaField {...props} kind="description" minLength={100} maxLength={155} />)
+    render(<SeoMetaField {...props} kind="description" maxLength={155} />)
     expect(screen.getByLabelText('Meta title').tagName).toBe('TEXTAREA')
   })
 })

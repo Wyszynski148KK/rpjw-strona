@@ -4,6 +4,8 @@ import { seoPlugin } from '@payloadcms/plugin-seo'
 import { isAdminOrEditor } from '@/payload/access'
 import { revalidateTags } from '@/payload/hooks/revalidatePage'
 
+import { hideApiTab } from './hideApiTab'
+
 import type { Field, Plugin } from 'payload'
 
 export const redirectsTag = 'redirects'
@@ -23,6 +25,11 @@ export const plugins: Plugin[] = [
       admin: {
         group: 'System',
         useAsTitle: 'from',
+        components: {
+          views: {
+            list: { Component: '/components/admin/redirects/RedirectsView#RedirectsView' },
+          },
+        },
         description:
           'Gdy stary adres ma prowadzić pod nowy. Przekierowania po zmianie sluga dodają się automatycznie. Stary adres zaczyna się od „/”, np. /kontakt.html.',
       },
@@ -54,4 +61,5 @@ export const plugins: Plugin[] = [
         ),
     },
   }),
+  hideApiTab,
 ]

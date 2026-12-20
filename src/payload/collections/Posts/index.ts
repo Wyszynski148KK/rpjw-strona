@@ -41,6 +41,10 @@ export const Posts: CollectionConfig = {
       'updatedAt',
     ],
     listSearchableFields: ['title', 'excerpt'],
+    components: {
+      edit: { beforeDocumentControls: ['/components/admin/EditorControls#EditorControls'] },
+      views: { list: { Component: '/components/admin/posts/PostsView#PostsView' } },
+    },
     description:
       'Artykuły na blogu. Wpis możesz opublikować od razu albo zaplanować publikację na konkretny dzień.',
     livePreview: livePreviewFor('posts'),
@@ -160,7 +164,7 @@ export const Posts: CollectionConfig = {
       index: true,
       admin: {
         position: 'sidebar',
-        date: { pickerAppearance: 'dayAndTime', displayFormat: 'd MMMM yyyy, HH:mm' },
+        date: { pickerAppearance: 'dayAndTime', displayFormat: 'dd.MM.yyyy, HH:mm' },
         description:
           'Uzupełnia się przy publikacji. Aby zaplanować publikację, użyj przycisku „Zaplanuj publikację”.',
       },
@@ -172,7 +176,7 @@ export const Posts: CollectionConfig = {
       admin: {
         position: 'sidebar',
         readOnly: true,
-        date: { pickerAppearance: 'dayOnly', displayFormat: 'd MMMM yyyy' },
+        date: { pickerAppearance: 'dayOnly', displayFormat: 'dd.MM.yyyy' },
         description:
           'Ustawia się sama, gdy zmienisz tytuł, zajawkę lub treść opublikowanego wpisu. Czytelnik widzi ją jako „Aktualizacja”.',
       },

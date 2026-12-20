@@ -1,0 +1,28 @@
+.drop {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  margin-bottom: 20px;
+  padding: 28px;
+  border: 2px dashed rgb(203 163 109 / 50%);
+  border-radius: 2px;
+  background: var(--adm-surface);
+  text-align: center;
+}
+
+.over {
+  border-color: var(--adm-gold);
+  background: var(--adm-gold-soft);
+}
+
+.formats {
+  color: var(--adm-muted);
+  font-size: 14px;
+}
+
+.info {
+  max-width: 560px;
+  margin: 10px 0 12px;
+  color: #e6d3b3;
+  font-size: 14px;
+}

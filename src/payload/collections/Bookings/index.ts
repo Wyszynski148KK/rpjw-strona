@@ -16,6 +16,9 @@ export const Bookings: CollectionConfig = {
     useAsTitle: 'clientName',
     defaultColumns: ['startAt', 'clientName', 'meetingType', 'location', 'paymentStatus', 'status'],
     listSearchableFields: ['clientName', 'clientEmail', 'calUid'],
+    components: {
+      views: { list: { Component: '/components/admin/bookings/BookingsView#BookingsView' } },
+    },
     description:
       'Spotkania zarezerwowane w Cal.com. Dane przychodzą automatycznie – w panelu można je przeglądać i zatwierdzać spotkania o statusie „Do zatwierdzenia”.',
   },

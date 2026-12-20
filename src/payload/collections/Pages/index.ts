@@ -38,6 +38,10 @@ export const Pages: CollectionConfig = {
     defaultColumns: ['title', 'slug', 'type', '_status', 'aiVerified', 'updatedAt'],
     description: 'Strona główna, Oferta, O mnie, Kontakt, dokumenty prawne i strony systemowe.',
     livePreview: livePreviewFor('pages'),
+    components: {
+      edit: { beforeDocumentControls: ['/components/admin/EditorControls#EditorControls'] },
+      views: { list: { Component: '/components/admin/pages/PagesView#PagesView' } },
+    },
     preview: (doc) => previewUrlFor('pages', doc?.slug),
   },
   access: {
@@ -170,7 +174,7 @@ export const Pages: CollectionConfig = {
                   name: 'lastUpdated',
                   label: 'Data aktualizacji',
                   type: 'date',
-                  admin: { date: { pickerAppearance: 'dayOnly', displayFormat: 'd MMMM yyyy' } },
+                  admin: { date: { pickerAppearance: 'dayOnly', displayFormat: 'dd.MM.yyyy' } },
                 },
                 {
                   name: 'sections',
@@ -225,7 +229,10 @@ export const Pages: CollectionConfig = {
       name: 'publishedAt',
       label: 'Data publikacji',
       type: 'date',
-      admin: { position: 'sidebar', date: { pickerAppearance: 'dayAndTime' } },
+      admin: {
+        position: 'sidebar',
+        date: { pickerAppearance: 'dayAndTime', displayFormat: 'dd.MM.yyyy, HH:mm' },
+      },
     },
     needsReviewField(),
     ...aiReviewFields(),

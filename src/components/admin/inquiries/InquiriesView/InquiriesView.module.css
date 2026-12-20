@@ -1,0 +1,32 @@
+.columns {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 20px;
+}
+
+.list {
+  flex: 1 1 320px;
+  min-width: 0;
+}
+
+.details {
+  flex: 2 1 380px;
+  min-width: 0;
+}
+
+@media (width <= 820px) {
+  .columns {
+    gap: 14px;
+  }
+
+  .list,
+  .details {
+    flex-basis: 100%;
+  }
+
+  .withDetails .list,
+  .withoutDetails .details {
+    display: none;
+  }
+}

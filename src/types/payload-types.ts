@@ -482,8 +482,6 @@ export interface Media {
   };
 }
 /**
- * Przeciągnij uchwyt na liście, aby zmienić kolejność w menu i na stronie. Kolejność zapisuje się od razu.
- *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "specializations".
  */
@@ -3002,6 +3000,13 @@ export interface SiteSetting {
      */
     ogImage?: (number | null) | Media;
   };
+  /**
+   * Wyłączenie ukrywa przyciski asystenta AI w całym panelu. Po zapisaniu odśwież stronę panelu (F5).
+   */
+  aiEnabled?: boolean | null;
+  /**
+   * Czy wyszukiwarki i asystenci AI (np. ChatGPT, Perplexity, Claude, Gemini) mogą czytać stronę. Zmiana działa od razu po zapisaniu.
+   */
   aiVisibility?: {
     /**
      * Asystenci AI mogą odpowiadać na pytania na podstawie strony i podawać link do źródła. Zalecane: włączone.
@@ -3024,10 +3029,6 @@ export interface SiteSetting {
    * Uruchamiany tylko na stronie produkcyjnej, dopiero po zgodzie na cookies.
    */
   gtmId?: string | null;
-  /**
-   * Wyłączenie ukrywa przyciski asystenta AI w całym panelu. Po zapisaniu odśwież stronę panelu (F5).
-   */
-  aiEnabled?: boolean | null;
   updatedAt?: string | null;
   createdAt?: string | null;
 }
@@ -3355,6 +3356,7 @@ export interface SiteSettingsSelect<T extends boolean = true> {
         description?: T;
         ogImage?: T;
       };
+  aiEnabled?: T;
   aiVisibility?:
     | T
     | {
@@ -3364,7 +3366,6 @@ export interface SiteSettingsSelect<T extends boolean = true> {
       };
   ga4Id?: T;
   gtmId?: T;
-  aiEnabled?: T;
   updatedAt?: T;
   createdAt?: T;
   globalType?: T;

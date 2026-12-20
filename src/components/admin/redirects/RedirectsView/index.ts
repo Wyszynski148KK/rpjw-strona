@@ -1,0 +1,1 @@
+export { RedirectsView } from './RedirectsView'
