@@ -1,0 +1,22 @@
+.button {
+  min-height: 30px;
+  margin-top: 6px;
+  padding: 0 10px;
+  border: 1px solid var(--theme-elevation-200);
+  border-radius: 2px;
+  background: transparent;
+  color: var(--theme-text);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.button:hover {
+  background: var(--theme-elevation-100);
+}
+
+.button:focus-visible {
+  outline: 2px solid #cba36d;
+  outline-offset: 1px;
+}

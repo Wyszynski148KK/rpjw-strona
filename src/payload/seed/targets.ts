@@ -4,6 +4,9 @@ import { seedOldPosts } from './oldBlog/seedOldPosts'
 import { seedReviews } from './reviews'
 import { seed } from './seed'
 import { seedSeoTitles } from './seoTitles'
+import { seedAiStyle } from './styleSamples/seedAiStyle'
+
+import type { Payload } from 'payload'
 
 export const seedTargets = {
   all: seed,
@@ -12,6 +15,7 @@ export const seedTargets = {
   'dokumenty-prawne': seedLegalPages,
   reviews: seedReviews,
   seo: seedSeoTitles,
+  'ai-style': (payload: Payload) => seedAiStyle(payload),
 } as const
 
 export type SeedTarget = keyof typeof seedTargets

@@ -1,6 +1,8 @@
-import type { CheckboxField } from 'payload'
+import { aiSidebarField } from './aiSidebar'
 
-export function aiReviewFields(): CheckboxField[] {
+import type { Field } from 'payload'
+
+export function aiReviewFields(): Field[] {
   return [
     {
       name: 'aiGenerated',
@@ -8,6 +10,7 @@ export function aiReviewFields(): CheckboxField[] {
       defaultValue: false,
       admin: { hidden: true },
     },
+    aiSidebarField('aiStatus', 'AiVerifiedBadge'),
     {
       name: 'aiVerified',
       label: 'Treść sprawdzona',
@@ -17,6 +20,7 @@ export function aiReviewFields(): CheckboxField[] {
         position: 'sidebar',
         description:
           'Zaznacz po przeczytaniu tekstu przygotowanego z pomocą asystenta AI. Bez tego zaznaczenia tekstu z AI nie da się opublikować.',
+        components: { Cell: '/components/admin/ai/AiVerifiedBadge#AiVerifiedCell' },
       },
     },
   ]

@@ -169,6 +169,11 @@ jobs:
           E2E_REVIEWS_DATABASE_URL: postgres://postgres:postgres@localhost:5432/rpjw_ci_e2e_reviews
         run: pnpm test:e2e:reviews
 
+      - name: E2E asystenta AI w panelu (osobna baza, odpowiedzi testowe bez dostawcy AI)
+        env:
+          E2E_AI_DATABASE_URL: postgres://postgres:postgres@localhost:5432/rpjw_ci_e2e_ai
+        run: pnpm test:e2e:ai
+
       - name: E2E SEO (osobna baza, publikacja wpisów, przełączniki AI, przekierowania)
         env:
           E2E_SEO_DATABASE_URL: postgres://postgres:postgres@localhost:5432/rpjw_ci_e2e_seo
@@ -216,6 +221,7 @@ jobs:
             playwright-report-forms/
             playwright-report-consent/
             playwright-report-reviews/
+            playwright-report-ai/
             playwright-report-seo/
             playwright-report-coming-soon/
             test-results/

@@ -15,6 +15,8 @@ import {
 
 import { linkableCollections } from '@/payload/fields/link'
 
+import { AiTextActionsFeature } from './aiTextActionsFeature'
+
 const linkFeature = LinkFeature({
   enabledCollections: [...linkableCollections],
 })
@@ -27,6 +29,7 @@ export const simpleRichTextEditor = lexicalEditor({
     UnorderedListFeature(),
     OrderedListFeature(),
     linkFeature,
+    AiTextActionsFeature(),
     FixedToolbarFeature(),
     InlineToolbarFeature(),
   ],
@@ -55,6 +58,7 @@ export const articleRichTextEditor = lexicalEditor({
         },
       },
     }),
+    AiTextActionsFeature(),
     FixedToolbarFeature(),
     InlineToolbarFeature(),
   ],

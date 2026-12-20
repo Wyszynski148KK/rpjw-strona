@@ -1,0 +1,19 @@
+.usage {
+  margin-bottom: var(--base);
+  padding: 14px 16px;
+  border: 1px solid rgb(203 163 109 / 35%);
+  border-left: 3px solid #cba36d;
+  background: rgb(203 163 109 / 8%);
+  color: var(--theme-text);
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+.total,
+.hint {
+  margin: 0;
+}
+
+.hint {
+  font-size: 13px;
+}

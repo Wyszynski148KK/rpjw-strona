@@ -1,3 +1,4 @@
+import { AiUsage } from './AiUsage'
 import { Bookings } from './Bookings'
 import { Categories } from './Categories'
 import { Inquiries } from './Inquiries'
@@ -18,6 +19,18 @@ export const collections = [
   Inquiries,
   Bookings,
   Users,
+  AiUsage,
 ]
 
-export { Bookings, Categories, Inquiries, Media, Pages, Posts, Reviews, Specializations, Users }
+export {
+  AiUsage,
+  Bookings,
+  Categories,
+  Inquiries,
+  Media,
+  Pages,
+  Posts,
+  Reviews,
+  Specializations,
+  Users,
+}

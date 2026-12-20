@@ -1,7 +1,8 @@
+import { AiStyle } from './AiStyle'
 import { Footer } from './Footer'
 import { Navigation } from './Navigation'
 import { SiteSettings } from './SiteSettings'
 
-export const globals = [SiteSettings, Navigation, Footer]
+export const globals = [SiteSettings, Navigation, Footer, AiStyle]
 
-export { Footer, Navigation, SiteSettings }
+export { AiStyle, Footer, Navigation, SiteSettings }

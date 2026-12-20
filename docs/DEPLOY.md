@@ -168,6 +168,16 @@ Hasła używane w `DATABASE_URL` generuj przez `openssl rand -hex 32` (bez znak�
 
 **IndexNow (etap 12).** Tylko w `.env.prod`: `INDEXNOW_KEY` – losowy klucz (`openssl rand -hex 16`), dzięki któremu po publikacji, zmianie adresu lub usunięciu strony Bing, Yandex i Seznam dostają powiadomienie. Aplikacja sama podaje klucz pod adresem `https://rpjw.pl/<klucz>.txt` – nie trzeba tworzyć pliku. Puste = powiadomienia wyłączone. Na stagingu zostaw puste. Po dopisaniu: `docker compose up -d app-prod`.
 
+**Asystent AI w panelu (etap 13).** W `.env.prod` i `.env.staging`:
+
+- `AI_ENABLED` – `true` pozwala używać asystenta; dodatkowo w panelu musi być włączony **Ustawienia globalne → Analityka i AI → Asystent AI włączony**.
+- `ANTHROPIC_API_KEY`, `ANTHROPIC_MODEL` – klucz z konsoli Anthropic (osobny dla stagingu i produkcji) i identyfikator modelu. Bez nich asystent jest wyłączony.
+- `AI_MOCK` – na serwerze zawsze `false`; `true` zwraca stałe odpowiedzi testowe bez wywołania API.
+- `AI_MONTHLY_TOKEN_LIMIT` – miesięczny limit tokenów dla całego panelu (domyślnie 2 000 000). Liczą się tokeny wejściowe, wyjściowe i zapis do pamięci podręcznej, a odczyt z pamięci podręcznej w 1/10. Bieżące użycie: panel → System → Użycie AI.
+- `AI_STYLE_SAMPLES_LIMIT` – łączna długość próbek stylu w jednym zapytaniu (domyślnie 30 000 znaków).
+
+Zmienne są czytane w czasie działania: po zmianie wystarczy `docker compose up -d app-staging` (lub `app-prod`).
+
 **Końce linii LF.** Pliki `.env`, `.env.prod` i `.env.staging` muszą mieć uniksowe końce linii (LF). Edytuj je na serwerze (`nano /opt/rpjw/.env`) albo w edytorze ustawionym na LF (VS Code: kliknij „CRLF” na pasku stanu i wybierz „LF”). Wbudowany edytor WinSCP może zapisać plik z końcami Windows (CRLF) – plik taki dokleja do każdej wartości niewidoczny znak `\r` – Docker zgłasza wtedy np. `invalid reference format`. Po każdej edycji z Windows na wszelki wypadek uruchom na serwerze:
 
 ```bash
@@ -302,6 +312,16 @@ docker compose exec app-staging node -e 'fetch("http://127.0.0.1:3000/api/seed?t
 ssh rpjw
 cd /opt/rpjw
 docker compose exec app-staging node -e 'fetch("http://127.0.0.1:3000/api/seed?target=seo",{method:"POST",headers:{"x-seed-secret":process.env.SEED_SECRET}}).then(async(r)=>{console.log(r.status,await r.text());process.exit(r.ok?0:1)})'
+```
+
+### Próbki stylu autora (AI)
+
+`target=ai-style` wczytuje próbki wpisów klienta z `src/payload/seed/data/styleSamples.json` do **System → Styl autora**. Plik powstaje lokalnie poleceniem `pnpm style-samples:generate` z dokumentów w `_design/probki-stylu/wpisy` (.docx, .txt, .md, .pdf); polecenie wypisuje też możliwe dane osobowe do sprawdzenia przed commitem. Ponowne uruchomienie seeda nie tworzy duplikatów, nie rusza próbek dodanych w panelu, opisu stylu ani przełącznika „Używaj jako wzór”; próbki usunięte z pliku JSON znikają. Lokalnie: `pnpm seed:ai-style`.
+
+```bash
+ssh rpjw
+cd /opt/rpjw
+docker compose exec app-staging node -e 'fetch("http://127.0.0.1:3000/api/seed?target=ai-style",{method:"POST",headers:{"x-seed-secret":process.env.SEED_SECRET}}).then(async(r)=>{console.log(r.status,await r.text());process.exit(r.ok?0:1)})'
 ```
 
 ### Import starych wpisów z jerzywyszynski.pl

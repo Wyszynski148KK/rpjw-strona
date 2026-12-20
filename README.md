@@ -82,44 +82,47 @@ Zatrzymanie bazy: `docker compose -f docker-compose.dev.yml down` (dodaj `-v`, �
 
 Pełna lista w `.env.example`. Sekrety tylko w zmiennych środowiskowych, nigdy w kodzie ani po stronie klienta (poza `NEXT_PUBLIC_*`).
 
-| Zmienna                                                                         | Opis                                                    |
-| ------------------------------------------------------------------------------- | ------------------------------------------------------- |
-| `DATABASE_URL`                                                                  | adres bazy PostgreSQL                                   |
-| `PAYLOAD_SECRET`                                                                | sekret Payload (losowy, min. 32 znaki)                  |
-| `NEXT_PUBLIC_SITE_URL`                                                          | adres strony, np. `http://localhost:3000`               |
-| `NEXT_PUBLIC_SITE_ENV`                                                          | `development`, `staging` lub `production`               |
-| `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASS`                              | serwer poczty wychodzącej                               |
-| `MAIL_FROM`, `MAIL_TO`                                                          | nadawca wiadomości i adres, na który trafiają zapytania |
-| `NEXT_PUBLIC_TURNSTILE_SITE_KEY`, `TURNSTILE_SECRET_KEY`                        | ochrona formularzy przed spamem (Cloudflare Turnstile)  |
-| `NEXT_PUBLIC_CALCOM_USERNAME`                                                   | nazwa użytkownika Cal.com                               |
-| `NEXT_PUBLIC_CALCOM_EVENT_ONLINE`, `NEXT_PUBLIC_CALCOM_EVENT_OFFICE`            | typy wydarzeń: konsultacja online i w kancelarii        |
-| `CALCOM_WEBHOOK_SECRET`                                                         | weryfikacja webhooka rezerwacji                         |
-| `CALCOM_API_KEY`                                                                | API Cal.com (zatwierdzanie spotkań)                     |
-| `AI_ENABLED`, `AI_PROVIDER`, `AI_API_KEY`, `AI_MODEL`, `AI_MONTHLY_TOKEN_LIMIT` | asystent AI w panelu                                    |
-| `INDEXNOW_KEY`                                                                  | powiadamianie wyszukiwarek o zmianach                   |
+| Zmienna                                                                                                             | Opis                                                    |
+| ------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------- |
+| `DATABASE_URL`                                                                                                      | adres bazy PostgreSQL                                   |
+| `PAYLOAD_SECRET`                                                                                                    | sekret Payload (losowy, min. 32 znaki)                  |
+| `NEXT_PUBLIC_SITE_URL`                                                                                              | adres strony, np. `http://localhost:3000`               |
+| `NEXT_PUBLIC_SITE_ENV`                                                                                              | `development`, `staging` lub `production`               |
+| `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASS`                                                                  | serwer poczty wychodzącej                               |
+| `MAIL_FROM`, `MAIL_TO`                                                                                              | nadawca wiadomości i adres, na który trafiają zapytania |
+| `NEXT_PUBLIC_TURNSTILE_SITE_KEY`, `TURNSTILE_SECRET_KEY`                                                            | ochrona formularzy przed spamem (Cloudflare Turnstile)  |
+| `NEXT_PUBLIC_CALCOM_USERNAME`                                                                                       | nazwa użytkownika Cal.com                               |
+| `NEXT_PUBLIC_CALCOM_EVENT_ONLINE`, `NEXT_PUBLIC_CALCOM_EVENT_OFFICE`                                                | typy wydarzeń: konsultacja online i w kancelarii        |
+| `CALCOM_WEBHOOK_SECRET`                                                                                             | weryfikacja webhooka rezerwacji                         |
+| `CALCOM_API_KEY`                                                                                                    | API Cal.com (zatwierdzanie spotkań)                     |
+| `AI_ENABLED`, `AI_MOCK`, `ANTHROPIC_API_KEY`, `ANTHROPIC_MODEL`, `AI_MONTHLY_TOKEN_LIMIT`, `AI_STYLE_SAMPLES_LIMIT` | asystent AI w panelu                                    |
+| `INDEXNOW_KEY`                                                                                                      | powiadamianie wyszukiwarek o zmianach                   |
 
 ## Komendy
 
-| Komenda                         | Opis                                                                                      |
-| ------------------------------- | ----------------------------------------------------------------------------------------- |
-| `pnpm dev`                      | serwer deweloperski                                                                       |
-| `pnpm build`                    | build produkcyjny                                                                         |
-| `pnpm start`                    | uruchomienie buildu (`.next/standalone/server.js`, jak w Dockerze)                        |
-| `pnpm lint`                     | ESLint (next, TypeScript, jsx-a11y, import/order) i Stylelint                             |
-| `pnpm typecheck`                | sprawdzenie typów TypeScript                                                              |
-| `pnpm test` / `pnpm test:watch` | testy jednostkowe (Vitest)                                                                |
-| `pnpm test:e2e`                 | testy end-to-end (Playwright + axe-core)                                                  |
-| `pnpm test:e2e:external`        | e2e z prawdziwym Cal.com (tag `@external`, tylko Chromium, poza CI)                       |
-| `pnpm test:e2e:consent`         | e2e zgód i GTM (`E2E_CONSENT_DATABASE_URL`, build z `NEXT_PUBLIC_SITE_ENV=production`)    |
-| `pnpm test:e2e:seo`             | e2e SEO: sitemapa, robots, llms.txt, 301 (`E2E_SEO_DATABASE_URL`, build, wolny port 3000) |
-| `pnpm seo:audit`                | audyt SEO działającej strony: `pnpm seo:audit https://rpjw.pl` (domyślnie localhost:3000) |
-| `pnpm test:e2e:reviews`         | e2e opinii Google: karuzela i panel (`E2E_REVIEWS_DATABASE_URL`, build, wolny port 3000)  |
-| `pnpm test:e2e:seed`            | e2e pierwszego seeda na pustej bazie (`E2E_SEED_DATABASE_URL`)                            |
-| `pnpm format`                   | formatowanie Prettierem                                                                   |
-| `pnpm seed`                     | dane startowe                                                                             |
-| `pnpm generate:types`           | generowanie typów Payload do `src/types/payload-types.ts`                                 |
-| `pnpm generate:importmap`       | odświeżenie mapy komponentów panelu                                                       |
-| `pnpm payload migrate:create`   | nowa migracja bazy (`src/payload/migrations/`)                                            |
+| Komenda                         | Opis                                                                                                |
+| ------------------------------- | --------------------------------------------------------------------------------------------------- |
+| `pnpm dev`                      | serwer deweloperski                                                                                 |
+| `pnpm build`                    | build produkcyjny                                                                                   |
+| `pnpm start`                    | uruchomienie buildu (`.next/standalone/server.js`, jak w Dockerze)                                  |
+| `pnpm lint`                     | ESLint (next, TypeScript, jsx-a11y, import/order) i Stylelint                                       |
+| `pnpm typecheck`                | sprawdzenie typów TypeScript                                                                        |
+| `pnpm test` / `pnpm test:watch` | testy jednostkowe (Vitest)                                                                          |
+| `pnpm test:e2e`                 | testy end-to-end (Playwright + axe-core)                                                            |
+| `pnpm test:e2e:external`        | e2e z prawdziwym Cal.com (tag `@external`, tylko Chromium, poza CI)                                 |
+| `pnpm test:e2e:consent`         | e2e zgód i GTM (`E2E_CONSENT_DATABASE_URL`, build z `NEXT_PUBLIC_SITE_ENV=production`)              |
+| `pnpm test:e2e:seo`             | e2e SEO: sitemapa, robots, llms.txt, 301 (`E2E_SEO_DATABASE_URL`, build, wolny port 3000)           |
+| `pnpm seo:audit`                | audyt SEO działającej strony: `pnpm seo:audit https://rpjw.pl` (domyślnie localhost:3000)           |
+| `pnpm test:e2e:reviews`         | e2e opinii Google: karuzela i panel (`E2E_REVIEWS_DATABASE_URL`, build, wolny port 3000)            |
+| `pnpm test:e2e:ai`              | e2e asystenta AI w panelu z odpowiedziami testowymi (`E2E_AI_DATABASE_URL`, build, wolny port 3000) |
+| `pnpm test:e2e:seed`            | e2e pierwszego seeda na pustej bazie (`E2E_SEED_DATABASE_URL`)                                      |
+| `pnpm format`                   | formatowanie Prettierem                                                                             |
+| `pnpm seed`                     | dane startowe                                                                                       |
+| `pnpm style-samples:generate`   | próbki stylu z `_design/probki-stylu/wpisy` → `src/payload/seed/data/styleSamples.json`             |
+| `pnpm seed:ai-style`            | próbki stylu z JSON do „Styl autora”                                                                |
+| `pnpm generate:types`           | generowanie typów Payload do `src/types/payload-types.ts`                                           |
+| `pnpm generate:importmap`       | odświeżenie mapy komponentów panelu                                                                 |
+| `pnpm payload migrate:create`   | nowa migracja bazy (`src/payload/migrations/`)                                                      |
 
 ## Struktura katalogów
 

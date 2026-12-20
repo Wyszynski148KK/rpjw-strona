@@ -1,3 +1,4 @@
+import { aiTextarea } from '@/payload/fields/aiTextarea'
 import { linkField } from '@/payload/fields/link'
 
 import { eyebrowField } from '../shared/eyebrowField'
@@ -26,11 +27,11 @@ export const HeroBlock: Block = {
       type: 'textarea',
       admin: { description: 'Dalsza część nagłówka wyświetlana złotą kursywą, zaraz po nagłówku.' },
     },
-    {
+    aiTextarea({
       name: 'lead',
       label: 'Tekst wprowadzający',
       type: 'textarea',
-    },
+    }),
     linkField({
       name: 'primaryButton',
       label: 'Przycisk główny',
