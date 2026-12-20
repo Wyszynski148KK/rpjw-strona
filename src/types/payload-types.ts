@@ -76,6 +76,7 @@ export interface Config {
     inquiries: Inquiry;
     bookings: Booking;
     users: User;
+    'ai-usage': AiUsage;
     redirects: Redirect;
     'payload-kv': PayloadKv;
     'payload-jobs': PayloadJob;
@@ -94,6 +95,7 @@ export interface Config {
     inquiries: InquiriesSelect<false> | InquiriesSelect<true>;
     bookings: BookingsSelect<false> | BookingsSelect<true>;
     users: UsersSelect<false> | UsersSelect<true>;
+    'ai-usage': AiUsageSelect<false> | AiUsageSelect<true>;
     redirects: RedirectsSelect<false> | RedirectsSelect<true>;
     'payload-kv': PayloadKvSelect<false> | PayloadKvSelect<true>;
     'payload-jobs': PayloadJobsSelect<false> | PayloadJobsSelect<true>;
@@ -109,12 +111,14 @@ export interface Config {
     'site-settings': SiteSetting;
     navigation: Navigation;
     footer: Footer;
+    'ai-style': AiStyle;
     'payload-jobs-stats': PayloadJobsStat;
   };
   globalsSelect: {
     'site-settings': SiteSettingsSelect<false> | SiteSettingsSelect<true>;
     navigation: NavigationSelect<false> | NavigationSelect<true>;
     footer: FooterSelect<false> | FooterSelect<true>;
+    'ai-style': AiStyleSelect<false> | AiStyleSelect<true>;
     'payload-jobs-stats': PayloadJobsStatsSelect<false> | PayloadJobsStatsSelect<true>;
   };
   locale: null;
@@ -1735,6 +1739,29 @@ export interface Booking {
   createdAt: string;
 }
 /**
+ * Każde użycie asystenta AI w panelu. Lista uzupełnia się sama.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "ai-usage".
+ */
+export interface AiUsage {
+  id: number;
+  action: 'blog-draft' | 'titles' | 'seo-meta' | 'improve' | 'page-text' | 'specialization' | 'style-analysis';
+  user?: (number | null) | User;
+  model: string;
+  inputTokens: number;
+  outputTokens: number;
+  cacheReadTokens: number;
+  cacheWriteTokens: number;
+  /**
+   * Tokeny odczytane z pamięci podręcznej liczą się w 1/10.
+   */
+  limitTokens: number;
+  durationMs: number;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
  * Gdy stary adres ma prowadzić pod nowy. Przekierowania po zmianie sluga dodają się automatycznie. Stary adres zaczyna się od „/”, np. /kontakt.html.
  *
  * This interface was referenced by `Config`'s JSON-Schema
@@ -1934,6 +1961,10 @@ export interface PayloadLockedDocument {
     | ({
         relationTo: 'users';
         value: number | User;
+      } | null)
+    | ({
+        relationTo: 'ai-usage';
+        value: number | AiUsage;
       } | null)
     | ({
         relationTo: 'redirects';
@@ -2763,6 +2794,23 @@ export interface UsersSelect<T extends boolean = true> {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "ai-usage_select".
+ */
+export interface AiUsageSelect<T extends boolean = true> {
+  action?: T;
+  user?: T;
+  model?: T;
+  inputTokens?: T;
+  outputTokens?: T;
+  cacheReadTokens?: T;
+  cacheWriteTokens?: T;
+  limitTokens?: T;
+  durationMs?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "redirects_select".
  */
 export interface RedirectsSelect<T extends boolean = true> {
@@ -2977,7 +3025,7 @@ export interface SiteSetting {
    */
   gtmId?: string | null;
   /**
-   * Wyłączenie ukrywa przyciski asystenta AI w całym panelu.
+   * Wyłączenie ukrywa przyciski asystenta AI w całym panelu. Po zapisaniu odśwież stronę panelu (F5).
    */
   aiEnabled?: boolean | null;
   updatedAt?: string | null;
@@ -3193,6 +3241,48 @@ export interface Footer {
   createdAt?: string | null;
 }
 /**
+ * AI nie jest trenowane na Pana tekstach – przy każdym użyciu dostaje opis stylu i kilka próbek jako wzór. Teksty pozostają na serwerze strony i są wysyłane do dostawcy AI tylko przy generowaniu.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "ai-style".
+ */
+export interface AiStyle {
+  id: number;
+  /**
+   * Działa, gdy jest co najmniej jedna próbka albo opis stylu.
+   */
+  enabled?: boolean | null;
+  /**
+   * Wzorem są opublikowane i sprawdzone teksty stron i specjalizacji. Odświeżają się same.
+   */
+  learnFromSite?: boolean | null;
+  /**
+   * Najlepiej 3–5 tekstów różnej długości, które dobrze oddają Twój sposób pisania.
+   */
+  samples?:
+    | {
+        title?: string | null;
+        kind: 'post' | 'specialization' | 'other';
+        /**
+         * Zostaw puste pole „Tekst” – treść wpisu skopiuje się przy zapisie (początek wpisu, do 6 000 znaków).
+         */
+        post?: (number | null) | Post;
+        text?: string | null;
+        active?: boolean | null;
+        seedKey?: string | null;
+        id?: string | null;
+      }[]
+    | null;
+  excludedPages?: (number | Page)[] | null;
+  excludedSpecializations?: (number | Specialization)[] | null;
+  /**
+   * Możesz go poprawić własnymi słowami, np. „Zwracam się do czytelnika na Ty”, „Unikam łaciny”.
+   */
+  styleDescription?: string | null;
+  updatedAt?: string | null;
+  createdAt?: string | null;
+}
+/**
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "payload-jobs-stats".
  */
@@ -3350,6 +3440,31 @@ export interface FooterSelect<T extends boolean = true> {
         newTab?: T;
         id?: T;
       };
+  updatedAt?: T;
+  createdAt?: T;
+  globalType?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "ai-style_select".
+ */
+export interface AiStyleSelect<T extends boolean = true> {
+  enabled?: T;
+  learnFromSite?: T;
+  samples?:
+    | T
+    | {
+        title?: T;
+        kind?: T;
+        post?: T;
+        text?: T;
+        active?: T;
+        seedKey?: T;
+        id?: T;
+      };
+  excludedPages?: T;
+  excludedSpecializations?: T;
+  styleDescription?: T;
   updatedAt?: T;
   createdAt?: T;
   globalType?: T;

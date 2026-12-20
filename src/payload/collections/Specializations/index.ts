@@ -1,6 +1,8 @@
 import { isAdminOrEditor, publishedOrAuthenticated } from '@/payload/access'
 import { iconField } from '@/payload/blocks/shared/iconField'
 import { aiReviewFields } from '@/payload/fields/aiReview'
+import { aiSidebarField } from '@/payload/fields/aiSidebar'
+import { aiTextarea } from '@/payload/fields/aiTextarea'
 import { needsReviewField } from '@/payload/fields/needsReview'
 import { seoTab } from '@/payload/fields/seo'
 import { slugField } from '@/payload/fields/slug'
@@ -8,6 +10,7 @@ import { createRedirectOnSlugChange } from '@/payload/hooks/createRedirectOnSlug
 import { fillSeoDefaults } from '@/payload/hooks/fillSeoDefaults'
 import { notifyIndexNow } from '@/payload/hooks/notifyIndexNow'
 import { rememberPublishedVersion } from '@/payload/hooks/publishedVersion'
+import { requireAiVerification } from '@/payload/hooks/requireAiVerification'
 import { revalidatePage } from '@/payload/hooks/revalidatePage'
 
 import { countedArray } from '../shared/countedArray'
@@ -30,7 +33,7 @@ export const Specializations: CollectionConfig = {
   admin: {
     group: 'Treści',
     useAsTitle: 'name',
-    defaultColumns: ['name', 'slug', '_status', 'needsReview', 'updatedAt'],
+    defaultColumns: ['name', 'slug', '_status', 'needsReview', 'aiVerified', 'updatedAt'],
     description:
       'Przeciągnij uchwyt na liście, aby zmienić kolejność w menu i na stronie. Kolejność zapisuje się od razu.',
     livePreview: livePreviewFor('specializations'),
@@ -45,7 +48,11 @@ export const Specializations: CollectionConfig = {
   },
   versions: draftVersions,
   hooks: {
-    beforeChange: [rememberPublishedVersion, fillSeoDefaults('specializations')],
+    beforeChange: [
+      requireAiVerification,
+      rememberPublishedVersion,
+      fillSeoDefaults('specializations'),
+    ],
     afterChange: [
       ...revalidation.afterChange,
       createRedirectOnSlugChange('specializations'),
@@ -54,6 +61,7 @@ export const Specializations: CollectionConfig = {
     afterDelete: [...revalidation.afterDelete, ...indexNow.afterDelete],
   },
   fields: [
+    aiSidebarField('aiWriter', 'AiSpecializationWriter'),
     {
       type: 'tabs',
       tabs: [
@@ -72,7 +80,7 @@ export const Specializations: CollectionConfig = {
               required: true,
               description: 'Kliknij ikonę widoczną na kafelku i w menu.',
             }),
-            {
+            aiTextarea({
               name: 'shortDescription',
               label: 'Krótki opis (kafelek)',
               type: 'textarea',
@@ -80,8 +88,8 @@ export const Specializations: CollectionConfig = {
               admin: {
                 description: 'Tekst na kafelku na stronie głównej i na liście specjalizacji.',
               },
-            },
-            {
+            }),
+            aiTextarea({
               name: 'lead',
               label: 'Lead',
               type: 'textarea',
@@ -90,13 +98,13 @@ export const Specializations: CollectionConfig = {
                 description:
                   'Pierwszy akapit pod nagłówkiem podstrony. Z niego powstaje opis dla Google (do 155 znaków).',
               },
-            },
-            {
+            }),
+            aiTextarea({
               name: 'intro',
               label: 'Wstęp',
               type: 'textarea',
               admin: { description: 'Dłuższy akapit otwierający treść podstrony.' },
-            },
+            }),
             {
               type: 'collapsible',
               label: 'Sekcje podstrony',
@@ -132,12 +140,12 @@ export const Specializations: CollectionConfig = {
                       required: true,
                       admin: { placeholder: 'Nazwa kroku' },
                     },
-                    {
+                    aiTextarea({
                       name: 'description',
                       label: 'Opis kroku',
                       type: 'textarea',
                       admin: { placeholder: 'Krótki opis kroku' },
-                    },
+                    }),
                   ],
                 }),
                 countedArray({
@@ -170,12 +178,12 @@ export const Specializations: CollectionConfig = {
                       required: true,
                       admin: { placeholder: 'Pytanie' },
                     },
-                    {
+                    aiTextarea({
                       name: 'answer',
                       label: 'Odpowiedź',
                       type: 'textarea',
                       admin: { placeholder: 'Odpowiedź' },
-                    },
+                    }),
                   ],
                 }),
               ],

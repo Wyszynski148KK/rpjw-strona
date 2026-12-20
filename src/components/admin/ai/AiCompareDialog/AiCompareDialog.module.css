@@ -1,0 +1,103 @@
+.dialog {
+  width: min(820px, calc(100vw - 32px));
+  max-height: calc(100dvh - 48px);
+  margin: auto;
+  padding: 22px;
+  overflow-y: auto;
+  border: 1px solid #6e7686;
+  border-radius: 2px;
+  background: #1e2c46;
+  color: #ecedef;
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+.dialog::backdrop {
+  background: rgb(0 0 0 / 65%);
+}
+
+.header {
+  display: flex;
+  gap: 16px;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 16px;
+}
+
+.title {
+  margin: 0;
+  color: #ecedef;
+  font-size: 18px;
+  font-weight: 700;
+}
+
+.close {
+  width: 40px;
+  height: 40px;
+  border: 0;
+  border-radius: 2px;
+  background: transparent;
+  color: #ecedef;
+  font-size: 24px;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.close:focus-visible {
+  outline: 3px solid #cba36d;
+}
+
+.rewriter {
+  display: grid;
+  gap: 14px;
+  min-width: 0;
+}
+
+.commands {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.comparison {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr));
+  gap: 12px;
+}
+
+.comparison section {
+  min-width: 0;
+  padding: 12px 14px;
+  border-radius: 2px;
+  background: #1a1f2b;
+}
+
+.before,
+.after {
+  margin: 0 0 6px;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.before {
+  color: #f3a69e;
+}
+
+.after {
+  color: #8fd6a4;
+}
+
+.text {
+  max-height: 40vh;
+  margin: 0;
+  overflow-y: auto;
+  color: #ecedef;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+
+.note {
+  margin: 0;
+  color: #aeb4c0;
+  font-size: 13px;
+}

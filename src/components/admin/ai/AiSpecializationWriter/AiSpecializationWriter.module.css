@@ -1,0 +1,67 @@
+.writer {
+  display: grid;
+  gap: 10px;
+  margin-bottom: var(--base);
+  padding: 18px;
+  border-radius: 2px;
+  background: #1e2c46;
+  color: #ecedef;
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+.hint {
+  margin: 0;
+  color: #aeb4c0;
+  font-size: 13px;
+}
+
+.proposal {
+  display: grid;
+  gap: 12px;
+}
+
+.section {
+  display: grid;
+  gap: 6px;
+  padding: 12px 14px;
+  border-radius: 2px;
+  background: #1a1f2b;
+}
+
+.label {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.label input {
+  width: 18px;
+  height: 18px;
+  accent-color: #cba36d;
+}
+
+.label input:focus-visible {
+  outline: 3px solid #cba36d;
+  outline-offset: 2px;
+}
+
+.text {
+  margin: 0;
+  white-space: pre-wrap;
+}
+
+.list {
+  display: grid;
+  gap: 4px;
+  margin: 0;
+  padding-left: 20px;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}

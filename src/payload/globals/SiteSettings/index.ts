@@ -291,7 +291,10 @@ export const SiteSettings: GlobalConfig = {
               label: 'Asystent AI włączony',
               type: 'checkbox',
               defaultValue: false,
-              admin: { description: 'Wyłączenie ukrywa przyciski asystenta AI w całym panelu.' },
+              admin: {
+                description:
+                  'Wyłączenie ukrywa przyciski asystenta AI w całym panelu. Po zapisaniu odśwież stronę panelu (F5).',
+              },
             },
           ],
         },

@@ -1,8 +1,13 @@
+import { fileURLToPath } from 'node:url'
+
 import tsconfigPaths from 'vite-tsconfig-paths'
 import { defineConfig } from 'vitest/config'
 
+const serverOnlyStub = fileURLToPath(new URL('./tests/stubs/serverOnly.ts', import.meta.url))
+
 export default defineConfig({
   plugins: [tsconfigPaths()],
+  resolve: { alias: { 'server-only': serverOnlyStub } },
   test: {
     environment: 'node',
     globals: true,

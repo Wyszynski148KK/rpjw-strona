@@ -1,0 +1,11 @@
+.analyzer {
+  display: grid;
+  gap: 10px;
+  margin: 6px 0 12px;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}

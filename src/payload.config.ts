@@ -11,6 +11,7 @@ import { buildEmailAdapter } from './lib/email/emailAdapter'
 import { collections } from './payload/collections'
 import { mediaMaxFileSize } from './payload/collections/Media'
 import { Users } from './payload/collections/Users'
+import { aiEndpoints } from './payload/endpoints/ai'
 import { generateSeoEndpoint } from './payload/endpoints/generateSeo'
 import { healthEndpoint } from './payload/endpoints/health'
 import { redirectsMapEndpoint } from './payload/endpoints/redirectsMap'
@@ -38,6 +39,9 @@ export default buildConfig({
       titleSuffix: ' – panel rpjw.pl',
     },
     dateFormat: 'dd.MM.yyyy, HH:mm',
+    components: {
+      providers: ['/components/admin/ai/AiAvailability#AiAvailabilityProvider'],
+    },
   },
   collections,
   globals,
@@ -49,6 +53,7 @@ export default buildConfig({
     generateSeoEndpoint,
     redirectsMapEndpoint,
     calcomWebhookEndpoint,
+    ...aiEndpoints,
   ],
   editor: lexicalEditor(),
   i18n: {

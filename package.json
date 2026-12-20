@@ -23,6 +23,7 @@
     "test:e2e:forms": "playwright test -c playwright.forms.config.ts",
     "test:e2e:consent": "playwright test -c playwright.consent.config.ts",
     "test:e2e:reviews": "playwright test -c playwright.reviews.config.ts",
+    "test:e2e:ai": "playwright test -c playwright.ai.config.ts",
     "test:e2e:seo": "playwright test -c playwright.seo.config.ts",
     "test:e2e:coming-soon": "playwright test -c playwright.coming-soon.config.ts",
     "seed": "cross-env NODE_OPTIONS=--no-deprecation payload run src/payload/seed/index.ts",
@@ -31,9 +32,11 @@
     "seed:dokumenty-prawne": "cross-env NODE_OPTIONS=--no-deprecation SEED_TARGET=dokumenty-prawne payload run src/payload/seed/index.ts",
     "seed:reviews": "cross-env NODE_OPTIONS=--no-deprecation SEED_TARGET=reviews payload run src/payload/seed/index.ts",
     "seed:seo": "cross-env NODE_OPTIONS=--no-deprecation SEED_TARGET=seo payload run src/payload/seed/index.ts",
+    "seed:ai-style": "cross-env NODE_OPTIONS=--no-deprecation SEED_TARGET=ai-style payload run src/payload/seed/index.ts",
     "seo:audit": "tsx scripts/seo-audit.ts",
     "email:preview": "tsx tools/email-preview/generate.ts",
     "old-posts:generate": "tsx src/payload/seed/oldBlog/generateOldPosts.ts",
+    "style-samples:generate": "tsx src/payload/seed/styleSamples/generateStyleSamples.ts",
     "generate:types": "cross-env NODE_OPTIONS=--no-deprecation payload generate:types",
     "generate:importmap": "cross-env NODE_OPTIONS=--no-deprecation payload generate:importmap",
     "payload": "cross-env NODE_OPTIONS=--no-deprecation payload",
@@ -43,6 +46,7 @@
     "prelaunch:check": "tsx scripts/prelaunch-check.ts"
   },
   "dependencies": {
+    "@anthropic-ai/sdk": "1.23.0",
     "@calcom/embed-react": "^1.5.3",
     "@hookform/resolvers": "^7.0.13",
     "@payloadcms/db-postgres": "3.95.0",
@@ -61,6 +65,7 @@
     "react": "19.3.1",
     "react-dom": "19.3.1",
     "react-hook-form": "^7.93.0",
+    "server-only": "0.0.1",
     "sharp": "0.35.6",
     "zod": "^4.6.7"
   },
@@ -81,6 +86,7 @@
     "eslint-config-prettier": "^10.2.0",
     "eslint-plugin-jsx-a11y": "^6.10.2",
     "jsdom": "28.1.0",
+    "mammoth": "1.13.1",
     "node-html-parser": "^9.0.18",
     "pg": "^8.23.1",
     "prettier": "^3.4.2",
@@ -88,6 +94,7 @@
     "stylelint-config-standard": "^38.0.0",
     "tsx": "4.23.15",
     "typescript": "5.9.3",
+    "unpdf": "3.1.0",
     "vite-tsconfig-paths": "6.1.1",
     "vitest": "4.1.12"
   }

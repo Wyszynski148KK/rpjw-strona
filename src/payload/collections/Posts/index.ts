@@ -1,6 +1,7 @@
 import { isAdminOrEditor, publishedOrAuthenticated } from '@/payload/access'
 import { articleRichTextEditor } from '@/payload/blocks/shared/richTextEditor'
 import { aiReviewFields } from '@/payload/fields/aiReview'
+import { aiSidebarField } from '@/payload/fields/aiSidebar'
 import { needsReviewField } from '@/payload/fields/needsReview'
 import { reviewNoteField } from '@/payload/fields/reviewNote'
 import { seoTab } from '@/payload/fields/seo'
@@ -10,6 +11,7 @@ import { fillSeoDefaults } from '@/payload/hooks/fillSeoDefaults'
 import { notifyIndexNow } from '@/payload/hooks/notifyIndexNow'
 import { populatePublishedAt } from '@/payload/hooks/populatePublishedAt'
 import { rememberPublishedVersion } from '@/payload/hooks/publishedVersion'
+import { requireAiVerification } from '@/payload/hooks/requireAiVerification'
 import { revalidatePage } from '@/payload/hooks/revalidatePage'
 
 import { livePreviewFor, previewUrlFor } from '../shared/livePreview'
@@ -30,7 +32,14 @@ export const Posts: CollectionConfig = {
   admin: {
     group: 'Treści',
     useAsTitle: 'title',
-    defaultColumns: ['title', 'category', 'publicationStatus', 'publishedAt', 'updatedAt'],
+    defaultColumns: [
+      'title',
+      'category',
+      'publicationStatus',
+      'aiVerified',
+      'publishedAt',
+      'updatedAt',
+    ],
     listSearchableFields: ['title', 'excerpt'],
     description:
       'Artykuły na blogu. Wpis możesz opublikować od razu albo zaplanować publikację na konkretny dzień.',
@@ -48,6 +57,7 @@ export const Posts: CollectionConfig = {
   defaultSort: '-publishedAt',
   hooks: {
     beforeChange: [
+      requireAiVerification,
       rememberPublishedVersion,
       populatePublishedAt,
       trackContentUpdate,
@@ -62,6 +72,7 @@ export const Posts: CollectionConfig = {
     afterDelete: [...revalidation.afterDelete, ...indexNow.afterDelete],
   },
   fields: [
+    aiSidebarField('aiAssistant', 'AiBlogAssistant'),
     {
       name: 'title',
       label: 'Tytuł (H1)',

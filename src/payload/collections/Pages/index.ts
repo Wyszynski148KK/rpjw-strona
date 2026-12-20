@@ -11,6 +11,7 @@ import { fillSeoDefaults } from '@/payload/hooks/fillSeoDefaults'
 import { notifyIndexNow } from '@/payload/hooks/notifyIndexNow'
 import { populatePublishedAt } from '@/payload/hooks/populatePublishedAt'
 import { rememberPublishedVersion } from '@/payload/hooks/publishedVersion'
+import { requireAiVerification } from '@/payload/hooks/requireAiVerification'
 import { revalidatePage } from '@/payload/hooks/revalidatePage'
 
 import { pageHeaderExtrasFields } from './pageHeaderExtras'
@@ -34,7 +35,7 @@ export const Pages: CollectionConfig = {
   admin: {
     group: 'Treści',
     useAsTitle: 'title',
-    defaultColumns: ['title', 'slug', 'type', '_status', 'updatedAt'],
+    defaultColumns: ['title', 'slug', 'type', '_status', 'aiVerified', 'updatedAt'],
     description: 'Strona główna, Oferta, O mnie, Kontakt, dokumenty prawne i strony systemowe.',
     livePreview: livePreviewFor('pages'),
     preview: (doc) => previewUrlFor('pages', doc?.slug),
@@ -48,7 +49,12 @@ export const Pages: CollectionConfig = {
   },
   versions: draftVersions,
   hooks: {
-    beforeChange: [rememberPublishedVersion, populatePublishedAt, fillSeoDefaults('pages')],
+    beforeChange: [
+      requireAiVerification,
+      rememberPublishedVersion,
+      populatePublishedAt,
+      fillSeoDefaults('pages'),
+    ],
     afterChange: [
       ...revalidation.afterChange,
       createRedirectOnSlugChange('pages'),

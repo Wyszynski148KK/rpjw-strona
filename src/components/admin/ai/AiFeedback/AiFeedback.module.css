@@ -1,0 +1,26 @@
+.error,
+.warnings,
+.notice {
+  margin: 0;
+  padding: 10px 12px;
+  border-radius: 2px;
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.error {
+  background: rgb(243 166 158 / 14%);
+  color: #f3a69e;
+}
+
+.warnings,
+.notice {
+  background: rgb(201 161 59 / 14%);
+  color: #f5d48a;
+}
+
+.warnings {
+  display: grid;
+  gap: 6px;
+  list-style: none;
+}

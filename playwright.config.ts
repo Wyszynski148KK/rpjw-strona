@@ -18,6 +18,7 @@ export default defineConfig({
     'coming-soon/**',
     'consent/**',
     'reviews/**',
+    'ai/**',
     'seo/**',
   ],
   grep: runExternalTests ? externalTag : undefined,

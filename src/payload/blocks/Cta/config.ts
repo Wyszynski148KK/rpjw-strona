@@ -1,4 +1,5 @@
 import { settingsTokensHelp } from '@/lib/utils/settingsTokens'
+import { aiTextarea } from '@/payload/fields/aiTextarea'
 import { linkFields } from '@/payload/fields/link'
 
 import { anchorField } from '../shared/anchorField'
@@ -32,11 +33,11 @@ export const CtaBlock: Block = {
       type: 'text',
       required: true,
     },
-    {
+    aiTextarea({
       name: 'text',
       label: 'Tekst',
       type: 'textarea',
-    },
+    }),
     {
       name: 'steps',
       label: 'Kroki',
@@ -50,7 +51,7 @@ export const CtaBlock: Block = {
       },
       fields: [
         { name: 'title', label: 'Nazwa kroku', type: 'text', required: true },
-        { name: 'text', label: 'Opis kroku', type: 'textarea' },
+        aiTextarea({ name: 'text', label: 'Opis kroku', type: 'textarea' }),
       ],
     },
     {

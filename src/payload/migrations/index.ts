@@ -7,6 +7,7 @@ import * as migration_20261217_092556_bookings_calcom from './20261217_092556_bo
 import * as migration_20261217_144037_oferta_kirp from './20261217_144037_oferta_kirp';
 import * as migration_20261218_094532_opinie_google from './20261218_094532_opinie_google';
 import * as migration_20261218_105549_seo_ai_visibility from './20261218_105549_seo_ai_visibility';
+import * as migration_20261220_133711_asystent_ai from './20261220_133711_asystent_ai';
 
 export const migrations = [
   {
@@ -52,6 +53,11 @@ export const migrations = [
   {
     up: migration_20261218_105549_seo_ai_visibility.up,
     down: migration_20261218_105549_seo_ai_visibility.down,
-    name: '20261218_105549_seo_ai_visibility'
+    name: '20261218_105549_seo_ai_visibility',
+  },
+  {
+    up: migration_20261220_133711_asystent_ai.up,
+    down: migration_20261220_133711_asystent_ai.down,
+    name: '20261220_133711_asystent_ai'
   },
 ];
