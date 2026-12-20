@@ -98,11 +98,21 @@ test('opis alternatywny i wgrywanie plików w Mediach', async ({ page }, testInf
   const drawer = page.locator('dialog[open]')
   await drawer.locator('#field-alt').fill('Zdjęcie testowe')
   await page.screenshot({ path: testInfo.outputPath('wgrywanie.png') })
+  const upload = page.waitForResponse(
+    (response) =>
+      response.request().method() === 'POST' && new URL(response.url()).pathname === '/api/media',
+  )
   await drawer
     .getByRole('button', { name: /Zapisz/ })
     .first()
     .click()
-  const tile = page.getByRole('link', { name: new RegExp(imageName) })
+  const uploadResponse = await upload
+  expect(uploadResponse.status()).toBe(201)
+  const { doc } = (await uploadResponse.json()) as { doc: { id: number; filename: string } }
+  expect(doc.filename).toContain(imageName)
+  await expect(drawer).toHaveCount(0)
+  await expect(page.locator(`a[href$="?id=${doc.id}"]`)).toBeVisible()
+  const tile = page.getByRole('link', { name: doc.filename })
   await expect(tile).toContainText('✓ alt uzupełniony')
   await tile.click()
   await page.getByLabel('Tekst alternatywny (wymagany)').fill('Nowy opis zdjęcia')
