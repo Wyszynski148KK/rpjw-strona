@@ -130,10 +130,10 @@ jobs:
         uses: actions/cache@v4
         with:
           path: ~/.cache/ms-playwright
-          key: playwright-${{ runner.os }}-${{ steps.playwright.outputs.version }}
+          key: playwright-chromium-webkit-firefox-${{ runner.os }}-${{ steps.playwright.outputs.version }}
 
       - name: Instalacja przeglądarek Playwright
-        run: pnpm exec playwright install --with-deps chromium webkit
+        run: pnpm exec playwright install --with-deps chromium webkit firefox
 
       - name: E2E pierwszego seeda (pusta baza → 404, seed, 200 bez restartu)
         env:
@@ -185,6 +185,17 @@ jobs:
           E2E_SEO_DATABASE_URL: postgres://postgres:postgres@localhost:5432/rpjw_ci_e2e_seo
         run: pnpm test:e2e:seo
 
+      - name: E2E ścieżek klienta (Chrome, Safari, Firefox, dostępność, klawiatura, CSP)
+        env:
+          E2E_JOURNEYS_DATABASE_URL: postgres://postgres:postgres@localhost:5432/rpjw_ci_e2e_journeys
+        run: pnpm test:e2e:journeys
+
+      - name: Lighthouse (budżety jakości, baza ścieżek klienta)
+        env:
+          DATABASE_URL: postgres://postgres:postgres@localhost:5432/rpjw_ci_e2e_journeys
+          APP_INTERNAL_URL: http://localhost:3600
+        run: pnpm lighthouse
+
       - name: E2E strony „w przygotowaniu” (Caddy w Dockerze, COMING_SOON true i false)
         run: pnpm test:e2e:coming-soon
 
@@ -230,6 +241,8 @@ jobs:
             playwright-report-ai/
             playwright-report-panel/
             playwright-report-seo/
+            playwright-report-journeys/
+            lighthouse-report/
             playwright-report-coming-soon/
             test-results/
             seo-audit-server.log

@@ -17,7 +17,7 @@ export const calcomFixtureNames = [
 export type CalcomFixtureName = (typeof calcomFixtureNames)[number]
 
 export function readCalcomFixture(name: CalcomFixtureName): string {
-  return readFileSync(path.join(__dirname, `${name}.json`), 'utf8')
+  return readFileSync(path.join(import.meta.dirname, `${name}.json`), 'utf8')
 }
 
 export function loadCalcomFixture(name: CalcomFixtureName): unknown {

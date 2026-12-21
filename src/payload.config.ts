@@ -44,6 +44,7 @@ export default buildConfig({
       ],
     },
     theme: 'dark',
+    avatar: 'default',
     dateFormat: 'dd.MM.yyyy, HH:mm',
     components: {
       Nav: '/components/admin/navigation/AdminNav#AdminNav',

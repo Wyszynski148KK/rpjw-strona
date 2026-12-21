@@ -1,6 +1,5 @@
 'use client'
 
-import { zodResolver } from '@hookform/resolvers/zod'
 import { useForm } from 'react-hook-form'
 
 import { Button } from '@/components/ui/Button'
@@ -9,18 +8,20 @@ import { Icon } from '@/components/ui/Icon'
 import { Input } from '@/components/ui/Input'
 import { Select } from '@/components/ui/Select'
 import { Textarea } from '@/components/ui/Textarea'
-import { contactFormAlert, contactLimits, fullContactSchema } from '@/lib/validation/contact'
+import { contactFormAlert, contactLimits } from '@/lib/validation/contact'
 
 import { ConsentCheckbox } from './ConsentCheckbox'
 import styles from './ContactForm.module.css'
 import { FormAlert } from './FormAlert'
 import { HoneypotField } from './HoneypotField'
+import { lazyResolver } from './lazyResolver'
 import { MessageHint } from './MessageHint'
 import { TurnstileWidget } from './TurnstileWidget'
 import { useContactSubmission } from './useContactSubmission'
 
 import type { SubmitContact } from './useContactSubmission'
-import type { ContactField, FullContactInput, FullContactValues } from '@/lib/validation/contact'
+import type { ContactField } from '@/lib/validation/contact'
+import type { FullContactInput, FullContactValues } from '@/lib/validation/contactSchemas'
 
 export type FullContactFormProps = {
   topics: string[]
@@ -30,6 +31,13 @@ export type FullContactFormProps = {
 
 const headingId = 'formularz-kontaktowy'
 
+const loadResolver = () =>
+  import('./contactResolvers').then(({ fullContactResolver }) => fullContactResolver)
+
+const preloadResolver = () => void loadResolver().catch(() => undefined)
+
+const resolver = lazyResolver<FullContactInput, FullContactValues>(loadResolver)
+
 export function FullContactForm({ topics, turnstileSiteKey, submit }: FullContactFormProps) {
   const {
     register,
@@ -37,7 +45,7 @@ export function FullContactForm({ topics, turnstileSiteKey, submit }: FullContac
     setError,
     formState: { errors, isSubmitting },
   } = useForm<FullContactInput, unknown, FullContactValues>({
-    resolver: zodResolver(fullContactSchema),
+    resolver,
     defaultValues: { name: '', phone: '', email: '', topic: '', message: '', consent: false },
     shouldFocusError: true,
   })
@@ -56,6 +64,7 @@ export function FullContactForm({ topics, turnstileSiteKey, submit }: FullContac
       className={styles.form}
       data-variant="full"
       onSubmit={handleSubmit((values) => submission.send(values))}
+      onFocus={preloadResolver}
       noValidate
       aria-labelledby={headingId}
     >

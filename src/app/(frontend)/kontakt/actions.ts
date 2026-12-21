@@ -11,21 +11,20 @@ import { getClientIp, unknownClientIp } from '@/lib/security/clientIp'
 import { contactRateLimiter } from '@/lib/security/rateLimit'
 import { looksLikeSpam } from '@/lib/security/spamGuard'
 import { getTurnstileKeys, verifyTurnstileToken } from '@/lib/security/turnstile'
+import { contactConsentTexts } from '@/lib/validation/contact'
 import {
   collectFieldErrors,
-  contactConsentTexts,
   contactSchemas,
   contactSubmissionSchema,
-} from '@/lib/validation/contact'
+} from '@/lib/validation/contactSchemas'
 
 import type { NewInquiry } from '@/lib/payload/inquiries/createInquiry'
+import type { ContactResult, ContactVariant } from '@/lib/validation/contact'
 import type {
-  ContactResult,
   ContactSubmission,
-  ContactVariant,
   FullContactValues,
   ShortContactValues,
-} from '@/lib/validation/contact'
+} from '@/lib/validation/contactSchemas'
 import type { Inquiry } from '@/types/payload-types'
 
 function toNewInquiry(

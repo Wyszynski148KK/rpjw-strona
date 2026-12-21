@@ -3,6 +3,7 @@ import { expect, test } from '@playwright/test'
 import { containerId, directMeasurementId } from './setup/consentDatabase'
 import { consentCookieName } from '../../../src/config/consent'
 import { expectNoAxeViolations } from '../helpers/axe'
+import { trackPolicyViolations } from '../helpers/browserErrors'
 import { consentCookieValue } from '../helpers/consentState'
 
 import type { BrowserContext, Page } from '@playwright/test'
@@ -60,6 +61,36 @@ test.beforeAll(async ({ request }) => {
 })
 
 test.describe('Baner zgód', () => {
+  test('w HTML z serwera jest zamknięty, a bez JavaScriptu pozostaje ukryty', async ({
+    browser,
+    request,
+  }) => {
+    const html = await (await request.get('/')).text()
+    expect(html).toMatch(/<div id="baner-cookies"[^>]* hidden=""/)
+    expect(html.indexOf('id="baner-cookies-start"')).toBeLessThan(html.indexOf('<header'))
+    const context = await browser.newContext({ javaScriptEnabled: false })
+    const page = await context.newPage()
+    await page.goto('/')
+    await expect(page.locator('#baner-cookies')).toBeHidden()
+    await context.close()
+  })
+
+  test('pojawia się przed wczytaniem skryptów aplikacji, ale nie po podjętej decyzji', async ({
+    page,
+    context,
+    baseURL,
+  }) => {
+    await page.route('**/_next/static/chunks/*.js', (route) => route.abort())
+    await page.goto('/')
+    await expect(banner(page)).toBeVisible()
+    await page.goto('/polityka-cookies')
+    await expect(page.locator('#baner-cookies')).toBeHidden()
+    const value = consentCookieValue({ analytics: false, marketing: false })
+    await context.addCookies([{ name: consentCookieName, value, url: baseURL! }])
+    await page.goto('/')
+    await expect(page.locator('#baner-cookies')).toBeHidden()
+  })
+
   test('przed zgodą nie ma żądań do Google, a Consent Mode ma wartości denied', async ({
     page,
   }) => {
@@ -83,6 +114,7 @@ test.describe('Baner zgód', () => {
   })
 
   test('po akceptacji ładuje GTM i pamięta wybór przez 12 miesięcy', async ({ page, context }) => {
+    const policyViolations = trackPolicyViolations(page)
     const requests = await trackAnalytics(page)
     await page.goto('/')
     const saved = page.waitForResponse((response) => response.url().endsWith('/next/consent'))
@@ -93,6 +125,7 @@ test.describe('Baner zgód', () => {
     await expect.poll(() => requests.some((url) => url.includes('google-analytics'))).toBe(true)
     expect(requests.filter((url) => url.includes('googletagmanager'))).toEqual([containerUrl])
     expect(requests.join()).not.toContain(directMeasurementId)
+    expect(policyViolations).toEqual([])
     expect((await consentCommands(page)).at(-1)).toEqual([
       'consent',
       'update',

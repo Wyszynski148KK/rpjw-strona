@@ -44,7 +44,8 @@ export function FramedPhoto({
           width={image.width}
           height={image.height}
           sizes={sizes}
-          priority={priority}
+          preload={priority}
+          fetchPriority={priority ? 'high' : undefined}
           className={styles.image}
         />
       ) : (

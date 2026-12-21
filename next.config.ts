@@ -1,7 +1,10 @@
 import path from 'path'
 import { fileURLToPath } from 'url'
 
+import bundleAnalyzer from '@next/bundle-analyzer'
 import { withPayload } from '@payloadcms/next/withPayload'
+
+import { buildSecurityHeaderRules, limitClientHintsToPanel } from './src/config/httpHeaders'
 
 import type { NextConfig } from 'next'
 
@@ -9,6 +12,11 @@ const __filename = fileURLToPath(import.meta.url)
 const dirname = path.dirname(__filename)
 
 const homePageAliases = ['/strona-glowna', '/index.html', '/index.php']
+
+const withBundleAnalyzer = bundleAnalyzer({
+  enabled: process.env.ANALYZE === 'true',
+  openAnalyzer: false,
+})
 
 const nextConfig: NextConfig = {
   output: 'standalone',
@@ -24,6 +32,11 @@ const nextConfig: NextConfig = {
   },
   redirects: async () =>
     homePageAliases.map((source) => ({ source, destination: '/', statusCode: 301 as const })),
+  headers: async () =>
+    buildSecurityHeaderRules({
+      isDevelopment: process.env.NODE_ENV === 'development',
+      isHttps: process.env.NEXT_PUBLIC_SITE_URL?.startsWith('https://') ?? false,
+    }),
   devIndicators: false,
   experimental: {
     globalNotFound: true,
@@ -52,4 +65,6 @@ const nextConfig: NextConfig = {
   },
 }
 
-export default withPayload(nextConfig, { devBundleServerPackages: false })
+export default withBundleAnalyzer(
+  limitClientHintsToPanel(withPayload(nextConfig, { devBundleServerPackages: false })),
+)

@@ -8,12 +8,11 @@ import { IconCircle } from '@/components/ui/IconCircle'
 import { Modal } from '@/components/ui/Modal'
 import { TextLink } from '@/components/ui/TextLink'
 import { consentTexts } from '@/config/consent'
-import { cookiePolicyPath, privacyPolicyPath } from '@/lib/seo/paths'
+import { cookiePolicyPath } from '@/lib/seo/paths'
 import { fixOrphans } from '@/lib/typography/fixOrphans'
 
 import styles from './CookieBanner.module.css'
-
-const readableBeforeDecision = [cookiePolicyPath, privacyPolicyPath]
+import { cookieBannerId, readableBeforeDecision } from './openingRules'
 
 const keepOpen = () => undefined
 
@@ -33,6 +32,7 @@ export function CookieBanner() {
       showCloseButton={false}
       closeOnBackdrop={false}
       initialFocus="dialog"
+      prerenderedId={cookieBannerId}
     >
       <p className={styles.text}>
         {fixOrphans(text)}{' '}

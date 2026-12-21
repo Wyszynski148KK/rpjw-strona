@@ -2,6 +2,7 @@ import { expect, test } from '@playwright/test'
 
 import { findDocs, loginAsAdmin } from './panelApi'
 import { expectNoAxeViolations } from '../helpers/axe'
+import { trackPolicyViolations } from '../helpers/browserErrors'
 import { expectNoHorizontalScroll } from '../helpers/horizontalScroll'
 import { isDesktopProject } from '../helpers/projects'
 
@@ -34,6 +35,7 @@ test.beforeEach(async ({ page }) => {
 
 for (const { name, path, heading } of views) {
   test(`widok: ${name}`, async ({ page }, testInfo) => {
+    const policyViolations = trackPolicyViolations(page)
     await page.goto(path)
     await expect(page.getByRole('heading', { level: 1, name: heading })).toBeVisible()
     await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark')
@@ -41,17 +43,20 @@ for (const { name, path, heading } of views) {
     await page.screenshot({ path: testInfo.outputPath(`${name}.png`), fullPage: true })
     await expectNoHorizontalScroll(page)
     await expectNoAxeViolations(page, payloadOwnMarkup)
+    expect(policyViolations).toEqual([])
   })
 }
 
 for (const collection of ['pages', 'specializations'] as const) {
   test(`edytor: ${collection}`, async ({ page }, testInfo) => {
+    const policyViolations = trackPolicyViolations(page)
     const [doc] = await findDocs<{ id: number }>(page, `${collection}?limit=1&depth=0`)
     await page.goto(`/admin/collections/${collection}/${doc.id}`)
     await expect(page.getByText('Bez zmian')).toBeVisible()
     await page.waitForLoadState('networkidle')
     await page.screenshot({ path: testInfo.outputPath(`${collection}.png`), fullPage: true })
     await expectNoHorizontalScroll(page)
+    expect(policyViolations).toEqual([])
   })
 }
 

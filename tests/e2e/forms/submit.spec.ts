@@ -1,6 +1,7 @@
 import { expect, test } from '@playwright/test'
 
 import { expectNoAxeViolations } from '../helpers/axe'
+import { trackPolicyViolations } from '../helpers/browserErrors'
 import { getMailpitUrl, mailpitTestAddresses } from './setup/formsDatabase'
 import { findInquiry } from './setup/inquiries'
 
@@ -37,6 +38,7 @@ test('pełny formularz: Turnstile, zapis zapytania i przekierowanie na /dziekuje
   page,
 }, testInfo) => {
   const email = uniqueEmail(testInfo)
+  const policyViolations = trackPolicyViolations(page)
   await page.goto('/kontakt')
   const openedAt = Date.now()
   const form = page.getByRole('form', { name: 'Napisz wiadomość' })
@@ -49,6 +51,7 @@ test('pełny formularz: Turnstile, zapis zapytania i przekierowanie na /dziekuje
   await form.getByLabel(/^Wiadomość/).fill('Proszę o kontakt w sprawie konsultacji online.')
   await form.getByRole('checkbox').check()
   await waitForTurnstileToken(form)
+  expect(policyViolations).toEqual([])
   await waitMinimumFillTime(page, openedAt)
   await form.getByRole('button', { name: 'Wyślij wiadomość' }).click()
 
