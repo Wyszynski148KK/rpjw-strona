@@ -5,6 +5,7 @@ import { PostMeta } from '@/components/blog/PostCard'
 import { Icon } from '@/components/ui/Icon'
 import { Reveal } from '@/components/ui/Reveal'
 import { Tag } from '@/components/ui/Tag'
+import { imageSizes } from '@/config/imageSizes'
 import { fixOrphans } from '@/lib/typography/fixOrphans'
 import { cx } from '@/lib/utils/cx'
 
@@ -16,8 +17,6 @@ export type FeaturedPostProps = {
   post: PostCard
 }
 
-const featuredImageSizes = '(min-width: 1021px) 600px, 100vw'
-
 export function FeaturedPost({ post }: FeaturedPostProps) {
   return (
     <Reveal className={styles.wrapper}>
@@ -28,7 +27,9 @@ export function FeaturedPost({ post }: FeaturedPostProps) {
             alt={post.image.alt}
             width={post.image.width}
             height={post.image.height}
-            sizes={featuredImageSizes}
+            preload
+            fetchPriority="high"
+            sizes={imageSizes.featuredPost}
             className={styles.image}
           />
         )}

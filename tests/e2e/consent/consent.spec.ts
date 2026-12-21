@@ -67,6 +67,7 @@ test.describe('Baner zgód', () => {
   }) => {
     const html = await (await request.get('/')).text()
     expect(html).toMatch(/<div id="baner-cookies"[^>]* hidden=""/)
+    expect(html.indexOf('id="baner-cookies-start"')).toBeLessThan(html.indexOf('<header'))
     const context = await browser.newContext({ javaScriptEnabled: false })
     const page = await context.newPage()
     await page.goto('/')

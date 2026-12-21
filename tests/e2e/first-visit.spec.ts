@@ -16,6 +16,13 @@ const postListContent = 'main nav[aria-label="Filtr kategorii"] ~ *'
 
 const mobileMenu = (page: Page) => page.locator('#menu-mobilne')
 
+async function delayStylesheets(page: Page) {
+  await page.route(/\.css(\?|$)/, async (route) => {
+    await new Promise((resolve) => setTimeout(resolve, slowCssDelay))
+    await route.continue().catch(() => undefined)
+  })
+}
+
 async function expectOverlaysHidden(page: Page) {
   await expect(mobileMenu(page)).toBeHidden()
   await expect(mobileMenu(page)).toHaveAttribute('hidden', '')
@@ -63,18 +70,31 @@ test.describe('Pierwsze wejście bez pamięci podręcznej (WebKit)', () => {
       })
     })
 
-    test(`${path}: menu mobilne ukryte, zanim dotrze CSS`, async ({ page }) => {
-      await page.route(/\.css(\?|$)/, async (route) => {
-        await new Promise((resolve) => setTimeout(resolve, slowCssDelay))
-        await route.continue()
-      })
+    test(`${path}: menu mobilne niewidoczne, zanim dotrze CSS, i zamknięte po nim`, async ({
+      page,
+    }) => {
+      await delayStylesheets(page)
+      await page.goto(path, { waitUntil: 'commit' })
+      await page.waitForSelector('link[rel="stylesheet"]', { state: 'attached' })
+      expect(await page.evaluate(() => document.styleSheets.length)).toBe(0)
+      await expect(mobileMenu(page)).toBeHidden()
+      await page.waitForLoadState('load')
+      await expectOverlaysHidden(page)
+      await expectHeadingNotCovered(page)
+    })
+
+    test(`${path}: menu z serwera jest zamknięte, zanim dotrze CSS, bez JavaScriptu`, async ({
+      browser,
+    }, testInfo) => {
+      const { baseURL, viewport } = testInfo.project.use
+      const context = await browser.newContext({ baseURL, viewport, javaScriptEnabled: false })
+      const page = await context.newPage()
+      await delayStylesheets(page)
       await page.goto(path, { waitUntil: 'commit' })
       await page.waitForSelector('#menu-mobilne', { state: 'attached' })
       expect(await page.evaluate(() => document.styleSheets.length)).toBe(0)
       await expectOverlaysHidden(page)
-      await page.waitForLoadState('load')
-      await expectOverlaysHidden(page)
-      await expectHeadingNotCovered(page)
+      await context.close()
     })
 
     test(`${path}: menu mobilne ukryte, gdy CSS się nie załaduje`, async ({ page }) => {

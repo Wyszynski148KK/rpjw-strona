@@ -60,36 +60,38 @@ export default async function RootLayout({ children }: RootLayoutProps) {
 
   return (
     <html lang="pl" className={cx(jost.variable, manrope.variable)} data-scroll-behavior="smooth">
+      <head>
+        <CookieBannerOpener />
+      </head>
       <body>
         {analytics && <AnalyticsNoscript source={analytics} />}
-        <SkipLink />
-        {isDraft && <DraftBanner />}
-        {isDraft && <LivePreviewListener serverURL={getSiteUrl()} />}
-        <MobileMenuProvider>
-          <TopBar />
-          <Header
-            contact={contact}
-            navItems={navItems}
-            cta={cta}
-            megaMenu={megaMenu}
-            specializations={specializations}
-          />
-          <MobileMenuPanel
-            navItems={navItems}
-            specializations={specializations}
-            allSpecializationsLink={megaMenu.link}
-            cta={cta}
-            contact={contact}
-          />
-        </MobileMenuProvider>
-        <main id="tresc" className={styles.main} tabIndex={-1}>
-          {children}
-        </main>
-        {analytics && <ConsentModeDefaults />}
         <ConsentProvider>
-          <Footer contact={contact} cta={cta} specializations={specializations} footer={footer} />
+          <SkipLink />
           <CookieBanner />
-          <CookieBannerOpener />
+          {isDraft && <DraftBanner />}
+          {isDraft && <LivePreviewListener serverURL={getSiteUrl()} />}
+          <MobileMenuProvider>
+            <TopBar />
+            <Header
+              contact={contact}
+              navItems={navItems}
+              cta={cta}
+              megaMenu={megaMenu}
+              specializations={specializations}
+            />
+            <MobileMenuPanel
+              navItems={navItems}
+              specializations={specializations}
+              allSpecializationsLink={megaMenu.link}
+              cta={cta}
+              contact={contact}
+            />
+          </MobileMenuProvider>
+          <main id="tresc" className={styles.main} tabIndex={-1}>
+            {children}
+          </main>
+          {analytics && <ConsentModeDefaults />}
+          <Footer contact={contact} cta={cta} specializations={specializations} footer={footer} />
           <CookieSettingsModal />
           {analytics && <AnalyticsScripts source={analytics} />}
         </ConsentProvider>
