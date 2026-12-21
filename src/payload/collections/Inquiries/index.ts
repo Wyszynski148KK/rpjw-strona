@@ -50,6 +50,9 @@ export const Inquiries: CollectionConfig = {
     useAsTitle: 'name',
     defaultColumns: ['name', 'topic', 'source', 'status', 'createdAt'],
     listSearchableFields: ['name', 'email', 'topic'],
+    components: {
+      views: { list: { Component: '/components/admin/inquiries/InquiriesView#InquiriesView' } },
+    },
     description:
       'Wiadomości z formularzy na stronie. Otwarcie zapytania oznacza je jako przeczytane. Treści nie można zmieniać.',
   },

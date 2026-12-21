@@ -1,0 +1,39 @@
+.field {
+  display: grid;
+  gap: 10px;
+  margin-bottom: var(--base);
+}
+
+.options {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.option {
+  min-height: 34px;
+  padding: 5px 12px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--adm-gold-soft);
+  color: #e2ac6b;
+  font-size: 13px;
+  font-weight: 700;
+  text-align: left;
+  cursor: pointer;
+}
+
+.option[aria-pressed='true'] {
+  background: var(--adm-grad);
+  color: #131313;
+}
+
+.option:focus-visible {
+  outline: 3px solid var(--adm-gold);
+  outline-offset: 2px;
+}
+
+.option:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}

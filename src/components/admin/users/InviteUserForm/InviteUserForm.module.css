@@ -1,0 +1,25 @@
+.form {
+  display: flex;
+  flex-basis: 100%;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 12px;
+}
+
+.form[hidden] {
+  display: none;
+}
+
+.field {
+  flex: 1 1 200px;
+}
+
+.submit {
+  min-height: 44px;
+}
+
+.form .note {
+  flex-basis: 100%;
+  max-width: none;
+  margin: 0;
+}

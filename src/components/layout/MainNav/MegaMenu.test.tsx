@@ -101,6 +101,16 @@ describe('MegaMenu', () => {
     }
   })
 
+  it('kliknięcie strzałki tuż po najechaniu zostawia menu otwarte, kolejne je zamyka', () => {
+    const toggle = renderNav()
+    fireEvent.mouseEnter(toggle.closest('li') as HTMLLIElement)
+    expect(toggle).toHaveAttribute('aria-expanded', 'true')
+    fireEvent.click(toggle)
+    expect(toggle).toHaveAttribute('aria-expanded', 'true')
+    fireEvent.click(toggle)
+    expect(toggle).toHaveAttribute('aria-expanded', 'false')
+  })
+
   it('oznacza aktywną sekcję i renderuje telefon w stopce mega menu', () => {
     renderNav()
     expect(screen.getByRole('link', { name: 'Specjalizacje' })).toHaveAttribute(

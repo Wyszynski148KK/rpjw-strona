@@ -4,6 +4,7 @@ import { aiPublishBlockedMessage } from '@/config/ai'
 import { mockResponses } from '@/lib/ai/mock/fixtures'
 import { aiRateLimiter } from '@/lib/ai/rateLimit'
 import { findSiteSamples } from '@/lib/ai/samples'
+import { getMonthlyTokens } from '@/lib/ai/usage'
 import { aiEndpoints } from '@/payload/endpoints/ai'
 import { seed } from '@/payload/seed/seed'
 import { seedAiStyle } from '@/payload/seed/styleSamples/seedAiStyle'
@@ -137,7 +138,9 @@ describe('endpointy AI', () => {
 
   it('każda akcja odpowiada poprawnie z mockiem', async () => {
     for (const action of actions) {
-      expect((await call(action, validInputs[action])).status, action).toBe(200)
+      const response = await call(action, validInputs[action])
+      expect(response.status, action).toBe(200)
+      await response.text()
     }
   })
 
@@ -153,6 +156,20 @@ describe('endpointy AI', () => {
     expect(events.at(-1)?.warnings?.[0]).toContain('DO WERYFIKACJI')
     const { totalDocs } = await payload.count({ collection: 'ai-usage' })
     expect(totalDocs).toBe(1)
+  })
+
+  it('jedno wywołanie szkicu to jeden wpis użycia i jedno doliczenie do limitu', async () => {
+    expect(await getMonthlyTokens(payload)).toBe(0)
+    await (await call('blog-draft', validInputs['blog-draft'])).text()
+    const { docs } = await payload.find({ collection: 'ai-usage', depth: 0 })
+    expect(docs).toHaveLength(1)
+    expect(docs[0]).toMatchObject({
+      action: 'blog-draft',
+      inputTokens: 1000,
+      outputTokens: 400,
+      limitTokens: 1400,
+    })
+    expect(await getMonthlyTokens(payload)).toBe(1400)
   })
 
   it('użycia AI nie widać bez logowania', async () => {

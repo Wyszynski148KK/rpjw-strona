@@ -1,4 +1,7 @@
+import { passwordResetEmail } from '@/lib/email/templates'
+import { getAbsoluteUrl, getDisplayHost } from '@/lib/seo/paths'
 import { isAdmin, isAdminField, isAdminOrSelf } from '@/payload/access'
+import { inviteUserEndpoint } from '@/payload/endpoints/users/invite'
 
 import { canManageApiKey } from './access/canManageApiKey'
 import { recordLastLogin } from './hooks/recordLastLogin'
@@ -6,6 +9,16 @@ import { recordLastLogin } from './hooks/recordLastLogin'
 import type { CollectionConfig } from 'payload'
 
 const fifteenMinutes = 15 * 60 * 1000
+
+type ResetEmailArgs = { token?: string; user?: { name?: string | null } } | undefined
+
+const resetEmail = (args: ResetEmailArgs) =>
+  passwordResetEmail({
+    name: args?.user?.name,
+    resetUrl: getAbsoluteUrl(`/admin/reset/${args?.token ?? ''}`),
+    siteHost: getDisplayHost(),
+    validHours: 1,
+  })
 
 export const Users: CollectionConfig = {
   slug: 'users',
@@ -17,13 +30,21 @@ export const Users: CollectionConfig = {
     group: 'System',
     useAsTitle: 'name',
     defaultColumns: ['name', 'email', 'role', 'lastLoginAt'],
+    components: {
+      views: { list: { Component: '/components/admin/users/UsersView#UsersView' } },
+    },
     description: 'Osoby z dostępem do panelu. Administrator i Deweloper mają pełny dostęp.',
   },
   auth: {
     maxLoginAttempts: 5,
     lockTime: fifteenMinutes,
     useAPIKey: true,
+    forgotPassword: {
+      generateEmailHTML: (args) => resetEmail(args).html,
+      generateEmailSubject: (args) => resetEmail(args).subject,
+    },
   },
+  endpoints: [inviteUserEndpoint],
   access: {
     admin: ({ req: { user } }) => Boolean(user),
     create: isAdmin,

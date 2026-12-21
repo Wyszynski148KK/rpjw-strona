@@ -3,8 +3,8 @@ import { MetaImageField, OverviewField } from '@payloadcms/plugin-seo/fields'
 import type { Tab, TextareaField, TextField, UploadField } from 'payload'
 
 export const metaLengthLimits = {
-  title: { minLength: 50, maxLength: 60 },
-  description: { minLength: 100, maxLength: 155 },
+  title: { maxLength: 60 },
+  description: { maxLength: 155 },
 } as const
 
 type MetaKind = keyof typeof metaLengthLimits

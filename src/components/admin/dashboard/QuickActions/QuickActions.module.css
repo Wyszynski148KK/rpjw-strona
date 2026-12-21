@@ -1,0 +1,5 @@
+.panel {
+  display: grid;
+  gap: 14px;
+  margin-bottom: 20px;
+}

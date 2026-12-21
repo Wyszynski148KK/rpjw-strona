@@ -6,13 +6,14 @@ import { getAbsoluteUrl } from '@/lib/seo/paths'
 
 import { useOfficePhone } from './useOfficePhone'
 
-export const errorPageTitle = 'Coś poszło nie tak'
+const errorPageTitle = 'Coś poszło nie tak'
 
 export function ErrorView() {
   const phone = useOfficePhone()
 
   return (
     <>
+      <title>{`${errorPageTitle} | Kancelaria Jerzy Wyszyński`}</title>
       <meta name="robots" content="noindex" />
       <SystemPage
         code="500"

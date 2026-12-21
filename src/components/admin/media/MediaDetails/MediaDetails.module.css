@@ -1,0 +1,34 @@
+.details,
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.details h2 {
+  overflow-wrap: anywhere;
+}
+
+.sizes {
+  display: grid;
+  gap: 4px 12px;
+  grid-template-columns: auto 1fr;
+  margin: 0;
+  font-size: 13.5px;
+}
+
+.sizes dt {
+  color: var(--adm-muted);
+}
+
+.sizes dd {
+  margin: 0;
+}
+
+.sizes .after {
+  color: var(--adm-success);
+}
+
+.saved {
+  margin: 0;
+}

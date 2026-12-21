@@ -100,8 +100,13 @@ test('✨ Skróć pokazuje porównanie i po akceptacji zmienia tekst w edytorze'
 })
 
 test('opis specjalizacji wypełnia formularz po akceptacji', async ({ page }, testInfo) => {
-  await page.goto('/admin/collections/specializations/create')
+  const formPath = '/admin/collections/specializations/create'
+  await page.goto(formPath)
+  const formStateSynced = page.waitForResponse(
+    (response) => response.request().method() === 'POST' && response.url().endsWith(formPath),
+  )
   await page.locator('#field-name').fill('Prawo konsumenckie')
+  await (await formStateSynced).finished()
   await page.getByRole('button', { name: 'Napisz opis z AI' }).click()
   const dialog = page.getByRole('dialog', { name: 'Propozycja opisu specjalizacji' })
   await expect(dialog).toBeVisible()
@@ -122,7 +127,24 @@ test('„Styl autora” pokazuje licznik, teksty ze strony i tworzy opis stylu',
   await page.getByRole('button', { name: 'Przeanalizuj moje teksty' }).click()
   await expect(page.locator('#field-styleDescription')).toHaveValue(/Ton: rzeczowy/)
   await page.screenshot({ path: testInfo.outputPath('styl.png'), fullPage: true })
+})
 
+test('zużycie AI widzi tylko Deweloper', async ({ page }, testInfo) => {
+  const token = await login(page)
+  const headers = { Authorization: `JWT ${token}` }
+  expect((await page.request.get('/api/ai-usage', { headers })).status()).toBe(403)
+
+  const developer = {
+    email: `deweloper-${testInfo.project.name}@example.com`,
+    password: 'Haslo-deweloper-e2e-12345',
+  }
+  const created = await page.request.post('/api/users', {
+    headers,
+    data: { ...developer, name: 'Wsparcie techniczne', role: 'developer' },
+  })
+  expect(created.status()).toBe(201)
+  await page.context().clearCookies()
+  expect((await page.request.post('/api/users/login', { data: developer })).status()).toBe(200)
   await page.goto('/admin/collections/ai-usage')
   await expect(page.getByText(/W tym miesiącu:/)).toBeVisible()
   await page.screenshot({ path: testInfo.outputPath('uzycie.png') })

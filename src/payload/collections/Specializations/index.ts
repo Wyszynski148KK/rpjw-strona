@@ -34,9 +34,15 @@ export const Specializations: CollectionConfig = {
     group: 'Treści',
     useAsTitle: 'name',
     defaultColumns: ['name', 'slug', '_status', 'needsReview', 'aiVerified', 'updatedAt'],
-    description:
-      'Przeciągnij uchwyt na liście, aby zmienić kolejność w menu i na stronie. Kolejność zapisuje się od razu.',
     livePreview: livePreviewFor('specializations'),
+    components: {
+      edit: { beforeDocumentControls: ['/components/admin/EditorControls#EditorControls'] },
+      views: {
+        list: {
+          Component: '/components/admin/specializations/SpecializationsView#SpecializationsView',
+        },
+      },
+    },
     preview: (doc) => previewUrlFor('specializations', doc?.slug),
   },
   access: {
@@ -201,12 +207,9 @@ export const Specializations: CollectionConfig = {
                 description:
                   'Pokazywane na dole podstrony jako „Zobacz też”. Wybierz do 3 innych specjalizacji.',
                 components: {
-                  Label: {
-                    path: '/components/admin/SelectionCountLabel#SelectionCountLabel',
-                    clientProps: {
-                      label: 'Powiązane specjalizacje',
-                      max: maxRelatedSpecializations,
-                    },
+                  Field: {
+                    path: '/components/admin/RelatedSpecializationsField#RelatedSpecializationsField',
+                    clientProps: { max: maxRelatedSpecializations },
                   },
                 },
               },

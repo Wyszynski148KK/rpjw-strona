@@ -27,6 +27,9 @@ export const Media: CollectionConfig = {
     group: 'Treści',
     useAsTitle: 'alt',
     defaultColumns: ['filename', 'alt', 'filesize', 'updatedAt'],
+    components: {
+      views: { list: { Component: '/components/admin/media/MediaView#MediaView' } },
+    },
     description:
       'Zdjęcia i grafiki strony. Przeciągnij pliki JPG, PNG, WebP lub AVIF (do 10 MB). Duże zdjęcia zmniejszamy automatycznie do 2560 px.',
   },

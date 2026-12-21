@@ -1,3 +1,5 @@
+export { passwordResetEmail, userInvitationEmail } from './accountAccess'
+export type { AccountAccessData } from './accountAccess'
 export {
   autoReplyLabels,
   autoReplySubject,

@@ -1,14 +1,26 @@
 import type { Tab } from 'payload'
 
-export const aiVisibilityTab: Tab = {
-  label: 'Widoczność w AI',
-  description:
-    'Czy wyszukiwarki i asystenci AI (np. ChatGPT, Perplexity, Claude, Gemini) mogą czytać stronę. Zmiana działa od razu po zapisaniu.',
+export const aiTab: Tab = {
+  label: 'Sztuczna inteligencja (AI)',
   fields: [
+    {
+      name: 'aiEnabled',
+      label: 'Asystent AI włączony',
+      type: 'checkbox',
+      defaultValue: false,
+      admin: {
+        description:
+          'Wyłączenie ukrywa przyciski asystenta AI w całym panelu. Po zapisaniu odśwież stronę panelu (F5).',
+      },
+    },
     {
       name: 'aiVisibility',
       label: 'Widoczność w AI',
       type: 'group',
+      admin: {
+        description:
+          'Czy wyszukiwarki i asystenci AI (np. ChatGPT, Perplexity, Claude, Gemini) mogą czytać stronę. Zmiana działa od razu po zapisaniu.',
+      },
       fields: [
         {
           name: 'allowSearchBots',

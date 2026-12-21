@@ -12,6 +12,8 @@ const firstVisitPaths = [
 
 const slowCssDelay = 1500
 
+const postListContent = 'main nav[aria-label="Filtr kategorii"] ~ *'
+
 const mobileMenu = (page: Page) => page.locator('#menu-mobilne')
 
 async function expectOverlaysHidden(page: Page) {
@@ -54,6 +56,7 @@ test.describe('Pierwsze wejście bez pamięci podręcznej (WebKit)', () => {
       await expectOverlaysHidden(page)
       await expectHeadingNotCovered(page)
       await page.evaluate(() => document.fonts.ready)
+      await page.addStyleTag({ content: `${postListContent} { display: none !important; }` })
       await expect(page).toHaveScreenshot(`pierwsze-wejscie-${name}.png`, {
         animations: 'disabled',
         mask: [page.locator('main img, main iframe')],

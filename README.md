@@ -78,6 +78,8 @@ Zatrzymanie bazy: `docker compose -f docker-compose.dev.yml down` (dodaj `-v`, �
 - E2E: przy pierwszym uruchomieniu zainstaluj przeglądarki `pnpm exec playwright install chromium webkit`, potem `pnpm test:e2e`. Playwright sam uruchamia `pnpm dev` (lub używa działającego serwera) i testuje w 4 projektach: `mobile` (Pixel 7), `tablet` (iPad gen 7), `desktop-chrome`, `desktop-webkit`. Wymaga działającej bazy. Jeden projekt: `pnpm test:e2e --project=mobile`. Z `E2E_SERVER=build` Playwright uruchamia zbudowaną aplikację (`pnpm start`) zamiast `pnpm dev` – tak działa CI (testy `/dev/ui` są wtedy pomijane). Porównania zrzutów ekranu działają tylko na Windows (wzorce `*-win32.png`).
 - E2E pierwszego seeda: `pnpm test:e2e:seed` – sprawdza, że strona główna zwraca 404 na pustej bazie, a po `pnpm seed` od razu 200 (bez restartu). Wymaga `pnpm build` i osobnej, pustej bazy po migracjach w `E2E_SEED_DATABASE_URL` (nigdy deweloperskiej `rpjw`); serwer startuje na porcie 3100, a test czyści `.next/cache/fetch-cache`.
 
+- Pełne CI lokalnie: `pnpm ci:local` – odtwarza `.github/workflows/ci.yml`: kopiuje pliki repozytorium (bez `.env` i plików ignorowanych) do katalogu tymczasowego `rpjw-ci-local`, uruchamia osobne kontenery PostgreSQL (port 55432) i Mailpit, a potem lint, typy, testy jednostkowe i integracyjne, walidację Caddy, build, wszystkie konfiguracje `playwright.*.config.ts`, audyt SEO i build stagingu. Na końcu wypisuje podsumowanie i ścieżkę do logów. Wymaga działającego Dockera i wolnych portów 3000, 3100, 3200, 3300 i 3400 (zatrzymaj `pnpm dev`). Baza deweloperska nie jest używana. Jedyna różnica w testach: zestawy z `fullyParallel` w konfiguracji idą lokalnie na maks. 4 workerach (CI: 1), a zrzuty ekranu są porównywane, bo wzorce istnieją tylko dla Windows. Tylko wybrane części z wymaganymi krokami: `pnpm ci:local --only=e2e-forms,e2e-panel`. Test `tests/ci/ciLocal.test.ts` pilnuje, żeby lista kroków zgadzała się z workflow.
+
 ### Zmienne środowiskowe
 
 Pełna lista w `.env.example`. Sekrety tylko w zmiennych środowiskowych, nigdy w kodzie ani po stronie klienta (poza `NEXT_PUBLIC_*`).
@@ -116,6 +118,7 @@ Pełna lista w `.env.example`. Sekrety tylko w zmiennych środowiskowych, nigdy 
 | `pnpm test:e2e:reviews`         | e2e opinii Google: karuzela i panel (`E2E_REVIEWS_DATABASE_URL`, build, wolny port 3000)            |
 | `pnpm test:e2e:ai`              | e2e asystenta AI w panelu z odpowiedziami testowymi (`E2E_AI_DATABASE_URL`, build, wolny port 3000) |
 | `pnpm test:e2e:seed`            | e2e pierwszego seeda na pustej bazie (`E2E_SEED_DATABASE_URL`)                                      |
+| `pnpm ci:local`                 | to samo co CI na GitHubie, na czystej kopii repozytorium i czystych bazach (przed każdym pushem)    |
 | `pnpm format`                   | formatowanie Prettierem                                                                             |
 | `pnpm seed`                     | dane startowe                                                                                       |
 | `pnpm style-samples:generate`   | próbki stylu z `_design/probki-stylu/wpisy` → `src/payload/seed/data/styleSamples.json`             |

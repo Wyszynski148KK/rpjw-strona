@@ -1,28 +1,24 @@
-import { formatCount } from '@/lib/utils/plural'
-
 export type LengthStatus = 'empty' | 'tooShort' | 'good' | 'tooLong'
 
-const characterForms = ['znak', 'znaki', 'znaków'] as const
+const goodLengthRatio = 0.6
 
-const statusLabels: Record<LengthStatus, string> = {
-  empty: 'Puste – uzupełni się przy zapisie',
-  tooShort: 'Za krótko',
-  good: 'Dobra długość',
-  tooLong: 'Za długo',
+const statusHints: Record<LengthStatus, string> = {
+  empty: 'puste – uzupełni się przy zapisie',
+  tooShort: 'może być dłuższy',
+  good: 'dobra długość',
+  tooLong: 'za długi – Google go przytnie',
 }
 
-export function getLengthStatus(
-  length: number,
-  minLength: number,
-  maxLength: number,
-): LengthStatus {
+export function getLengthStatus(length: number, maxLength: number): LengthStatus {
   if (length === 0) return 'empty'
-  if (length < minLength) return 'tooShort'
   if (length > maxLength) return 'tooLong'
-  return 'good'
+  return length >= maxLength * goodLengthRatio ? 'good' : 'tooShort'
 }
 
-export function describeLength(length: number, minLength: number, maxLength: number): string {
-  const status = getLengthStatus(length, minLength, maxLength)
-  return `${statusLabels[status]}: ${formatCount(length, characterForms)} (zalecane ${minLength}–${maxLength})`
+export function getMeterWidth(length: number, maxLength: number): string {
+  return `${Math.min(100, Math.round((length / maxLength) * 100))}%`
+}
+
+export function describeLength(length: number, maxLength: number): string {
+  return `${length} / ${maxLength} znaków – ${statusHints[getLengthStatus(length, maxLength)]}`
 }

@@ -1,0 +1,17 @@
+.search {
+  display: flex;
+  flex: 0 1 340px;
+  gap: 8px;
+  max-width: 460px;
+  margin-bottom: 14px;
+}
+
+.search input {
+  min-height: 42px;
+}
+
+@media (width <= 820px) {
+  .search {
+    flex: 1 1 100%;
+  }
+}

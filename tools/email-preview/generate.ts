@@ -1,8 +1,14 @@
 import { mkdirSync, writeFileSync } from 'node:fs'
 import path from 'node:path'
 
-import { inquiryAutoReplyEmail, inquiryNotificationEmail } from '@/lib/email/templates'
 import {
+  inquiryAutoReplyEmail,
+  inquiryNotificationEmail,
+  passwordResetEmail,
+  userInvitationEmail,
+} from '@/lib/email/templates'
+import {
+  accountAccessSample,
   autoReplySample,
   longMessageSample,
   notificationSample,
@@ -42,6 +48,16 @@ const variants: Array<{ file: string; title: string; email: EmailContent }> = [
     file: 'potwierdzenie-dluga-wiadomosc',
     title: 'Potwierdzenie dla nadawcy – długa wiadomość, bez tematu',
     email: inquiryAutoReplyEmail({ ...autoReplySample, topic: null, message: longMessageSample }),
+  },
+  {
+    file: 'reset-hasla',
+    title: 'Panel – reset hasła',
+    email: passwordResetEmail(accountAccessSample),
+  },
+  {
+    file: 'zaproszenie',
+    title: 'Panel – zaproszenie użytkownika',
+    email: userInvitationEmail({ ...accountAccessSample, validHours: 72 }),
   },
 ]
 

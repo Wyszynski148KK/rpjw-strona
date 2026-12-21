@@ -14,7 +14,7 @@ import { useState } from 'react'
 
 import { cx } from '@/lib/utils/cx'
 
-import { describeLength, getLengthStatus } from './getLengthStatus'
+import { describeLength, getLengthStatus, getMeterWidth } from './getLengthStatus'
 import styles from './SeoMetaField.module.css'
 
 import type { TextFieldClientProps } from 'payload'
@@ -24,7 +24,6 @@ export type SeoMetaKind = 'title' | 'description'
 export type SeoMetaFieldProps = Omit<TextFieldClientProps, 'field'> & {
   field: TextFieldClientProps['field']
   kind: SeoMetaKind
-  minLength: number
   maxLength: number
 }
 
@@ -44,14 +43,7 @@ export async function requestGeneratedMeta(
   return result ?? ''
 }
 
-export function SeoMetaField({
-  field,
-  path,
-  readOnly,
-  kind,
-  minLength,
-  maxLength,
-}: SeoMetaFieldProps) {
+export function SeoMetaField({ field, path, readOnly, kind, maxLength }: SeoMetaFieldProps) {
   const { value, setValue, showError } = useField<string>({ path })
   const { getData } = useForm()
   const { collectionSlug } = useDocumentInfo()
@@ -59,7 +51,7 @@ export function SeoMetaField({
   const inputId = `field-${path.replace(/\./g, '__')}`
   const counterId = `${inputId}-counter`
   const length = (value ?? '').length
-  const status = getLengthStatus(length, minLength, maxLength)
+  const status = getLengthStatus(length, maxLength)
   const description =
     typeof field.admin?.description === 'string' ? field.admin.description : undefined
 
@@ -106,8 +98,11 @@ export function SeoMetaField({
       ) : (
         <input {...inputProps} type="text" />
       )}
+      <div className={cx(styles.meter, styles[status])} aria-hidden="true">
+        <span style={{ width: getMeterWidth(length, maxLength) }} />
+      </div>
       <p id={counterId} className={cx(styles.counter, styles[status])} aria-live="polite">
-        {describeLength(length, minLength, maxLength)}
+        {describeLength(length, maxLength)}
       </p>
       {description ? <FieldDescription description={description} path={path} /> : null}
     </div>

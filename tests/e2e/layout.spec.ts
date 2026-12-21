@@ -1,6 +1,6 @@
-import AxeBuilder from '@axe-core/playwright'
 import { expect, test } from '@playwright/test'
 
+import { expectNoAxeViolations } from './helpers/axe'
 import { waitForHydration } from './helpers/hydration'
 import { deviceProjects, isDesktopProject } from './helpers/projects'
 import { isPendingRoute } from './helpers/routes'
@@ -28,13 +28,6 @@ const implementedRoutes = [
   '/polityka-cookies',
   '/rodo',
 ]
-
-async function expectNoAxeViolations(page: Page) {
-  const results = await new AxeBuilder({ page })
-    .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'])
-    .analyze()
-  expect(results.violations).toEqual([])
-}
 
 async function collectInternalHrefs(page: Page): Promise<string[]> {
   const hrefs = await page

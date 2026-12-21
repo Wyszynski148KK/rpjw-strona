@@ -1,0 +1,72 @@
+.list {
+  display: grid;
+  gap: 8px;
+  max-width: 860px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 14px;
+  border: 1px solid var(--adm-line);
+  border-radius: 2px;
+  background: var(--adm-surface);
+}
+
+.dragged {
+  border-color: var(--adm-gold);
+  box-shadow: 0 10px 24px rgb(0 0 0 / 40%);
+}
+
+.grip {
+  display: grid;
+  color: #9aa1ae;
+  cursor: grab;
+}
+
+.number {
+  width: 22px;
+  color: var(--adm-muted);
+  font-weight: 700;
+}
+
+.name {
+  display: flex;
+  flex: 1;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 8px;
+  min-width: 0;
+}
+
+.name a {
+  color: #fff;
+  font-size: 14.5px;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.name a:hover {
+  color: #e2ac6b;
+}
+
+@media (width <= 820px) {
+  .item {
+    gap: 8px;
+    padding: 10px 12px;
+  }
+
+  .item button {
+    min-width: 40px;
+    min-height: 40px;
+  }
+
+  .grip,
+  .edit {
+    display: none;
+  }
+}

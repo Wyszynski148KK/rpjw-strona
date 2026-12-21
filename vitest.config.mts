@@ -13,7 +13,7 @@ export default defineConfig({
     environment: 'jsdom',
     globals: true,
     setupFiles: ['./tests/setup.ts'],
-    include: ['src/**/*.test.{ts,tsx}', 'tests/deploy/**/*.test.ts'],
+    include: ['src/**/*.test.{ts,tsx}', 'tests/deploy/**/*.test.ts', 'tests/ci/**/*.test.ts'],
     exclude: ['node_modules', '.next', 'tests/e2e'],
     css: { modules: { classNameStrategy: 'non-scoped' } },
   },

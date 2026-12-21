@@ -27,6 +27,7 @@ export function MegaMenu({ link, children }: MegaMenuProps) {
   const panelRef = useRef<HTMLDivElement | null>(null)
   const toggleRef = useRef<HTMLButtonElement | null>(null)
   const closeTimer = useRef<ReturnType<typeof setTimeout> | null>(null)
+  const wasOpenedByHover = useRef(false)
   const { hidden, reveal } = useHiddenUntilOpened(panelRef)
 
   const cancelClose = useCallback(() => {
@@ -45,7 +46,19 @@ export function MegaMenu({ link, children }: MegaMenuProps) {
     setIsOpen(false)
   }, [cancelClose])
 
+  const openOnHover = useCallback(() => {
+    wasOpenedByHover.current = true
+    open()
+  }, [open])
+
+  const toggle = () => {
+    if (isOpen && !wasOpenedByHover.current) close()
+    else open()
+    wasOpenedByHover.current = false
+  }
+
   const scheduleClose = useCallback(() => {
+    wasOpenedByHover.current = false
     cancelClose()
     closeTimer.current = setTimeout(() => setIsOpen(false), megaMenuCloseDelay)
   }, [cancelClose])
@@ -67,17 +80,17 @@ export function MegaMenu({ link, children }: MegaMenuProps) {
     const handleFocusOut = (event: FocusEvent) => {
       if (!(event.relatedTarget instanceof Node) || !item.contains(event.relatedTarget)) close()
     }
-    item.addEventListener('mouseenter', open)
+    item.addEventListener('mouseenter', openOnHover)
     item.addEventListener('mouseleave', scheduleClose)
     item.addEventListener('focusout', handleFocusOut)
     panel?.addEventListener('keydown', onPanelKeyDown)
     return () => {
       panel?.removeEventListener('keydown', onPanelKeyDown)
-      item.removeEventListener('mouseenter', open)
+      item.removeEventListener('mouseenter', openOnHover)
       item.removeEventListener('mouseleave', scheduleClose)
       item.removeEventListener('focusout', handleFocusOut)
     }
-  }, [close, onPanelKeyDown, open, scheduleClose])
+  }, [close, onPanelKeyDown, openOnHover, scheduleClose])
 
   return (
     <li ref={itemRef} className={cx(styles.item, isOpen && styles.open)}>
@@ -90,7 +103,7 @@ export function MegaMenu({ link, children }: MegaMenuProps) {
           aria-expanded={isOpen}
           aria-controls={panelId}
           aria-label={`${link.label} – pokaż listę`}
-          onClick={() => (isOpen ? close() : open())}
+          onClick={toggle}
           onKeyDown={onTriggerKeyDown}
         >
           <Icon name="chevron-down" size={14} />

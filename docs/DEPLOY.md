@@ -170,10 +170,10 @@ Hasła używane w `DATABASE_URL` generuj przez `openssl rand -hex 32` (bez znak�
 
 **Asystent AI w panelu (etap 13).** W `.env.prod` i `.env.staging`:
 
-- `AI_ENABLED` – `true` pozwala używać asystenta; dodatkowo w panelu musi być włączony **Ustawienia globalne → Analityka i AI → Asystent AI włączony**.
+- `AI_ENABLED` – `true` pozwala używać asystenta; dodatkowo w panelu musi być włączony **Ustawienia globalne → Sztuczna inteligencja (AI) → Asystent AI włączony**.
 - `ANTHROPIC_API_KEY`, `ANTHROPIC_MODEL` – klucz z konsoli Anthropic (osobny dla stagingu i produkcji) i identyfikator modelu. Bez nich asystent jest wyłączony.
 - `AI_MOCK` – na serwerze zawsze `false`; `true` zwraca stałe odpowiedzi testowe bez wywołania API.
-- `AI_MONTHLY_TOKEN_LIMIT` – miesięczny limit tokenów dla całego panelu (domyślnie 2 000 000). Liczą się tokeny wejściowe, wyjściowe i zapis do pamięci podręcznej, a odczyt z pamięci podręcznej w 1/10. Bieżące użycie: panel → System → Użycie AI.
+- `AI_MONTHLY_TOKEN_LIMIT` – miesięczny limit tokenów dla całego panelu (domyślnie 2 000 000). Liczą się tokeny wejściowe, wyjściowe i zapis do pamięci podręcznej, a odczyt z pamięci podręcznej w 1/10. Bieżące użycie: panel → Deweloper → Zużycie AI (widoczne tylko dla roli Deweloper).
 - `AI_STYLE_SAMPLES_LIMIT` – łączna długość próbek stylu w jednym zapytaniu (domyślnie 30 000 znaków).
 
 Zmienne są czytane w czasie działania: po zmianie wystarczy `docker compose up -d app-staging` (lub `app-prod`).

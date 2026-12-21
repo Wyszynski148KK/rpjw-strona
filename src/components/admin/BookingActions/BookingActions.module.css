@@ -3,10 +3,10 @@
   gap: 12px;
   margin-bottom: 24px;
   padding: 16px 20px;
-  border: 1px solid #dcc39e;
+  border: 1px solid var(--adm-gold);
   border-radius: 2px;
-  background: #f5f3ee;
-  color: #131313;
+  background: var(--adm-surface);
+  color: var(--adm-text);
 }
 
 .lead {
@@ -46,13 +46,13 @@
 }
 
 .secondary {
-  background: #fff;
-  color: #131313;
+  background: transparent;
+  color: var(--adm-text);
 }
 
 .error {
   margin: 0;
-  color: #8a1c1c;
+  color: var(--adm-error);
 }
 
 .error a {
