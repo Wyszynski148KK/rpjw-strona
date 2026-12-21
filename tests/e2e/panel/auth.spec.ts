@@ -47,6 +47,10 @@ test('reset hasła nie zdradza, czy konto istnieje', async ({ page }) => {
   await page.goto('/admin/forgot')
   await page.getByLabel('E-mail').fill('nie-ma-takiego@example.com')
   await page.locator('form button[type="submit"]').click()
-  await expect(page.getByRole('status')).toBeVisible()
+  const confirmation = page.getByRole('status').filter({ hasText: 'Jeśli konto istnieje' })
+  await expect(confirmation).toBeVisible()
+  await expect(confirmation).toHaveText(
+    'Jeśli konto istnieje, wysłaliśmy link do ustawienia nowego hasła.',
+  )
   await expectNoAxeViolations(page)
 })
