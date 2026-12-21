@@ -1,6 +1,6 @@
-import AxeBuilder from '@axe-core/playwright'
 import { expect, test } from '@playwright/test'
 
+import { expectNoAxeViolations } from './helpers/axe'
 import { isBuildServer } from './helpers/environment'
 
 test.describe('Strona deweloperska /dev/ui', () => {
@@ -12,10 +12,7 @@ test.describe('Strona deweloperska /dev/ui', () => {
     expect(response?.status()).toBe(200)
     await expect(page.getByRole('heading', { level: 1 })).toHaveCount(1)
 
-    const accessibility = await new AxeBuilder({ page })
-      .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'])
-      .analyze()
-    expect(accessibility.violations).toEqual([])
+    await expectNoAxeViolations(page)
   })
 
   test('treść akordeonu i linki są w HTML bez JavaScriptu', async ({ request }) => {

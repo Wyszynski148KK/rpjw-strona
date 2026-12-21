@@ -1,6 +1,7 @@
 import { expect, test } from '@playwright/test'
 
 import { findDocs, loginAsAdmin } from './panelApi'
+import { expectNoHorizontalScroll } from '../helpers/horizontalScroll'
 
 test.beforeEach(async ({ page }) => {
   await loginAsAdmin(page)
@@ -49,6 +50,7 @@ test('podgląd na żywo otwiera się w trzech szerokościach', async ({ page }, 
   if (!isPreviewRemembered) await previewToggle.click()
   const preview = page.frameLocator('iframe.iframe-loader__iframe')
   await expect(preview.getByRole('heading', { level: 1 })).toBeVisible({ timeout: 20_000 })
+  await expectNoHorizontalScroll(page)
   await page.locator('.live-preview-toolbar-controls__breakpoint').click()
   for (const name of ['Telefon', 'Tablet', 'Desktop']) {
     await expect(page.getByRole('button', { name, exact: true })).toBeVisible()

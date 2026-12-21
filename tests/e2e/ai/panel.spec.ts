@@ -100,8 +100,13 @@ test('✨ Skróć pokazuje porównanie i po akceptacji zmienia tekst w edytorze'
 })
 
 test('opis specjalizacji wypełnia formularz po akceptacji', async ({ page }, testInfo) => {
-  await page.goto('/admin/collections/specializations/create')
+  const formPath = '/admin/collections/specializations/create'
+  await page.goto(formPath)
+  const formStateSynced = page.waitForResponse(
+    (response) => response.request().method() === 'POST' && response.url().endsWith(formPath),
+  )
   await page.locator('#field-name').fill('Prawo konsumenckie')
+  await (await formStateSynced).finished()
   await page.getByRole('button', { name: 'Napisz opis z AI' }).click()
   const dialog = page.getByRole('dialog', { name: 'Propozycja opisu specjalizacji' })
   await expect(dialog).toBeVisible()

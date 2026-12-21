@@ -28,6 +28,15 @@ describe('ErrorView', () => {
     expect(fetchMock).toHaveBeenCalledWith('/next/office-phone', expect.anything())
   })
 
+  it('ustawia własny tytuł strony', () => {
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async () => Response.json({ phone: null })),
+    )
+    render(<ErrorView />)
+    expect(document.title).toBe('Coś poszło nie tak | Kancelaria Jerzy Wyszyński')
+  })
+
   it('działa także wtedy, gdy nie uda się pobrać telefonu', async () => {
     vi.stubGlobal(
       'fetch',

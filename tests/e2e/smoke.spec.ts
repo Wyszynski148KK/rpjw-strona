@@ -1,5 +1,6 @@
-import AxeBuilder from '@axe-core/playwright'
 import { expect, test } from '@playwright/test'
+
+import { expectNoAxeViolations } from './helpers/axe'
 
 test.describe('Smoke', () => {
   test('strona główna zwraca 200 i nie ma błędów dostępności', async ({ page }) => {
@@ -9,10 +10,7 @@ test.describe('Smoke', () => {
     await expect(page.locator('html')).toHaveAttribute('lang', 'pl')
     await expect(page.getByRole('heading', { level: 1 })).toHaveCount(1)
 
-    const accessibility = await new AxeBuilder({ page })
-      .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'])
-      .analyze()
-    expect(accessibility.violations).toEqual([])
+    await expectNoAxeViolations(page)
   })
 
   test('panel /admin się ładuje', async ({ page }) => {

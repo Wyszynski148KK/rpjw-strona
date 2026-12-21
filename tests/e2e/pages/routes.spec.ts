@@ -12,6 +12,7 @@ for (const route of pageRoutes) {
     }) => {
       const response = await page.goto(route, { waitUntil: 'networkidle' })
       expect(response?.status()).toBe(200)
+      await expect(page).toHaveTitle(/\S/)
       await expect(page.locator('h1')).toHaveCount(1)
 
       const levels = await page
@@ -45,3 +46,21 @@ test('nieistniejąca strona zwraca 404 z jednym H1', async ({ page }) => {
   await expect(page.locator('main a[href="/umow-spotkanie"]')).toBeVisible()
   await expectNoAxeViolations(page)
 })
+
+const systemPageTitles = [
+  { path: '/dziekujemy', status: 200, title: /^Dziękuję za wiadomość/ },
+  { path: '/mapa-strony', status: 200, title: /^Mapa strony/ },
+  { path: '/szukaj', status: 200, title: /^Wyniki wyszukiwania/ },
+  { path: '/szukaj?q=bank', status: 200, title: /^Wyniki wyszukiwania/ },
+  { path: '/tej-strony-nie-ma', status: 404, title: /^404 – Nie znaleziono strony/ },
+  { path: '/blog/tego-wpisu-nie-ma', status: 404, title: /^404 – Nie znaleziono strony/ },
+  { path: '/nie/ma/takiej/trasy', status: 404, title: /^404 – Nie znaleziono strony/ },
+]
+
+for (const { path, status, title } of systemPageTitles) {
+  test(`strona systemowa ${path} ma własny tytuł`, async ({ page }) => {
+    const response = await page.goto(path)
+    expect(response?.status()).toBe(status)
+    await expect(page).toHaveTitle(title)
+  })
+}

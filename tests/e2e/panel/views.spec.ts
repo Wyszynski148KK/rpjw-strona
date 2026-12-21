@@ -2,9 +2,8 @@ import { expect, test } from '@playwright/test'
 
 import { findDocs, loginAsAdmin } from './panelApi'
 import { expectNoAxeViolations } from '../helpers/axe'
+import { expectNoHorizontalScroll } from '../helpers/horizontalScroll'
 import { isDesktopProject } from '../helpers/projects'
-
-import type { Page } from '@playwright/test'
 
 const payloadOwnMarkup = ['.doc-tabs__tabs', '.popup-button']
 
@@ -28,13 +27,6 @@ const views = [
   { name: 'uzytkownicy', path: '/admin/collections/users', heading: 'Użytkownicy' },
   { name: 'konto', path: '/admin/account', heading: 'Moje konto' },
 ]
-
-async function expectNoHorizontalScroll(page: Page) {
-  const overflow = await page.evaluate(
-    () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
-  )
-  expect(overflow).toBeLessThanOrEqual(0)
-}
 
 test.beforeEach(async ({ page }) => {
   await loginAsAdmin(page)

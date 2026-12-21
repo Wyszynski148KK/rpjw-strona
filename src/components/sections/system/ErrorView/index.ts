@@ -1,1 +1,1 @@
-export { ErrorView, errorPageTitle } from './ErrorView'
+export { ErrorView } from './ErrorView'

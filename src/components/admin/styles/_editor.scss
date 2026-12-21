@@ -27,6 +27,10 @@
   }
 }
 
+.document-fields--force-sidebar-wrap {
+  --main-field-margin: calc(var(--gutter-h) * -1);
+}
+
 .live-preview-toggler {
   min-width: 40px;
   min-height: 36px;
