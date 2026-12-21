@@ -1,4 +1,4 @@
-import { fireEvent, render, screen, waitFor } from '@testing-library/react'
+import { act, fireEvent, render, screen, waitFor } from '@testing-library/react'
 
 import { ContactForm } from './ContactForm'
 import { messageHintText } from './MessageHint'
@@ -191,18 +191,39 @@ describe('ContactForm – Turnstile', () => {
     )
   })
 
+  it('wczytuje widżet, gdy formularz zbliża się do ekranu', async () => {
+    const observed: Element[] = []
+    let notify: (entries: { isIntersecting: boolean }[]) => void = () => undefined
+    vi.stubGlobal(
+      'IntersectionObserver',
+      class {
+        constructor(callback: typeof notify) {
+          notify = callback
+        }
+        observe = (element: Element) => observed.push(element)
+        disconnect = () => undefined
+      },
+    )
+    const renderWidget = vi.fn(() => 'widget-1')
+    window.turnstile = { render: renderWidget, reset: vi.fn(), remove: vi.fn() }
+    render(<ContactForm variant="short" turnstileSiteKey="klucz" />)
+    expect(observed).toEqual([screen.getByRole('form')])
+    expect(renderWidget).not.toHaveBeenCalled()
+    act(() => notify([{ isIntersecting: true }]))
+    await waitFor(() => expect(renderWidget).toHaveBeenCalled())
+    vi.unstubAllGlobals()
+  })
+
   it('po nieudanej weryfikacji resetuje widżet i pokazuje alert', async () => {
     const reset = vi.fn()
-    window.turnstile = {
-      render: (_, options) => {
-        options.callback('token')
-        return 'widget-1'
-      },
-      reset,
-      remove: vi.fn(),
-    }
+    const renderWidget = vi.fn((_: HTMLElement, options: { callback: (token: string) => void }) => {
+      options.callback('token')
+      return 'widget-1'
+    })
+    window.turnstile = { render: renderWidget, reset, remove: vi.fn() }
     const submit = vi.fn(async (): Promise<ContactResult> => ({ status: 'verificationFailed' }))
     render(<ContactForm variant="short" turnstileSiteKey="klucz" submit={submit} />)
+    await waitFor(() => expect(renderWidget).toHaveBeenCalled())
     fillShort()
     fireEvent.click(sendButton())
     await waitFor(() => expect(reset).toHaveBeenCalledWith('widget-1'))

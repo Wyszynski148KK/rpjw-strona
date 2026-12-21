@@ -9,6 +9,8 @@
 node_modules
 coverage
 test-results
+.lighthouseci
+lighthouse-report
 playwright-report
 blob-report
 playwright

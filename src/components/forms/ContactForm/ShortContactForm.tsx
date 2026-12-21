@@ -1,24 +1,24 @@
 'use client'
 
-import { zodResolver } from '@hookform/resolvers/zod'
 import { useForm } from 'react-hook-form'
 
 import { Button } from '@/components/ui/Button'
 import { Field } from '@/components/ui/Field'
 import { Input } from '@/components/ui/Input'
 import { Textarea } from '@/components/ui/Textarea'
-import { contactLimits, shortContactSchema } from '@/lib/validation/contact'
+import { contactLimits } from '@/lib/validation/contact'
 
 import { ConsentCheckbox } from './ConsentCheckbox'
 import styles from './ContactForm.module.css'
 import { FormAlert } from './FormAlert'
 import { HoneypotField } from './HoneypotField'
+import { lazyResolver } from './lazyResolver'
 import { MessageHint } from './MessageHint'
 import { TurnstileWidget } from './TurnstileWidget'
 import { useContactSubmission } from './useContactSubmission'
 
 import type { SubmitContact } from './useContactSubmission'
-import type { ShortContactInput, ShortContactValues } from '@/lib/validation/contact'
+import type { ShortContactInput, ShortContactValues } from '@/lib/validation/contactSchemas'
 
 export type ShortContactFormProps = {
   turnstileSiteKey: string | null
@@ -29,6 +29,13 @@ type ShortField = keyof ShortContactInput
 
 const headingId = 'formularz-kontaktowy'
 
+const loadResolver = () =>
+  import('./contactResolvers').then(({ shortContactResolver }) => shortContactResolver)
+
+const preloadResolver = () => void loadResolver().catch(() => undefined)
+
+const resolver = lazyResolver<ShortContactInput, ShortContactValues>(loadResolver)
+
 export function ShortContactForm({ turnstileSiteKey, submit }: ShortContactFormProps) {
   const {
     register,
@@ -36,7 +43,7 @@ export function ShortContactForm({ turnstileSiteKey, submit }: ShortContactFormP
     setError,
     formState: { errors, isSubmitting },
   } = useForm<ShortContactInput, unknown, ShortContactValues>({
-    resolver: zodResolver(shortContactSchema),
+    resolver,
     defaultValues: { name: '', email: '', message: '', consent: false },
     shouldFocusError: true,
   })
@@ -54,6 +61,7 @@ export function ShortContactForm({ turnstileSiteKey, submit }: ShortContactFormP
       className={styles.form}
       data-variant="short"
       onSubmit={handleSubmit((values) => submission.send(values))}
+      onFocus={preloadResolver}
       noValidate
       aria-labelledby={headingId}
     >

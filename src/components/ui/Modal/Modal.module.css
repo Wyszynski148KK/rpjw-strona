@@ -8,6 +8,10 @@
   background: var(--color-overlay);
 }
 
+.backdrop[hidden] {
+  display: none;
+}
+
 .modal {
   position: relative;
   width: 100%;

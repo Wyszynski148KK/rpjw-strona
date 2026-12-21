@@ -566,6 +566,8 @@ Każde wdrożenie (staging i produkcja), tuż przed `deploy.sh`:
 
 Staging wdraża się dopiero po **udanym** CI dla danego commita na `develop`; nieudane CI zatrzymuje wdrożenie. Repozytorium jest prywatne na planie GitHub Free, więc GitHub nie zablokuje przycisku „Merge” przy czerwonym CI (brak branch protection) – **nie scalaj PR, dopóki CI nie jest zielone**.
 
+Nagłówki bezpieczeństwa wysyła aplikacja (`src/config/httpHeaders.ts`, podłączone w `next.config.ts`), a Caddy powtarza je z tymi samymi wartościami (test `httpHeaders.test.ts` pilnuje zgodności). Content-Security-Policy ustawia tylko aplikacja: nowa usługa zewnętrzna (skrypt, ramka, mapa, tag w GTM) wymaga dopisania jej domeny w `contentSecuritySources`, inaczej przeglądarka ją zablokuje.
+
 Na stagingu (`NEXT_PUBLIC_SITE_ENV=staging`) aplikacja zwraca `robots.txt` z `Disallow: /`, każda strona ma `<meta name="robots" content="noindex, nofollow">`, a w prawym górnym rogu widać wstążkę „Wersja testowa”. Dodatkowo Caddy wysyła nagłówek `X-Robots-Tag` i wymaga basic auth.
 
 Limit planu Free: 2000 minut Actions miesięcznie dla repozytoriów prywatnych. Jeden przebieg CI to ok. 15–25 minut (głównie e2e na 4 urządzeniach), wdrożenie ok. 10 minut. Zużycie: Settings → Billing and plans.

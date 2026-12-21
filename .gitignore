@@ -19,6 +19,9 @@ playwright-report-ai/
 playwright-report-panel/
 playwright-report-seo/
 playwright-report-coming-soon/
+playwright-report-journeys/
+.lighthouseci/
+lighthouse-report/
 blob-report/
 email-previews/
 playwright/.cache/

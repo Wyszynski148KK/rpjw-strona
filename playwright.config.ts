@@ -21,6 +21,7 @@ export default defineConfig({
     'ai/**',
     'panel/**',
     'seo/**',
+    'journeys/**',
   ],
   grep: runExternalTests ? externalTag : undefined,
   grepInvert: runExternalTests ? undefined : externalTag,

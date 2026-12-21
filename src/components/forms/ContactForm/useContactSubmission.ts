@@ -5,12 +5,8 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 
 import { thankYouPath } from '@/lib/seo/paths'
 
-import type {
-  ContactFieldErrors,
-  ContactResult,
-  ContactSubmission,
-  ContactVariant,
-} from '@/lib/validation/contact'
+import type { ContactFieldErrors, ContactResult, ContactVariant } from '@/lib/validation/contact'
+import type { ContactSubmission } from '@/lib/validation/contactSchemas'
 
 export type SubmitContact = (submission: ContactSubmission) => Promise<ContactResult>
 

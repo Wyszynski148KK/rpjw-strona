@@ -2,6 +2,8 @@
 
 import { useEffect, useRef } from 'react'
 
+import { useInView } from '@/hooks/useInView'
+
 import styles from './ContactForm.module.css'
 
 type TurnstileRenderOptions = {
@@ -56,14 +58,22 @@ export type TurnstileWidgetProps = {
 
 export function TurnstileWidget({ siteKey, onToken, resetSignal = 0 }: TurnstileWidgetProps) {
   const containerRef = useRef<HTMLDivElement>(null)
+  const formRef = useRef<HTMLFormElement | null>(null)
   const widgetIdRef = useRef<string | null>(null)
   const onTokenRef = useRef(onToken)
+
+  useEffect(() => {
+    formRef.current = containerRef.current?.closest('form') ?? null
+  }, [])
+
+  const isFormNearViewport = useInView(formRef, { rootMargin: '600px 0px' })
 
   useEffect(() => {
     onTokenRef.current = onToken
   }, [onToken])
 
   useEffect(() => {
+    if (!isFormNearViewport) return
     let cancelled = false
     loadTurnstile()
       .then((api) => {
@@ -83,7 +93,7 @@ export function TurnstileWidget({ siteKey, onToken, resetSignal = 0 }: Turnstile
       if (widgetIdRef.current) window.turnstile?.remove(widgetIdRef.current)
       widgetIdRef.current = null
     }
-  }, [siteKey])
+  }, [isFormNearViewport, siteKey])
 
   useEffect(() => {
     if (resetSignal === 0 || !widgetIdRef.current) return

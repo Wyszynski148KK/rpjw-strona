@@ -25,6 +25,7 @@ export type ModalProps = {
   icon?: ReactNode
   initialFocus?: 'firstControl' | 'dialog'
   className?: string
+  prerenderedId?: string
 }
 
 export function Modal({
@@ -39,6 +40,7 @@ export function Modal({
   icon,
   initialFocus = 'firstControl',
   className,
+  prerenderedId,
 }: ModalProps) {
   const isClient = useIsClient()
   const dialogRef = useRef<HTMLDivElement>(null)
@@ -61,14 +63,22 @@ export function Modal({
     return () => document.removeEventListener('keydown', handleKeyDown)
   }, [open, onClose])
 
-  if (!open || !isClient) return null
+  if (!prerenderedId && (!open || !isClient)) return null
 
   const handleBackdropClick = (event: MouseEvent<HTMLDivElement>) => {
     if (closeOnBackdrop && event.target === event.currentTarget) onClose()
   }
 
-  return createPortal(
-    <div className={styles.backdrop} onClick={handleBackdropClick} role="presentation">
+  const modal = (
+    <div
+      id={prerenderedId}
+      className={styles.backdrop}
+      onClick={handleBackdropClick}
+      role="presentation"
+      hidden={!open}
+      data-nosnippet={prerenderedId ? '' : undefined}
+      suppressHydrationWarning
+    >
       <div
         ref={dialogRef}
         role="dialog"
@@ -79,7 +89,10 @@ export function Modal({
         className={cx(styles.modal, className)}
       >
         {icon && <div className={styles.icon}>{icon}</div>}
-        <h2 id={titleId} className={cx('h3', styles.title, showCloseButton && styles.titleWithClose)}>
+        <h2
+          id={titleId}
+          className={cx('h3', styles.title, showCloseButton && styles.titleWithClose)}
+        >
           {title}
         </h2>
         {children}
@@ -90,7 +103,8 @@ export function Modal({
           </button>
         )}
       </div>
-    </div>,
-    document.body,
+    </div>
   )
+
+  return prerenderedId ? modal : createPortal(modal, document.body)
 }

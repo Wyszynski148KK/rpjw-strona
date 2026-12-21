@@ -12,6 +12,7 @@ export function TopBar() {
           width={1000}
           height={166}
           sizes="(min-width: 641px) 290px, 217px"
+          loading="eager"
           className={styles.logo}
         />
       </Link>

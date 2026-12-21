@@ -1,12 +1,11 @@
+import { fullContactMessages, shortContactMessages } from './contact'
 import {
   collectFieldErrors,
   contactSubmissionSchema,
-  fullContactMessages,
   fullContactSchema,
   isValidPhone,
-  shortContactMessages,
   shortContactSchema,
-} from './contact'
+} from './contactSchemas'
 
 const validFull = {
   name: 'Jan Kowalski',

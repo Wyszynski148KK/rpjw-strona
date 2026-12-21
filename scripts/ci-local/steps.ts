@@ -79,7 +79,7 @@ const applicationSteps: CiStep[] = [
   {
     id: 'browsers',
     name: 'Instalacja przeglądarek Playwright',
-    command: 'pnpm exec playwright install chromium webkit',
+    command: 'pnpm exec playwright install chromium webkit firefox',
     needs: ['install'],
   },
   {
@@ -108,6 +108,17 @@ const applicationSteps: CiStep[] = [
   isolatedE2eStep('ai', 'E2E asystenta AI w panelu'),
   isolatedE2eStep('panel', 'E2E panelu administracyjnego', mailpitEnv),
   isolatedE2eStep('seo', 'E2E SEO'),
+  { ...isolatedE2eStep('journeys', 'E2E ścieżek klienta'), hasParallelTests: true },
+  {
+    id: 'lighthouse',
+    name: 'Lighthouse (budżety jakości)',
+    command: 'pnpm lighthouse',
+    env: {
+      DATABASE_URL: databaseUrl('rpjw_ci_e2e_journeys'),
+      APP_INTERNAL_URL: 'http://localhost:3600',
+    },
+    needs: ['build', 'e2e-journeys'],
+  },
   {
     id: 'e2e-coming-soon',
     name: 'E2E strony „w przygotowaniu”',

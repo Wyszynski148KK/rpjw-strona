@@ -6,7 +6,7 @@ import {
   ConsentModeDefaults,
 } from '@/components/consent/AnalyticsScripts'
 import { ConsentProvider } from '@/components/consent/ConsentProvider'
-import { CookieBanner } from '@/components/consent/CookieBanner'
+import { CookieBanner, CookieBannerOpener } from '@/components/consent/CookieBanner'
 import { CookieSettingsModal } from '@/components/consent/CookieSettingsModal'
 import { Dock } from '@/components/layout/Dock'
 import { DraftBanner } from '@/components/layout/DraftBanner'
@@ -89,6 +89,7 @@ export default async function RootLayout({ children }: RootLayoutProps) {
         <ConsentProvider>
           <Footer contact={contact} cta={cta} specializations={specializations} footer={footer} />
           <CookieBanner />
+          <CookieBannerOpener />
           <CookieSettingsModal />
           {analytics && <AnalyticsScripts source={analytics} />}
         </ConsentProvider>

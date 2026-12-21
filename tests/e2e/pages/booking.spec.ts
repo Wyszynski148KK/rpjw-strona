@@ -1,6 +1,7 @@
 import { expect, test } from '@playwright/test'
 
 import { expectNoAxeViolations } from '../helpers/axe'
+import { trackPolicyViolations } from '../helpers/browserErrors'
 import { bookingPath, skipOutsideDeviceProjects } from '../helpers/routes'
 
 import type { Page } from '@playwright/test'
@@ -159,11 +160,13 @@ test.describe('Prawdziwy embed Cal.com', { tag: '@external' }, () => {
     page,
   }, testInfo) => {
     test.setTimeout(90_000)
+    const policyViolations = trackPolicyViolations(page)
     await page.goto(bookingPath)
     await scrollToCalendar(page)
 
     const embed = page.getByTestId('cal-embed')
     await expect(embed).toHaveAttribute('data-state', 'ready', { timeout: 45_000 })
+    expect(policyViolations).toEqual([])
     const iframe = embed.locator('cal-inline iframe')
     await expect
       .poll(async () => (await iframe.boundingBox())?.height ?? 0, { timeout: 20_000 })

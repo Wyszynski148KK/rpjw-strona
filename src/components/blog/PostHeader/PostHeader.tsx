@@ -76,7 +76,8 @@ export function PostHeader({
             width={image.width}
             height={image.height}
             sizes={headerImageSizes}
-            priority
+            preload
+            fetchPriority="high"
             className={styles.image}
           />
         )}

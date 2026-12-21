@@ -6,7 +6,7 @@ import { seed } from '@/payload/seed/seed'
 
 import { getTestPayload } from './getTestPayload'
 
-import type { ContactSubmission } from '@/lib/validation/contact'
+import type { ContactSubmission } from '@/lib/validation/contactSchemas'
 import type { Payload } from 'payload'
 
 const request = vi.hoisted(() => ({
